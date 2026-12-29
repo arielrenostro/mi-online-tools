@@ -141,3 +141,40 @@ describe('sinais de injeção, bateria e pressões', () => {
     })
   })
 })
+
+describe('tempo das linhas', () => {
+  const TS_H = `Timestamp;${HEADER}`
+  const at = (ts: number | string) => `${ts};${ROW}`
+  const times = (...lines: string[]) =>
+    parseDatalogText(lines.join('\n') + '\n', 'a.csv', 'sha1:x').rows.map(r => r.timestamp_ms)
+
+  it('usa a coluna Timestamp, relativa à primeira linha válida', () => {
+    const model = parseDatalogText(`${TS_H}\n${at(1778957562179)}\n${at(1778957562298)}\n${at(1778957564783)}\n`, 'a.csv', 'h')
+    expect(model.rows.map(r => r.timestamp_ms)).toEqual([0, 119, 2604])
+    expect(model.duration_ms).toBe(2604)
+  })
+
+  it('sem a coluna, gera de 100 em 100 ms', () => {
+    expect(times(HEADER, ROW, ROW, ROW)).toEqual([0, 100, 200])
+  })
+
+  it('descarta linha com Timestamp não numérico', () => {
+    expect(times(TS_H, at(5000), at('x'), at(5250))).toEqual([0, 250])
+  })
+
+  it('cabeçalho reescrito mantém o intervalo real entre os trechos', () => {
+    expect(times(TS_H, at(5000), at(5100), TS_H, at(65100), at(65200))).toEqual([0, 100, 60100, 60200])
+  })
+
+  it('relógio que volta ou repete segue 100 ms após a linha anterior, preservando os intervalos seguintes', () => {
+    expect(times(TS_H, at(5000), at(5120), TS_H, at(40), at(170), at(170), at(200))).toEqual([0, 120, 220, 350, 450, 480])
+  })
+
+  it('cabeçalho reescrito sem Timestamp continua de 100 em 100 ms', () => {
+    expect(times(TS_H, at(5000), at(5250), HEADER, ROW, ROW)).toEqual([0, 250, 350, 450])
+  })
+
+  it('cabeçalho reescrito com Timestamp após trecho sem ele continua do tempo gerado', () => {
+    expect(times(HEADER, ROW, ROW, TS_H, at(1778957562000), at(1778957562130))).toEqual([0, 100, 200, 330])
+  })
+})

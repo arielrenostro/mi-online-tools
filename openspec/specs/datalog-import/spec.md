@@ -10,13 +10,23 @@ from both the Logs tab and the global TopBar. The Logs tab holds only the log in
 
 ### Requirement: Datalog CSV parsing tolerates real-world log files
 Importing a datalog CSV SHALL identify columns by header name (not position), tolerate a header
-reappearing mid-file, synthesize timestamps when the file has none, and discard malformed rows
-instead of failing the whole import.
+reappearing mid-file, take row times from the file (synthesizing them when the file has none), and
+discard malformed rows instead of failing the whole import.
 
 #### Scenario: Header reappears mid-file
 - **WHEN** the logging software restarted during capture and rewrote the header partway through
   the file
 - **THEN** the parser keeps reading, remapping columns from the new header from that point onward
+
+#### Scenario: Timestamp column
+- **WHEN** the CSV has a `Timestamp` column
+- **THEN** row times start at `0` and follow the file's real intervals, including long pauses
+
+#### Scenario: Clock goes back or repeats
+- **WHEN** a row's `Timestamp` is not later than the previous row's (e.g. the logger restarted with
+  a reset clock)
+- **THEN** that row is placed 100 ms after the previous one and later rows keep the file's
+  intervals from there, so row times always increase
 
 #### Scenario: No timestamp column
 - **WHEN** the CSV has no `Timestamp` column

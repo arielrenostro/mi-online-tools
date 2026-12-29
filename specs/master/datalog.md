@@ -60,11 +60,12 @@ Colunas identificadas sempre pelo **nome** (header), nunca por índice.
 
 ### 1. Identificação do header
 
-Linha é **header** quando o primeiro campo não é numérico e contém `Timestamp`. O parser deve achar o header **em qualquer linha** (não só a primeira); ao reencontrá-lo, continua lendo com o novo mapeamento de colunas.
+Linha é **header** quando contém os campos `RPM`, `MAP` e `Lambda 1` (a coluna `Timestamp` é opcional). O parser deve achar o header **em qualquer linha** (não só a primeira); ao reencontrá-lo, continua lendo com o novo mapeamento de colunas.
 
 ```python
 def is_header(line: str) -> bool:
-    return line.split(';')[0].strip() == 'Timestamp'
+    fields = line.split(';')
+    return all(name in fields for name in ('RPM', 'MAP', 'Lambda 1'))
 ```
 
 ### 2. Leitura dos dados
@@ -83,7 +84,13 @@ for line in file:
 
 ### 3. Coluna Timestamp
 
-Se presente no header, usar como timestamp absoluto (ms Unix). Se **ausente**, gerar dinamicamente: primeira linha = `0`, cada linha seguinte += `100` (ms).
+O arquivo traz ms Unix; o modelo guarda `timestamp_ms` relativo à primeira linha válida (`0`). Cada linha seguinte soma ao tempo anterior o intervalo real entre os `Timestamp` das duas, inclusive pausas longas. Soma `100` (ms) quando não há intervalo utilizável:
+
+- o trecho não tem a coluna (header sem `Timestamp`);
+- é a primeira linha com `Timestamp` depois de um trecho sem ele;
+- o `Timestamp` voltou ou se repetiu (relógio reiniciado ou ajustado). Os intervalos seguintes são medidos a partir do novo valor.
+
+Assim `timestamp_ms` é sempre estritamente crescente. A presença da coluna é reavaliada a cada header.
 
 ### 4. Validação de linhas
 
@@ -91,7 +98,7 @@ Descartar se: nº de campos ≠ esperado pelo header atual; `Timestamp` (quando 
 
 Linhas com `Event` preenchido (alarmes) podem virar metadados, mas não entram na análise.
 
-### 4. Estrutura resultante por linha
+### 5. Estrutura resultante por linha
 
 Cada linha vira um `DatalogRow` (campos em [architecture/frontend/types.md](../architecture/frontend/types.md)): `timestamp_ms`, `rpm`, `mapKpa`, `lambda1`, `lambdaCorrecao`, `lambdaTarget`, `veValueRaw`, `clt`, `lambdaLoop` (0/1), `pedal`. As colunas não usadas na v1 são descartadas no parsing.
 
