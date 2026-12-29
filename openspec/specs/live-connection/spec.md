@@ -70,7 +70,7 @@ following the states reported by the bridge.
 #### Scenario: Connected
 - **WHEN** the bridge reports `connected`
 - **THEN** the status bar shows the device name and the amount of data received, and the section
-  offers the disconnect and forget actions, without a separate connection card
+  offers the disconnect and forget actions in the "Conexão" section
 
 ### Requirement: Device search
 The app SHALL search only when the user asks, and SHALL list each device found once, as results
@@ -159,3 +159,17 @@ download link, both inside the connecting overlay and on the section itself.
 - **THEN** it offers the download link for `http://192.168.4.1/ca.crt`, the address to copy, the
   iPhone steps (including enabling full trust), the Android steps, and a link to
   `https://192.168.4.1/` to verify
+
+### Requirement: Page buttons come last
+The live section SHALL group its connection content under "Conexão", after the panel, the signal
+list and the engine phase when those are shown, with the connection buttons at the end of the page.
+The live status bar SHALL stay at the top.
+
+#### Scenario: Disconnected
+- **WHEN** there is no connection to the Master
+- **THEN** the page shows "Conexão" with its messages, followed by the buttons
+
+#### Scenario: Connected
+- **WHEN** the Master is connected
+- **THEN** the order is panel, signals, "Fase" with its button, "Conexão" and then "Desconectar"
+  and "Esquecer"
