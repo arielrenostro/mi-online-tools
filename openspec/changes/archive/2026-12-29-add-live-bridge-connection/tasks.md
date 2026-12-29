@@ -39,7 +39,7 @@
 
 - [x] 5.1 Rodar `npm test` e `npm run build`, e abrir a seção offline usando o simulador
 - [x] 5.2 Atualizar `specs/live-roadmap.md` e `specs/architecture/overview.md` com o que mudou
-- [ ] 5.3 Validar na placa, no iPhone e no Android: instalação da CA pelo card, busca, pareamento com
+- [x] 5.3 Validar na placa, no iPhone e no Android: instalação da CA pelo card, busca, pareamento com
       a Master, queda do WiFi e tela ligada
 
 ## Workflow follow-up

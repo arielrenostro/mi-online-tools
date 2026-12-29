@@ -1,7 +1,7 @@
 # home Specification
 
 ## Purpose
-The Home screen is the application's entry point: it presents Mapa and Datalog as gated entry
+The Home screen is the application's entry point: it presents "Ao vivo", always available, and Mapa and Datalog as gated entry
 points and routes the user into whichever flow its prerequisites allow.
 
 ## Requirements
@@ -49,3 +49,10 @@ independently.
 - **WHEN** the user reloads the browser while on `/mapa` or `/datalog`
 - **THEN** the app renders the Home screen, and the entry cards reflect the restored map/logs
   once session restore completes
+
+### Requirement: Live entry card
+The Home screen SHALL present an "Ao vivo" card that is always enabled, whatever data was imported.
+
+#### Scenario: Nothing imported
+- **WHEN** the user opens the Home screen with no map and no logs
+- **THEN** the "Ao vivo" card is enabled and clicking it navigates to `/live`

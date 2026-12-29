@@ -1,8 +1,8 @@
 # Roadmap — módulo "Ao vivo"
 
 Levantamento geral feito em 2026-12-29. Cada entrega passa pela própria análise antes de ser
-implementada. O E1 está implementado (mudança `add-live-bridge-connection`), ainda sem validação na
-placa; as demais entregas não.
+implementada. O E1 está implementado e validado na placa (spec `live-connection`); as demais
+entregas não.
 
 ## Objetivo
 

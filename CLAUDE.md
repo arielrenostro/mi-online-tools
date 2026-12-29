@@ -41,6 +41,7 @@ dependências e tipos TypeScript não são duplicados como spec — são derivá
 | `mapa-lambda` | Aba Lambda (bloqueada na v1) |
 | `navigation-guards` | Rotas, guards (`RequireMap`/`RequireLog`), padrão de aba bloqueada |
 | `session-persistence` | O que sobrevive a um reload, ordem de restauração, migração do snapshot antigo, runs nunca invalidados |
+| `live-connection` | Seção "Ao vivo": conexão com a ponte ESP32, busca e pareamento da Master, ajuda de conexão, tela ligada, simulador |
 | `pwa` | App instalável (manifest), service worker offline, atualização automática, cache dos arquivos de update |
 
 ### Geral
