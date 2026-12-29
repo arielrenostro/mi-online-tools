@@ -1,7 +1,8 @@
 # Master Injection Online Tools
 
 > Ferramenta web de auto-tuning para mapas de combustível da ECU **MasterInjection**.  
-> Importa mapa + datalogs → analisa desvios de lambda → sugere correções precisas no mapa VE.
+> Importa mapa + datalogs → analisa desvios de lambda → sugere correções precisas no mapa VE.  
+> No carro, mostra a ECU ao vivo no celular.
 
 ## O que faz
 
@@ -13,14 +14,35 @@
 - **Exportação** — download do mapa corrigido em CSV original da ECU
 - **Persistência** — mapa, logs, filtros e último snapshot de correção restaurados automaticamente, sem servidor
 
+## Ao vivo
+
+Seção que acompanha a Master em tempo real, no celular ou no notebook dentro do veículo. Um ESP32 (projeto `mi-wifi-bridge`) faz a ponte entre o Bluetooth da ECU e o app:
+
+```
+Master  <-- Bluetooth SPP -->  ESP32  <-- WiFi / wss -->  app (PWA)
+```
+
+- **Conexão** — busca e pareamento da Master, reconexão automática, barra de status em todas as seções e tela do aparelho ligada
+- **Painel** — 11 sinais em posições fixas, grandes, com o mínimo e o máximo da sessão
+- **Sinais** — todos os sinais, com as mesmas conversões e cálculos do Datalog
+- **Fase do motor** — mostra e inverte a fase, com confirmação; não grava na memória da ECU, então ao desligá-la a fase anterior volta. É a única escrita que o app faz na ECU
+- **Simulador** — reproduz um log gravado, para usar sem o carro e sem o ESP32 (PIN `1234`)
+
+### Primeiro uso no carro
+
+1. Abra o app com internet e instale-o no aparelho; depois disso ele funciona offline
+2. Entre na rede WiFi `Master Injection WiFi Bridge`
+3. Instale o certificado da ponte, uma vez só (a própria tela mostra o passo a passo para iPhone e Android)
+4. Na seção "Ao vivo", busque a Master, conecte e faça o pareamento
+
 ## Stack
 
 ```
-Frontend  → React 18 · TypeScript · Vite · Tailwind · Zustand · IndexedDB
+Frontend  → React 18 · TypeScript · Vite · Tailwind · Zustand · IndexedDB · PWA
 Deploy    → Docker (nginx servindo o build estático) — opcional, é só um SPA
 ```
 
-Sem backend — o app roda inteiramente no navegador.
+Sem backend — o app roda inteiramente no navegador. O ESP32 da seção "Ao vivo" só repassa os bytes da ECU.
 
 ## Início rápido
 
@@ -60,7 +82,7 @@ cd frontend && npm install && npm run dev
 ## Estrutura
 
 ```
-├── frontend/         App React — mapa, datalogs, correção, UI (tudo client-side)
+├── frontend/         App React — mapa, datalogs, correção, ao vivo, UI (tudo client-side)
 ├── specs/            Specs de formato/arquitetura fora do OpenSpec
 ├── openspec/         Specs de comportamento do frontend (capabilities)
 ├── docker-compose.yml
