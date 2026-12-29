@@ -16,7 +16,7 @@
 
 ## Ao vivo
 
-Seção que acompanha a Master em tempo real, no celular ou no notebook dentro do veículo. Um ESP32 (projeto `mi-wifi-bridge`) faz a ponte entre o Bluetooth da ECU e o app:
+Seção que acompanha a Master em tempo real, no celular ou no notebook dentro do veículo. Um ESP32 (projeto [`mi-wifi-bridge`](https://github.com/arielrenostro/mi-wifi-bridge)) faz a ponte entre o Bluetooth da ECU e o app:
 
 ```
 Master  <-- Bluetooth SPP -->  ESP32  <-- WiFi / wss -->  app (PWA)
