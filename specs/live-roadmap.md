@@ -1,8 +1,8 @@
 # Roadmap — módulo "Ao vivo"
 
 Levantamento geral feito em 2026-12-29. Cada entrega passa pela própria análise antes de ser
-implementada. O E1 está implementado e validado na placa (spec `live-connection`); as demais
-entregas não.
+implementada. O E1 (spec `live-connection`) e o E2 (spec `live-telemetry`) estão implementados e
+validados; as demais entregas não.
 
 ## Objetivo
 
@@ -58,7 +58,7 @@ Tamanho relativo: P, M, G.
 - Os valores usam as mesmas conversões e cálculos do módulo Datalog. Potência e Torque seguem o
   cálculo deste app, que difere do Android.
 - Cada quadro `#D01`/`#D02` atualiza a tela sozinho; o pareamento fica para o E5.
-- Implementado; falta validar no carro (spec `live-telemetry`).
+- Implementado e validado (spec `live-telemetry`).
 
 ### E3 — Painel fixo simples
 

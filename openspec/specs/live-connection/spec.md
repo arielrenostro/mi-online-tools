@@ -39,7 +39,7 @@ The app SHALL treat an open socket that stops answering as lost and reconnect.
 
 ### Requirement: Connecting overlay
 The live section SHALL be blocked by a "connecting" overlay while the bridge has not yet answered and
-while the bridge reports `connecting` or `reconnecting`. The overlay SHALL always offer a way out.
+while the bridge reports `connecting` or `reconnecting`, unless live values were already received. The overlay SHALL always offer a way out.
 
 #### Scenario: Entering the section
 - **WHEN** the user enters the section and the bridge has not answered
@@ -53,24 +53,10 @@ while the bridge reports `connecting` or `reconnecting`. The overlay SHALL alway
 - **WHEN** the user cancels
 - **THEN** attempts stop, the overlay closes and a "Conectar" action is offered
 
-### Requirement: Connection help always visible
-The live section SHALL always show a help card telling the user to join the WiFi network "Master
-Injection WiFi Bridge" and to install the certificate, with a download link, both inside the
-connecting overlay and on the section itself.
-
-#### Scenario: Any state of the section
-- **WHEN** the user is in the section, connected or not
-- **THEN** the card is shown, titled "Como conectar"
-
-#### Scenario: Attempt fails
-- **WHEN** the socket cannot be opened
-- **THEN** the card is titled "Não foi possível conectar" while the app keeps retrying
-
-#### Scenario: Installing the certificate
-- **WHEN** the user reads the card
-- **THEN** it offers the download link for `http://192.168.4.1/ca.crt`, the address to copy, the
-  iPhone steps (including enabling full trust), the Android steps, and a link to
-  `https://192.168.4.1/` to verify
+#### Scenario: Drop with values on screen
+- **WHEN** the connection is lost or the bridge reports `reconnecting` after values were received
+- **THEN** no overlay covers the section, the values stay visible and "Cancelar" or "Desconectar" is
+  offered on the page
 
 ### Requirement: Master device selection
 The app SHALL let the user search for Bluetooth devices, connect to one, disconnect and forget it,
@@ -83,8 +69,8 @@ following the states reported by the bridge.
 
 #### Scenario: Connected
 - **WHEN** the bridge reports `connected`
-- **THEN** the app shows the device name, the amount of data received, and the disconnect and forget
-  actions
+- **THEN** the status bar shows the device name and the amount of data received, and the section
+  offers the disconnect and forget actions, without a separate connection card
 
 ### Requirement: Device search
 The app SHALL search only when the user asks, and SHALL list each device found once, as results
@@ -150,3 +136,26 @@ active and usable offline.
 - **WHEN** the simulated Master receives the start-streaming command
 - **THEN** it replays the frames of a bundled log, keeping the recorded interval between rows, or
   100 ms when the log has no `Timestamp` column
+
+### Requirement: Connection help while disconnected
+While there is no connection to the bridge, the live section SHALL show a help card telling the user
+to join the WiFi network "Master Injection WiFi Bridge" and to install the certificate, with a
+download link, both inside the connecting overlay and on the section itself.
+
+#### Scenario: No connection
+- **WHEN** the user is in the section and the bridge is not connected
+- **THEN** the card is shown, titled "Como conectar"
+
+#### Scenario: Bridge connected
+- **WHEN** the bridge has answered, whatever the state of the Master
+- **THEN** the card is not shown
+
+#### Scenario: Attempt fails
+- **WHEN** the socket cannot be opened
+- **THEN** the card is titled "Não foi possível conectar" while the app keeps retrying
+
+#### Scenario: Installing the certificate
+- **WHEN** the user reads the card
+- **THEN** it offers the download link for `http://192.168.4.1/ca.crt`, the address to copy, the
+  iPhone steps (including enabling full trust), the Android steps, and a link to
+  `https://192.168.4.1/` to verify

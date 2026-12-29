@@ -26,4 +26,4 @@
 
 - [x] 4.1 Atualizar `specs/live-roadmap.md`, `specs/architecture/overview.md`, `frontend/CLAUDE.md` e o índice do `CLAUDE.md`; verificar com `openspec validate add-live-telemetry` (o único aviso esperado é o texto longo, já existente, do requisito de ordem dos sinais)
 - [x] 4.2 `npm test`, `tsc` e `npm run build` sem erros
-- [ ] 4.3 Teste no carro pelo usuário: valores conferidos com o app Android e reconexão
+- [x] 4.3 Teste no carro pelo usuário: valores conferidos com o app Android e reconexão

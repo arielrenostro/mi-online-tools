@@ -124,6 +124,11 @@ does not contain a signal SHALL NOT be rebuilt again on every restore.
 - **THEN** after restore the row times and log duration follow the file's timestamps, and its
   enabled state and order are unchanged
 
+#### Scenario: Restoring a log saved before Load and Knock existed
+- **WHEN** the user reloads with a log saved by a version that did not read Load and Knock, and its
+  CSV has those columns
+- **THEN** after restore the log has both signals, and its enabled state and order are unchanged
+
 #### Scenario: Restoring an up-to-date log
 - **WHEN** a restored log was built by the current version of the CSV reader
 - **THEN** it is used as stored, without being rebuilt, even if its CSV has no Marcha column

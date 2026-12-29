@@ -197,12 +197,12 @@ signal picker, and the Dados columns and column menu — SHALL list them in one 
 related signals are adjacent, regardless of the order in which the CSV columns appear or in which a
 log was saved. The groups, in order, are:
 
-1. RPM, MAP, Boost, Boost Target, Delta Boost Target
+1. RPM, MAP, Boost, Boost Target, Delta Boost Target, Load
 2. Pedal, dACC
 3. Lambda 1, Lambda Target, Delta Lambda 1 Target, Lambda Corr, Lambda Loop
 4. VE, VE Lambda, VE Lambda Corrigido
 5. Inj. Pulse, Inj. DT, Inj. Efetivo, Inj. Utiliz.
-6. Ign. Adv.
+6. Ign. Adv., Knock
 7. CLT, IAT
 8. Batt Volt., ACP, Pressão Óleo
 9. KM/H, Marcha
@@ -298,3 +298,16 @@ be used by the applied filter nor by correction generation.
 #### Scenario: Generating a correction run
 - **WHEN** the user generates a correction run
 - **THEN** the run is identical to the one generated before these signals existed
+
+### Requirement: Load and knock signals
+Importing a datalog CSV SHALL read, when present, the `Load %` column as "Load" (integer, %) and the
+`Knock` column as "Knock" (integer, no unit). Both SHALL be optional, like the other optional
+signals.
+
+#### Scenario: Log with the columns
+- **WHEN** a row has `Load %` 32 and `Knock` 0
+- **THEN** that row's Load is 32 % and Knock is 0, and both are listed among the log's signals
+
+#### Scenario: Column missing or invalid
+- **WHEN** a column is absent or a row's field is not numeric
+- **THEN** the log or row is kept, only without that signal
