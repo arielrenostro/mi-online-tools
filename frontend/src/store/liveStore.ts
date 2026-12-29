@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { createBridgeClient, INITIAL_SNAPSHOT, type BridgeClient, type BridgeSnapshot } from '@/live/bridgeClient'
+import { accumulateExtremes } from '@/live/master/extremes'
 import { createMasterSession, STOP_SETTLE_MS } from '@/live/master/session'
 import { BRIDGE_URL } from '@/live/protocol'
 import { webSocketTransport, type TransportFactory } from '@/live/transport'
@@ -34,7 +35,10 @@ let client: BridgeClient
 
 const master = createMasterSession({
   send:     data => client.send(data),
-  onFrame:  frame => useTelemetryStore.setState(t => ({ values: { ...t.values, ...frame } })),
+  onFrame:  frame => useTelemetryStore.setState(t => ({
+    values:   { ...t.values, ...frame },
+    extremes: accumulateExtremes(t.extremes, frame),
+  })),
   onStatus: status => useTelemetryStore.setState(status),
 })
 
@@ -51,7 +55,7 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
   }
 
   // Os valores só somem por vontade do usuário: numa queda, os últimos continuam na tela.
-  const clearValues = () => useTelemetryStore.setState({ values: null })
+  const clearValues = () => useTelemetryStore.setState({ values: null, extremes: {} })
 
   /** Com a Master conectada, manda parar a transmissão antes de a ponte soltar o Bluetooth. */
   function leaveMaster(leave: () => void) {

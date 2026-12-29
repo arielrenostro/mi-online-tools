@@ -4,6 +4,7 @@ import { errorMessage } from '@/live/messages'
 import { ConnectingOverlay } from '@/features/live/ConnectingOverlay'
 import { ConnectionHelp } from '@/features/live/ConnectionHelp'
 import { LeaveButton } from '@/features/live/LeaveButton'
+import { LivePanel } from '@/features/live/LivePanel'
 import { DeviceSearch } from '@/features/live/DeviceSearch'
 import { PairingPanel } from '@/features/live/PairingPanel'
 import { SignalList } from '@/features/live/SignalList'
@@ -29,8 +30,10 @@ export default function LivePage() {
   const retrying = state === 'connecting' || state === 'reconnecting'
 
   return (
-    <div className="relative min-h-full">
-      <div className="mx-auto flex max-w-md flex-col gap-4 px-4 py-6 sm:max-w-2xl">
+    <div className="relative h-full">
+      {/* A rolagem é daqui: assim o painel mede a altura visível (`cqh`) para caber inteiro. */}
+      <div className="h-full overflow-auto [container-type:size]">
+      <div className="mx-auto flex max-w-md flex-col gap-4 px-2 py-2 sm:max-w-2xl landscape:max-w-5xl">
         {simulating && (
           <div className="flex items-center justify-between gap-2 rounded-lg border border-purple-700 bg-purple-900/30 px-3 py-2 text-sm text-purple-200">
             <span>Simulador ativo (PIN 1234)</span>
@@ -43,6 +46,8 @@ export default function LivePage() {
           </p>
         )}
         {errorCode && <p role="alert" className="text-sm text-amber-400">{errorMessage(errorCode)}</p>}
+
+        {(state === 'connected' || hasValues) && <LivePanel />}
 
         {link === 'off' && <button onClick={start} className={primary}>Conectar</button>}
 
@@ -87,6 +92,7 @@ export default function LivePage() {
         )}
 
         <ConnectionHelp />
+      </div>
       </div>
       <ConnectingOverlay />
     </div>

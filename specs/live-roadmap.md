@@ -1,8 +1,8 @@
 # Roadmap — módulo "Ao vivo"
 
 Levantamento geral feito em 2026-12-29. Cada entrega passa pela própria análise antes de ser
-implementada. O E1 (spec `live-connection`) e o E2 (spec `live-telemetry`) estão implementados e
-validados; as demais entregas não.
+implementada. O E1 (spec `live-connection`), o E2 (spec `live-telemetry`) e o E3 (spec `live-panel`) estão
+implementados e validados; as demais entregas não.
 
 ## Objetivo
 
@@ -63,8 +63,9 @@ Tamanho relativo: P, M, G.
 ### E3 — Painel fixo simples
 
 - Objetivo: ter algo utilizável antes do painel completo.
-- Sinais sugeridos, a confirmar na análise: RPM, MAP, Boost, Lambda 1 e alvo, CLT, IAT, tensão da
-  bateria e pressão de óleo (campo `Lambda 2`).
+- Sinais: RPM, MAP, Boost, Lambda 1, Lambda Target, Lambda Corr, Ign. Adv., CLT, IAT, Batt Volt. e
+  Pressão Óleo, cada um com mínimo e máximo da sessão. A lista completa continua abaixo do painel.
+- Implementado e validado (spec `live-panel`).
 
 ### E4 — Painel de instrumentos
 

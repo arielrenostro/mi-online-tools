@@ -63,9 +63,10 @@ describe('liveStore', () => {
     expect(t()).toMatchObject({ phase: 'streaming', noData: false, ecu: 'ME7.4.4' })
     expect(t().values).toHaveProperty('RPM')
     expect(t().values).toHaveProperty('CLT')
+    expect(t().extremes).toHaveProperty('RPM')
 
     s().disconnect()
-    expect(t()).toMatchObject({ phase: 'stopping', values: null })
+    expect(t()).toMatchObject({ phase: 'stopping', values: null, extremes: {} })
     expect(s().bridge?.state).toBe('connected')
     vi.advanceTimersByTime(SIM_STEP_MS * 3)
     expect(s().bridge?.state).toBe('idle')
@@ -77,7 +78,14 @@ describe('liveStore', () => {
     s().cancel()
     expect(t().phase).toBe('idle')
     expect(t().values).not.toBeNull()
+    expect(t().extremes).toHaveProperty('RPM')
     s().stopSimulator()
-    expect(t().values).toBeNull()
+    expect(t()).toMatchObject({ values: null, extremes: {} })
+  })
+
+  it('ao esquecer a Master, limpa mínimos e máximos', async () => {
+    await connectSimulator()
+    s().forget()
+    expect(t()).toMatchObject({ values: null, extremes: {} })
   })
 })
