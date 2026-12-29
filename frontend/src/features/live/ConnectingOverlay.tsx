@@ -7,7 +7,6 @@ const secondary = 'rounded-lg border border-gray-600 px-4 py-2 text-sm text-gray
 /** Bloqueia a seção enquanto a ponte não responde ou está conectando à Master; sempre tem uma saída. */
 export function ConnectingOverlay() {
   const link       = useLiveStore(s => s.link)
-  const failed     = useLiveStore(s => s.failed)
   const bridge     = useLiveStore(s => s.bridge)
   const errorCode  = useLiveStore(s => s.errorCode)
   const simulating = useLiveStore(s => s.simulating)
@@ -33,7 +32,7 @@ export function ConnectingOverlay() {
           <p className="text-sm text-gray-500">Nova tentativa em {Math.ceil(bridge.retry_in_ms / 1000)} s</p>
         )}
         {toMaster && errorCode && <p className="text-sm text-amber-400">{errorMessage(errorCode)}</p>}
-        {noBridge && failed && !simulating && <ConnectionHelp />}
+        <ConnectionHelp />
         <button onClick={noBridge ? cancel : disconnect} className={secondary}>
           {noBridge ? 'Cancelar' : 'Desconectar'}
         </button>

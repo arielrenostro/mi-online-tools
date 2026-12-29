@@ -13,7 +13,7 @@ Android, ele precisa primeiro falar com a ponte ESP32 (`mi-wifi-bridge`). Esta �
   pareamento, desconexão, esquecer e erros.
 - O WebSocket só é aberto ao entrar em "Ao vivo" e continua aberto ao trocar de seção.
 - Camada de "Conectando…" bloqueia a seção até a ponte responder e durante conexões à Master.
-- Card de ajuda quando a conexão falha: rede WiFi "Master Injection WiFi Bridge" e instalação do
+- Card de ajuda sempre visível na seção: rede WiFi "Master Injection WiFi Bridge" e instalação do
   certificado, com link para download.
 - Tela do aparelho ligada enquanto o WebSocket está aberto.
 - Simulador no próprio navegador, que imita a ponte e a Master reproduzindo um log, para desenvolver

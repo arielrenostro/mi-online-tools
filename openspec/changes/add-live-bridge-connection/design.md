@@ -33,8 +33,8 @@ hardware.
 5. **Camada de bloqueio.** Cobre o conteúdo da seção, não a barra do topo, para o usuário poder ir
    a outra tela. Tem sempre uma saída: "Cancelar" (para as tentativas de WebSocket) ou
    "Desconectar" (envia `disconnect`, durante `connecting` e `reconnecting` da Master).
-6. **Card de ajuda.** O navegador não informa o motivo da falha, então o card lista rede WiFi e
-   certificado juntos. Passos: baixar `http://192.168.4.1/ca.crt`; no iPhone instalar o perfil e
+6. **Card de ajuda.** Fica sempre visível na seção. O navegador não informa o motivo da falha,
+   então o card lista rede WiFi e certificado juntos, e só o título muda quando uma tentativa falha. Passos: baixar `http://192.168.4.1/ca.crt`; no iPhone instalar o perfil e
    ativar a confiança total em Geral → Sobre → Ajustes de Confiança de Certificados; no Android
    instalar como certificado de CA; conferir em `https://192.168.4.1/`. O card mostra também o
    endereço com botão de copiar.

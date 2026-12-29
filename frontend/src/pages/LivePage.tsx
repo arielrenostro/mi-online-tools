@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useLiveStore } from '@/store/liveStore'
 import { errorMessage } from '@/live/messages'
 import { ConnectingOverlay } from '@/features/live/ConnectingOverlay'
+import { ConnectionHelp } from '@/features/live/ConnectionHelp'
 import { DeviceSearch } from '@/features/live/DeviceSearch'
 import { PairingPanel } from '@/features/live/PairingPanel'
 
@@ -83,6 +84,8 @@ export default function LivePage() {
             Usar o simulador
           </button>
         )}
+
+        <ConnectionHelp />
       </div>
       <ConnectingOverlay />
     </div>

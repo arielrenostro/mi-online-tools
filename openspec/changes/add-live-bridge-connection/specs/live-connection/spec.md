@@ -54,23 +54,24 @@ while the bridge reports `connecting` or `reconnecting`. The overlay SHALL alway
 - **WHEN** the user cancels
 - **THEN** attempts stop, the overlay closes and a "Conectar" action is offered
 
-### Requirement: Connection help on failure
-When a WebSocket attempt fails, the app SHALL show a help card telling the user to join the WiFi
-network "Master Injection WiFi Bridge" and to install the certificate, with a download link.
+### Requirement: Connection help always visible
+The live section SHALL always show a help card telling the user to join the WiFi network "Master
+Injection WiFi Bridge" and to install the certificate, with a download link, both inside the
+connecting overlay and on the section itself.
+
+#### Scenario: Any state of the section
+- **WHEN** the user is in the section, connected or not
+- **THEN** the card is shown, titled "Como conectar"
 
 #### Scenario: Attempt fails
 - **WHEN** the socket cannot be opened
-- **THEN** the card is shown inside the overlay while the app keeps retrying
+- **THEN** the card is titled "Não foi possível conectar" while the app keeps retrying
 
 #### Scenario: Installing the certificate
 - **WHEN** the user reads the card
 - **THEN** it offers the download link for `http://192.168.4.1/ca.crt`, the address to copy, the
   iPhone steps (including enabling full trust), the Android steps, and a link to
   `https://192.168.4.1/` to verify
-
-#### Scenario: Connection succeeds
-- **WHEN** a later attempt connects
-- **THEN** the card disappears
 
 ### Requirement: Master device selection
 The app SHALL let the user search for Bluetooth devices, connect to one, disconnect and forget it,

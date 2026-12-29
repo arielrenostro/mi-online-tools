@@ -1,15 +1,20 @@
 import { useState } from 'react'
+import { useLiveStore } from '@/store/liveStore'
 import { BRIDGE_CA_URL, BRIDGE_HTTPS_CHECK_URL, BRIDGE_WIFI_NAME } from '@/live/protocol'
 
 const linkClass = 'text-blue-400 underline hover:text-blue-300'
 
-/** O navegador não informa por que o WebSocket falhou: a ajuda cobre a rede e o certificado juntos. */
+/**
+ * Sempre visível na seção. O navegador não informa por que o WebSocket falhou: a ajuda cobre a rede e
+ * o certificado juntos, e só o título muda quando uma tentativa falha.
+ */
 export function ConnectionHelp() {
+  const failed = useLiveStore(s => s.failed)
   const [copied, setCopied] = useState(false)
 
   return (
     <div className="w-full rounded-xl border border-amber-700/60 bg-gray-900 p-4 text-left text-sm text-gray-300">
-      <h2 className="font-semibold text-amber-400">Não foi possível conectar</h2>
+      <h2 className="font-semibold text-amber-400">{failed ? 'Não foi possível conectar' : 'Como conectar'}</h2>
       <ol className="mt-2 list-decimal space-y-2 pl-5">
         <li>Entre na rede WiFi <strong className="text-gray-100">{BRIDGE_WIFI_NAME}</strong>.</li>
         <li>
