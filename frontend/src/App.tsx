@@ -9,6 +9,7 @@ import { IgnitionTab } from '@/features/mapa/ignition/IgnitionTab'
 import { LambdaTab } from '@/features/mapa/lambda/LambdaTab'
 import { ArquivoTab } from '@/features/mapa/arquivo/ArquivoTab'
 import SettingsPage from '@/pages/SettingsPage'
+import LivePage from '@/pages/LivePage'
 
 /** Elemento vazio de uma rota cujo conteúdo é desenhado fora do <Outlet/> (ver `DatalogPage`). */
 function Nothing() { return null }
@@ -36,6 +37,8 @@ const router = createHashRouter([
       { path: 'tuning/*', element: <Navigate to="/mapa" replace /> },
 
       { path: 'settings', element: <SettingsPage /> },
+
+      { path: 'live', element: <LivePage /> },
 
       // A seção Datalog é renderizada pelo `RootLayout` (`DatalogPage`), que a mantém montada ao sair
       // dela e resolve a aba pela rota; aqui ficam só os caminhos e o índice que reabre a última aba.

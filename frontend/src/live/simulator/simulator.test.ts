@@ -1,0 +1,85 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import demoLog from './demoLog.csv?raw'
+import { DEFAULT_CYCLE_MS, logToCycles } from './frames'
+import { SIM_MASTER, SIM_PIN, SIM_STEP_MS, simulatorTransport } from './simulatorTransport'
+import { createBridgeClient } from '../bridgeClient'
+
+const row = (ts: string) => `${ts};;#D01;1;2;#D02;3;4`
+
+describe('logToCycles', () => {
+  it('segue o intervalo da coluna Timestamp', () => {
+    const cycles = logToCycles([row('1000'), row('1123'), row('1218')].join('\n'))
+    expect(cycles.map(c => c.delayMs)).toEqual([DEFAULT_CYCLE_MS, 123, 95])
+    expect(cycles[0].data).toBe('#D01;1;2\n#D02;3;4\n')
+  })
+
+  it('usa 100 ms quando o log não tem Timestamp', () => {
+    const csv = 'Mess 1;RPM;Mess 2;CLT\n#D01;1;#D02;3\n#D01;1;#D02;3'
+    expect(logToCycles(csv).map(c => c.delayMs)).toEqual([100, 100])
+  })
+
+  it('lê o log de demonstração inteiro', () => {
+    const cycles = logToCycles(demoLog)
+    expect(cycles.length).toBeGreaterThan(1000)
+    expect(cycles[0].data.split('\n')[0].split(';')).toHaveLength(17)
+  })
+})
+
+describe('simulador', () => {
+  beforeEach(() => { vi.useFakeTimers() })
+  afterEach(() => { vi.useRealTimers() })
+
+  function setup() {
+    const client = createBridgeClient(simulatorTransport(logToCycles([row('1'), row('101')].join('\n'))))
+    let received = ''
+    client.onData(d => { received += new TextDecoder().decode(d) })
+    const run = (ms: number) => vi.advanceTimersByTime(ms)
+    const send = (text: string) => { client.send(new TextEncoder().encode(text)); run(10) }
+    client.start()
+    run(100)
+    return { client, run, send, received: () => received }
+  }
+
+  it('vai da busca até os bytes da Master chegarem', () => {
+    const { client, run, send, received } = setup()
+    client.scan()
+    run(SIM_STEP_MS * 5)
+    expect(client.getSnapshot().devices).toHaveLength(3)
+    expect(client.getSnapshot().devices[0].address).toBe(SIM_MASTER.address)
+    client.connect(SIM_MASTER.address)
+    run(SIM_STEP_MS * 2)
+    expect(client.getSnapshot().pairing?.kind).toBe('pin')
+    client.replyPairing(true, SIM_PIN)
+    run(SIM_STEP_MS * 2)
+    expect(client.getSnapshot().bridge?.state).toBe('connected')
+    send('#D50\n')
+    expect(received()).toBe('#D50;ME7.4.4\n')
+    send('#D01\n')
+    run(500)
+    expect(received()).toContain('#D01;1;2\n#D02;3;4\n')
+    send('#D00\n')
+    const length = received().length
+    run(2000)
+    expect(received()).toHaveLength(length)
+  })
+
+  it('recusa o PIN errado', () => {
+    const { client, run } = setup()
+    client.connect(SIM_MASTER.address)
+    run(SIM_STEP_MS * 2)
+    client.replyPairing(true, '0000')
+    run(100)
+    expect(client.getSnapshot()).toMatchObject({ errorCode: 'pairing_failed' })
+    expect(client.getSnapshot().bridge?.state).toBe('idle')
+  })
+
+  it('disconnect para o envio e volta a idle', () => {
+    const { client, run } = setup()
+    client.connect(SIM_MASTER.address)
+    run(SIM_STEP_MS * 2)
+    client.disconnect()
+    run(SIM_STEP_MS * 3)
+    expect(client.getSnapshot().bridge?.state).toBe('idle')
+    expect(client.getSnapshot().pairing).toBeNull()
+  })
+})

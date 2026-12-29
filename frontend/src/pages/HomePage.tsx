@@ -23,6 +23,15 @@ function DatalogIcon() {
   )
 }
 
+function LiveIcon() {
+  return (
+    <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
+        d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+    </svg>
+  )
+}
+
 function CheckIcon() {
   return (
     <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -207,6 +216,16 @@ export default function HomePage() {
           hint="Importar datalogs CSV"
           onClick={() => navigate('/datalog')}
           onDrop={handleLogsDrop}
+        />
+
+        <FeatureCard
+          icon={<LiveIcon />}
+          title="Ao vivo"
+          description="Conecte à Master pela ponte WiFi, direto do celular no veículo."
+          statuses={[]}
+          canOpen
+          hint=""
+          onClick={() => navigate('/live')}
         />
       </div>
 

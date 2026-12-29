@@ -1,0 +1,85 @@
+# Roadmap — módulo "Ao vivo"
+
+Levantamento geral feito em 2026-12-29. Cada entrega passa pela própria análise antes de ser
+implementada. O E1 está implementado (mudança `add-live-bridge-connection`), ainda sem validação na
+placa; as demais entregas não.
+
+## Objetivo
+
+Conectar o app, no iPhone ou Android dentro do veículo, à Master por um ESP32 que faz a ponte entre
+o Bluetooth da ECU e WebSocket sobre WiFi.
+
+## Decisões
+
+- O módulo fica no `mi-online-tools`, como seção "Ao vivo" ao lado de Mapa e Datalog.
+- A tela do aparelho fica ligada enquanto o app está em uso.
+- Os riscos de hardware e de rede são tratados no projeto `mi-wifi-bridge`.
+- Premissa: a v1 só lê dados. Não edita mapas nem grava na flash da ECU.
+
+## Os dois protocolos
+
+```
++--------+  Bluetooth SPP  +-------+  WiFi / wss  +--------------+
+| Master | <-------------> | ESP32 | <----------> | app (PWA)    |
++--------+                 +-------+              +--------------+
+```
+
+- **Ponte** (busca, conexão, pareamento, estados): ADR `docs/adr/0001-protocolo-websocket.md` do
+  `mi-wifi-bridge`.
+- **Master** (`#D50`, `#D01`, `#D02`, conversões): os bytes passam pela ponte sem alteração.
+  Referência em `mi-dashboard-android/openspec/reference/`.
+
+## Entregas, em ordem
+
+| # | Entrega | Conteúdo | Tam. |
+|---|---------|----------|------|
+| E1 | Conexão com a ponte | Seção "Ao vivo", cliente da ADR, tela sempre ligada, simulador | M |
+| E2 | Telemetria e sinais | Protocolo da Master e lista nome/valor ao vivo | M |
+| E3 | Painel fixo simples | Tela única, sinais e posições fixos, sem configuração | P |
+| E4 | Painel de instrumentos | Valor, gauge, barra, gráfico e indicador, em retrato e paisagem | G |
+| E5 | Gravação de datalog | Igual ao Android, e abrir o log no módulo Datalog | M |
+| E6 | Editor de painéis | Montar, redimensionar e salvar vários painéis | G |
+| E7 | Alarmes | Limites visuais e sonoros, faixas no gauge | M |
+
+Tamanho relativo: P, M, G.
+
+## Notas por entrega
+
+### E1 — Conexão com a ponte
+
+- Simulador que implementa a ADR e reproduz um log gravado, para desenvolver sem o carro.
+- A rede do ESP32 deve se chamar `Master Injection WiFi Bridge`; a ajuda de conexão a cita.
+- Manter a tela ligada usa a Screen Wake Lock API. No iOS, conferir a versão mínima (16.4 no
+  Safari, 18.4 no app instalado).
+
+### E2 — Telemetria e sinais
+
+- Referência visual: a lista "Sinais" à direita da aba Gráficos (`datalog-charts`).
+- Os valores devem bater com os do app Android.
+
+### E3 — Painel fixo simples
+
+- Objetivo: ter algo utilizável antes do painel completo.
+- Sinais sugeridos, a confirmar na análise: RPM, MAP, Boost, Lambda 1 e alvo, CLT, IAT, tensão da
+  bateria e pressão de óleo (campo `Lambda 2`).
+
+### E4 — Painel de instrumentos
+
+- Referência: capability `dashboard` do `mi-dashboard-android`.
+- O layout do E3 pode virar o painel padrão.
+
+### E5 — Gravação de datalog
+
+Referência: capability `datalog-recording` do `mi-dashboard-android`.
+
+- Iniciar, pausar, retomar e parar, com opção de gravar automaticamente ao conectar.
+- O mesmo arquivo continua após queda com reconexão e só fecha na desconexão voluntária.
+- Tempo decorrido e tamanho à vista.
+- Gravação em intervalos curtos, para não perder o log se o app fechar.
+- Mesmo cabeçalho CSV, com tokens crus, e mesmo padrão de nome de arquivo.
+- Lista dos logs gravados, com compartilhar e excluir (`datalog-management`).
+
+### E7 — Alarmes
+
+Não estava no pedido original. Entrou porque o painel do Android usa os alarmes para desenhar as
+faixas de limite.

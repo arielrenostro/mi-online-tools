@@ -60,14 +60,15 @@ com `vi.mock` nos testes de store, para o teste continuar puro e determinístico
 src/
 ├── api/          client.ts (só computeHash — dedupe de logs por SHA-1)
 ├── components/   HeatmapTable.tsx · SyncedChart.tsx · TimeRail.tsx · DynoChart.tsx · XYChart.tsx · DraftNumberField.tsx · Switch.tsx · ToastHost.tsx
-├── features/     mapa/ (arquivo/ArquivoTab.tsx · ve/ · ignition/ · lambda/ · CorrectionSection.tsx · RunSelector.tsx) · datalog/ (inclui FilterModal.tsx · FilterButton.tsx · GenerateCorrectionButton.tsx · GenerateCorrectionDialog.tsx · DynoTab.tsx · XYTab.tsx) · settings/ (ConstantsPanel.tsx · WeightingPanel.tsx · SignalRangesPanel.tsx)
-├── pages/        MapaPage.tsx · DatalogPage.tsx · SettingsPage.tsx
+├── features/     mapa/ (arquivo/ArquivoTab.tsx · ve/ · ignition/ · lambda/ · CorrectionSection.tsx · RunSelector.tsx) · datalog/ (inclui FilterModal.tsx · FilterButton.tsx · GenerateCorrectionButton.tsx · GenerateCorrectionDialog.tsx · DynoTab.tsx · XYTab.tsx) · settings/ (ConstantsPanel.tsx · WeightingPanel.tsx · SignalRangesPanel.tsx) · live/ (DeviceSearch · PairingPanel · ConnectingOverlay · ConnectionHelp)
+├── pages/        MapaPage.tsx · DatalogPage.tsx · SettingsPage.tsx · LivePage.tsx
+├── live/         ponte ESP32 da seção "Ao vivo", sem React: protocol.ts · transport.ts · bridgeClient.ts · wakeLock.ts · messages.ts · simulator/ (ponte + Master reproduzindo demoLog.csv)
 ├── parsers/      mapParser.ts · datalogParser.ts
 ├── persistence/  db.ts · *Persistence.ts · runPersistence.ts · legacySnapshotPersistence.ts · legacyMigration.ts · localStorage.ts · sessionRestorer.ts
 ├── signals/      signalRegistry.ts (sinais crus + derivados) · veLambdaFormula.ts · injectionEffective.ts · enginePower.ts · runtimeSignals.ts · signalOrigin.ts · displayRows.ts
 ├── utils/        filter.ts · filterDraft.ts · filterMigration.ts · correctionGeneration.ts · runRecipe.ts · generationSummary.ts · dynoFilter.ts · dynoCurve.ts · xySeries.ts · signalColor.ts · mapRowOrder.ts · mapInfo.ts · undoTarget.ts · mapEditOps.ts · mapGridSelection.ts · chartLayoutSize.ts · chartLayoutMigration.ts · sparkline.ts · findLastRow.ts · chartWindow.ts · railDrag.ts · runWithBusy.ts · serialQueue.ts
 ├── hooks/        useFilterMask.ts · useDisplayRows.ts · useAfterPaint.ts
-├── store/        mapStore · logStore · filterStore · correctionStore · correctionSettingsStore · toastStore · constantsStore · signalRangesStore · dynoStore · xyStore · timeStore · uiStore
+├── store/        mapStore · logStore · filterStore · correctionStore · correctionSettingsStore · toastStore · liveStore · constantsStore · signalRangesStore · dynoStore · xyStore · timeStore · uiStore
 └── types/        map · datalog · filter · correction · ui
 ```
 

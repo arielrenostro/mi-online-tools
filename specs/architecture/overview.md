@@ -18,7 +18,9 @@ capabilities do OpenSpec em `openspec/specs/` (`openspec list --specs`).
 
 Não há servidor. O **frontend é a única fonte de verdade** do estado (mapa, datalogs, edições
 manuais, filtros e resultado de correção, layout). Fechar o navegador, reiniciar o computador ou
-perder conexão de rede não afeta nada — o app não depende de rede após o load inicial.
+perder conexão de rede não afeta nada — o app não depende de rede após o load inicial. A exceção é a
+seção "Ao vivo", que fala com a ponte ESP32 na rede local (`wss://192.168.4.1/ws`): `src/live/`
+(protocolo, transporte, cliente e simulador, sem React) → `store/liveStore.ts` → telas.
 
 ## Fronteira de responsabilidades
 
