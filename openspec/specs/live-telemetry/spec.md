@@ -95,7 +95,17 @@ off.
 ### Requirement: Live status bar
 While the live connection is active, every section SHALL show a compact, non-interactive bar below
 the top bar with the connection state and, when streaming, the ECU model. While the Master is
-connected it SHALL also show the device name and the amount of data received.
+connected it SHALL also show the device name, the amount of data received and the receive rate per
+second, measured every second.
+
+#### Scenario: Receive rate
+- **WHEN** data is arriving from the Master
+- **THEN** the bar shows the total received followed by the rate of the last second, such as
+  `12.3 KB · 1.2 KB/s`
+
+#### Scenario: Rate without data
+- **WHEN** the Master stays connected and nothing arrives for a second
+- **THEN** the rate shows `0 B/s` and the total stays
 
 #### Scenario: Data stops
 - **WHEN** no valid frame arrives for 3 seconds

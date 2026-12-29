@@ -69,7 +69,7 @@ following the states reported by the bridge.
 
 #### Scenario: Connected
 - **WHEN** the bridge reports `connected`
-- **THEN** the status bar shows the device name and the amount of data received, and the section
+- **THEN** the status bar shows the device name, the amount of data received and the receive rate, and the section
   offers the disconnect and forget actions in the "Conexão" section
 
 ### Requirement: Device search

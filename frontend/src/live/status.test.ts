@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { IDLE_STATUS, type MasterStatus } from './master/session'
 import type { BridgeStateName } from './protocol'
-import { formatBytes, statusLabel } from './status'
+import { bytesPerSecond, formatBytes, statusLabel } from './status'
 
 const open = (state: BridgeStateName) => ({ link: 'open' as const, bridge: { type: 'state' as const, version: 1, state } })
 const streaming: MasterStatus = { phase: 'streaming', noData: false, ecu: 'ME7.4.4' }
@@ -9,6 +9,16 @@ const streaming: MasterStatus = { phase: 'streaming', noData: false, ecu: 'ME7.4
 describe('formatBytes', () => {
   it('escolhe a unidade', () => {
     expect([formatBytes(512), formatBytes(4300), formatBytes(3 * 1024 * 1024)]).toEqual(['512 B', '4.2 KB', '3.0 MB'])
+  })
+})
+
+describe('bytesPerSecond', () => {
+  it('divide o que chegou pelo tempo decorrido', () => {
+    expect([bytesPerSecond(1000, 3000, 1000), bytesPerSecond(0, 3001, 2000)]).toEqual([2000, 1501])
+  })
+
+  it('não fica negativa quando o total é zerado numa reconexão', () => {
+    expect(bytesPerSecond(5000, 0, 1000)).toBe(0)
   })
 })
 

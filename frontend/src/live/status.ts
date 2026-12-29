@@ -13,6 +13,11 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
 
+/** Bytes por segundo entre duas leituras do total; 0 quando o total recomeça numa reconexão. */
+export function bytesPerSecond(previous: number, current: number, elapsedMs: number): number {
+  return Math.max(0, Math.round((current - previous) * 1000 / elapsedMs))
+}
+
 /** Texto da barra de status; `null` quando a conexão "Ao vivo" não está ativa. */
 export function statusLabel(bridge: Pick<BridgeSnapshot, 'link' | 'bridge'>, master: MasterStatus): StatusLabel | null {
   switch (bridge.link) {
