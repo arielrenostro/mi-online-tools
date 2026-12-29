@@ -36,6 +36,7 @@ para o conteúdo completo. Veja também o índice geral no `CLAUDE.md` da raiz.
 | `live-connection` | Seção "Ao vivo": conexão com a ponte, pareamento, tela ligada, simulador |
 | `live-telemetry` | Conversa com a Master, lista de sinais ao vivo, barra de status |
 | `live-panel` | Painel fixo de 11 sinais ao vivo, com mínimo e máximo da sessão |
+| `live-phase` | Fase do motor: leitura, inversão com confirmação, escrita do bloco `#X02` |
 | `session-persistence` | O que sobrevive a um reload, ordem de restauração, migração do snapshot antigo, runs nunca invalidados |
 | `pwa` | App instalável (manifest), service worker offline, atualização automática, cache dos arquivos de update |
 
@@ -63,9 +64,9 @@ com `vi.mock` nos testes de store, para o teste continuar puro e determinístico
 src/
 ├── api/          client.ts (só computeHash — dedupe de logs por SHA-1)
 ├── components/   HeatmapTable.tsx · SyncedChart.tsx · TimeRail.tsx · DynoChart.tsx · XYChart.tsx · DraftNumberField.tsx · Switch.tsx · ToastHost.tsx
-├── features/     mapa/ (arquivo/ArquivoTab.tsx · ve/ · ignition/ · lambda/ · CorrectionSection.tsx · RunSelector.tsx) · datalog/ (inclui FilterModal.tsx · FilterButton.tsx · GenerateCorrectionButton.tsx · GenerateCorrectionDialog.tsx · DynoTab.tsx · XYTab.tsx) · settings/ (ConstantsPanel.tsx · WeightingPanel.tsx · SignalRangesPanel.tsx) · live/ (DeviceSearch · PairingPanel · ConnectingOverlay · ConnectionHelp · LivePanel · SignalList)
+├── features/     mapa/ (arquivo/ArquivoTab.tsx · ve/ · ignition/ · lambda/ · CorrectionSection.tsx · RunSelector.tsx) · datalog/ (inclui FilterModal.tsx · FilterButton.tsx · GenerateCorrectionButton.tsx · GenerateCorrectionDialog.tsx · DynoTab.tsx · XYTab.tsx) · settings/ (ConstantsPanel.tsx · WeightingPanel.tsx · SignalRangesPanel.tsx) · live/ (DeviceSearch · PairingPanel · ConnectingOverlay · ConnectionHelp · LivePanel · EnginePhaseRow · SignalList)
 ├── pages/        MapaPage.tsx · DatalogPage.tsx · SettingsPage.tsx · LivePage.tsx
-├── live/         ponte ESP32 da seção "Ao vivo", sem React: protocol.ts · transport.ts · bridgeClient.ts · wakeLock.ts · messages.ts · status.ts (barra de status) · panel.ts (sinais e posições do painel) · master/ (linhas, quadros `#D01`/`#D02`, derivados, extremos da sessão, sessão com a ECU) · simulator/ (ponte + Master reproduzindo demoLog.csv)
+├── live/         ponte ESP32 da seção "Ao vivo", sem React: protocol.ts · transport.ts · bridgeClient.ts · wakeLock.ts · messages.ts · status.ts (barra de status) · panel.ts (sinais e posições do painel) · phaseView.ts (textos da linha da fase) · master/ (linhas, quadros `#D01`/`#D02`, derivados, extremos da sessão, sessão com a ECU, fase do motor `#X02`) · simulator/ (ponte + Master reproduzindo demoLog.csv)
 ├── parsers/      mapParser.ts · datalogParser.ts
 ├── persistence/  db.ts · *Persistence.ts · runPersistence.ts · legacySnapshotPersistence.ts · legacyMigration.ts · localStorage.ts · sessionRestorer.ts
 ├── signals/      signalRegistry.ts (sinais crus + derivados) · veLambdaFormula.ts · injectionEffective.ts · enginePower.ts · runtimeSignals.ts · signalOrigin.ts · displayRows.ts

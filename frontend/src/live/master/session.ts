@@ -1,6 +1,7 @@
 import type { DatalogRow } from '@/types/datalog'
 import { decodeFrame } from './decodeFrame'
 import { createLineSplitter } from './lines'
+import { createPhaseController, type EnginePhase, type EnginePhaseState } from './phase'
 
 export const IDENTIFY_TIMEOUT_MS = 5000
 export const IDENTIFY_RETRY_MS = 2000
@@ -24,6 +25,7 @@ interface MasterSessionHandlers {
   send(data: Uint8Array): void
   onFrame(values: DatalogRow): void
   onStatus(status: MasterStatus): void
+  onPhase(state: EnginePhaseState): void
 }
 
 /** Conversa com a Master por cima da ponte: identifica, pede a transmissão e lê os quadros. */
@@ -39,6 +41,10 @@ export function createMasterSession(handlers: MasterSessionHandlers) {
   }
 
   const command = (text: string) => handlers.send(new TextEncoder().encode(`${text}\n`))
+
+  const engine = createPhaseController({ send: command, onState: state => handlers.onPhase(state) })
+  /** Só se conversa sobre a fase com a ECU transmitindo. */
+  const ready = () => status.phase === 'streaming' && !status.noData
 
   function after(ms: number, fn: () => void) {
     clearTimeout(timer)
@@ -57,6 +63,7 @@ export function createMasterSession(handlers: MasterSessionHandlers) {
   function watchStall() {
     after(STALL_TIMEOUT_MS, () => {
       set({ noData: true })
+      engine.reset()
       identify()
     })
   }
@@ -68,6 +75,12 @@ export function createMasterSession(handlers: MasterSessionHandlers) {
       command('#D01')
       set({ phase: 'streaming', ecu: line.slice(line.indexOf('#D50')).split(';')[1] || null })
       watchStall()
+      engine.reset()
+      engine.read()
+      return
+    }
+    if (line.startsWith('#X02')) {
+      if (status.phase === 'streaming') engine.onLine(line)
       return
     }
     // Quadros valem também durante a identificação: após uma reconexão a ECU já pode estar transmitindo.
@@ -82,6 +95,7 @@ export function createMasterSession(handlers: MasterSessionHandlers) {
     /** A ponte passou a `connected`. */
     start() {
       lines.reset()
+      engine.reset()
       set(IDLE_STATUS)
       identify()
     },
@@ -89,15 +103,19 @@ export function createMasterSession(handlers: MasterSessionHandlers) {
     end() {
       clearTimeout(timer)
       lines.reset()
+      engine.reset()
       set(IDLE_STATUS)
     },
     /** Pede para a Master parar de transmitir; nada volta a ser enviado até o próximo `start`. */
     halt() {
       if (status.phase === 'idle') return
       clearTimeout(timer)
+      engine.reset()
       set({ phase: 'stopping', noData: false })
       command('#D00')
     },
+    readPhase() { if (ready()) engine.read() },
+    invertPhase(target: EnginePhase) { if (ready()) engine.invert(target) },
     feed: (data: Uint8Array) => { if (status.phase !== 'idle') lines.push(data) },
   }
 }

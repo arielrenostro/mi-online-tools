@@ -44,6 +44,7 @@ dependências e tipos TypeScript não são duplicados como spec — são derivá
 | `live-connection` | Seção "Ao vivo": conexão com a ponte ESP32, busca e pareamento da Master, ajuda de conexão, tela ligada, simulador |
 | `live-telemetry` | Handshake `#D50`/`#D01`/`#D00`, quadros da Master, lista de sinais ao vivo, barra de status da conexão |
 | `live-panel` | Seção "Ao vivo": painel fixo de 11 sinais com mínimo e máximo da sessão |
+| `live-phase` | Seção "Ao vivo": leitura e inversão da fase do motor (única escrita na ECU, sem gravar na memória) |
 | `pwa` | App instalável (manifest), service worker offline, atualização automática, cache dos arquivos de update |
 
 ### Geral

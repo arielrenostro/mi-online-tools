@@ -63,6 +63,24 @@ describe('simulador', () => {
     expect(received()).toHaveLength(length)
   })
 
+  it('guarda a fase escrita e ecoa o bloco', () => {
+    const { client, run, send, received } = setup()
+    client.connect(SIM_MASTER.address)
+    run(SIM_STEP_MS * 2)
+    client.replyPairing(true, SIM_PIN)
+    run(SIM_STEP_MS * 2)
+    send('#X02\n')
+    const original = received()
+    expect(original.trim().split(';')).toHaveLength(17)
+    const fields = original.trim().split(';')
+    fields[12] = '1'
+    const written = `${fields.join(';')}\n`
+    send(written)
+    expect(received()).toBe(original + written)
+    send('#X02\n')
+    expect(received()).toBe(original + written + written)
+  })
+
   it('recusa o PIN errado', () => {
     const { client, run } = setup()
     client.connect(SIM_MASTER.address)

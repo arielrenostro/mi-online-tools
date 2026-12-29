@@ -6,6 +6,7 @@ import type { TransportFactory } from '../transport'
 export const SIM_PIN = '1234'
 export const SIM_STEP_MS = 400
 export const SIM_MASTER: BridgeDevice = { address: '00:11:22:33:44:55', name: 'Master Injection (simulada)', rssi: -48 }
+const SIM_X02 = '#X02;940;670;6;0;117;8000;6100;6300;5;2000;1750;0;1960;2;100;2'
 export const SIM_DEVICES: BridgeDevice[] = [
   { address: 'AA:BB:CC:00:00:01', name: 'Fone de ouvido', rssi: -71 },
   SIM_MASTER,
@@ -13,13 +14,14 @@ export const SIM_DEVICES: BridgeDevice[] = [
 ]
 
 /**
- * Faz o papel do ESP32 (ADR 0001) e, pelos quadros binários, o da Master (`#D50`, `#D01`, `#D00`).
+ * Faz o papel do ESP32 (ADR 0001) e, pelos quadros binários, o da Master (`#D50`, `#D01`, `#D00`, `#X02`).
  * O pareamento vale enquanto esta fábrica existir, como o vínculo salvo na placa.
  */
 export function simulatorTransport(cycles: SimCycle[] = logToCycles(demoLog)): TransportFactory {
   let state: BridgeStateName = 'idle'
   let device: BridgeDevice | undefined
   let paired = false
+  let parameters = SIM_X02
 
   return (handlers) => {
     const timers = new Set<ReturnType<typeof setTimeout>>()
@@ -107,6 +109,8 @@ export function simulatorTransport(cycles: SimCycle[] = logToCycles(demoLog)): T
       if (line === '#D50') bytes('#D50;ME7.4.4\n')
       else if (line === '#D01' && streamTimer === undefined) stream()
       else if (line === '#D00') stopStream()
+      else if (line === '#X02') bytes(`${parameters}\n`)
+      else if (line.startsWith('#X02;')) { parameters = line; bytes(`${parameters}\n`) } // a ECU ecoa a escrita
     }
 
     later(50, () => {

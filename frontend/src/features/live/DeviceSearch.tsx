@@ -10,10 +10,6 @@ export function DeviceSearch() {
 
   return (
     <div className="flex flex-col gap-3">
-      <button onClick={scan} disabled={state !== 'idle'}
-              className="rounded-xl bg-blue-600 py-3 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-40">
-        {searched ? 'Buscar de novo' : 'Buscar'}
-      </button>
       {scanning && (
         <p role="status" className="flex items-center justify-center gap-2 text-sm text-gray-400">
           <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-gray-600 border-t-blue-400" />
@@ -38,6 +34,10 @@ export function DeviceSearch() {
           </li>
         ))}
       </ul>
+      <button onClick={scan} disabled={state !== 'idle'}
+              className="rounded-xl bg-blue-600 py-3 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-40">
+        {searched ? 'Buscar de novo' : 'Buscar'}
+      </button>
     </div>
   )
 }

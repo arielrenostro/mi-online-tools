@@ -83,6 +83,19 @@ describe('liveStore', () => {
     expect(t()).toMatchObject({ values: null, extremes: {} })
   })
 
+  it('lê a fase ao conectar, inverte no simulador e a esquece ao desconectar', async () => {
+    await connectSimulator()
+    expect(t().engine).toEqual({ value: 0, activity: 'idle', message: null })
+    s().invertPhase(1)
+    vi.advanceTimersByTime(500)
+    expect(t().engine).toMatchObject({ value: 1, activity: 'idle', message: 'Fase aplicada (não gravada na memória)' })
+    s().readPhase()
+    vi.advanceTimersByTime(500)
+    expect(t().engine.value).toBe(1)
+    s().disconnect()
+    expect(t().engine.value).toBeNull()
+  })
+
   it('ao esquecer a Master, limpa mínimos e máximos', async () => {
     await connectSimulator()
     s().forget()

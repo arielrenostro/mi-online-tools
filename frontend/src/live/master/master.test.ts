@@ -5,6 +5,7 @@ import { logToCycles } from '@/live/simulator/frames'
 import { getDisplayRows } from '@/signals/displayRows'
 import { useConstantsStore } from '@/store/constantsStore'
 import type { DatalogRow } from '@/types/datalog'
+import type { EnginePhaseState } from './phase'
 import { decodeFrame } from './decodeFrame'
 import { createLineSplitter } from './lines'
 import { withDerived } from './liveValues'
@@ -80,13 +81,15 @@ describe('createMasterSession', () => {
     const sent: string[] = []
     const frames: DatalogRow[] = []
     let status!: MasterStatus
+    let engine!: EnginePhaseState
     const session = createMasterSession({
       send:     data => sent.push(new TextDecoder().decode(data).trim()),
       onFrame:  frame => frames.push(frame),
       onStatus: next => { status = next },
+      onPhase:  next => { engine = next },
     })
     const receive = (line: string) => session.feed(bytes(`${line}\n`))
-    return { session, sent, frames, receive, status: () => status }
+    return { session, sent, frames, receive, status: () => status, engine: () => engine }
   }
 
   it('pede a transmissão assim que a ECU se identifica', () => {
@@ -94,7 +97,7 @@ describe('createMasterSession', () => {
     t.session.start()
     expect(t.sent).toEqual(['#D50'])
     t.receive('#D50;ME7.4.4')
-    expect(t.sent).toEqual(['#D50', '#D01'])
+    expect(t.sent).toEqual(['#D50', '#D01', '#X02'])
     expect(t.status()).toEqual({ phase: 'streaming', noData: false, ecu: 'ME7.4.4' })
     t.receive(D02)
     expect(t.frames).toHaveLength(1)
@@ -131,7 +134,44 @@ describe('createMasterSession', () => {
     t.session.halt()
     t.receive(D01)
     vi.advanceTimersByTime(60_000)
-    expect(t.sent).toEqual(['#D50', '#D01', '#D00'])
+    expect(t.sent).toEqual(['#D50', '#D01', '#X02', '#D00'])
     expect(t.frames).toHaveLength(0)
+  })
+
+  const X02 = '#X02;600;400;6;0;117;8000;6100;6300;5;2000;1750;0;1960;2;100;2'
+
+  it('mostra a fase lida e a esquece quando os dados param ou a conexão acaba', () => {
+    const t = setup()
+    t.session.start()
+    t.receive('#D50;ME7.4.4')
+    t.receive(X02)
+    expect(t.engine().value).toBe(0)
+    vi.advanceTimersByTime(STALL_TIMEOUT_MS)
+    expect(t.engine().value).toBeNull()
+    t.receive('#D50;ME7.4.4')
+    expect(t.sent[t.sent.length - 1]).toBe('#X02')
+    t.receive(X02)
+    t.session.end()
+    expect(t.engine().value).toBeNull()
+  })
+
+  it('abandona a troca ao parar, sem gravar', () => {
+    const t = setup()
+    t.session.start()
+    t.receive('#D50;ME7.4.4')
+    t.receive(X02)
+    t.session.invertPhase(1)
+    t.session.halt()
+    t.receive(X02)
+    t.receive(X02)
+    expect(t.sent).toEqual(['#D50', '#D01', '#X02', '#X02', '#D00'])
+  })
+
+  it('não lê nem inverte fora da transmissão', () => {
+    const t = setup()
+    t.session.start()
+    t.session.readPhase()
+    t.session.invertPhase(1)
+    expect(t.sent).toEqual(['#D50'])
   })
 })

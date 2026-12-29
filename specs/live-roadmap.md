@@ -14,7 +14,8 @@ o Bluetooth da ECU e WebSocket sobre WiFi.
 - O módulo fica no `mi-online-tools`, como seção "Ao vivo" ao lado de Mapa e Datalog.
 - A tela do aparelho fica ligada enquanto o app está em uso.
 - Os riscos de hardware e de rede são tratados no projeto `mi-wifi-bridge`.
-- Premissa: a v1 só lê dados. Não edita mapas nem grava na flash da ECU.
+- Premissa: a v1 lê dados e não edita mapas nem grava na flash da ECU. A única escrita é a fase do
+  motor, na RAM da ECU (spec `live-phase`).
 
 ## Os dois protocolos
 
@@ -40,6 +41,7 @@ o Bluetooth da ECU e WebSocket sobre WiFi.
 | E5 | Gravação de datalog | Igual ao Android, e abrir o log no módulo Datalog | M |
 | E6 | Editor de painéis | Montar, redimensionar e salvar vários painéis | G |
 | E7 | Alarmes | Limites visuais e sonoros, faixas no gauge | M |
+| E8 | Fase do motor | Ler e inverter a fase, sem gravar na memória | P |
 
 Tamanho relativo: P, M, G.
 
@@ -87,3 +89,9 @@ Referência: capability `datalog-recording` do `mi-dashboard-android`.
 
 Não estava no pedido original. Entrou porque o painel do Android usa os alarmes para desenhar as
 faixas de limite.
+
+### E8 — Fase do motor
+
+- Fora da ordem das demais: pedido depois do levantamento.
+- Referência: specs `phase-write` e `ecu-protocol` do `mi-dashboard`.
+- Implementado e validado no carro (spec `live-phase`).

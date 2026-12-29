@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { createBridgeClient, INITIAL_SNAPSHOT, type BridgeClient, type BridgeSnapshot } from '@/live/bridgeClient'
 import { accumulateExtremes } from '@/live/master/extremes'
+import type { EnginePhase } from '@/live/master/phase'
 import { createMasterSession, STOP_SETTLE_MS } from '@/live/master/session'
 import { BRIDGE_URL } from '@/live/protocol'
 import { webSocketTransport, type TransportFactory } from '@/live/transport'
@@ -23,6 +24,8 @@ interface LiveActions {
   disconnect(): void
   forget(): void
   replyPairing(accept: boolean, pin?: string): void
+  readPhase(): void
+  invertPhase(target: EnginePhase): void
 }
 
 const wakeLock = createScreenWakeLock(
@@ -40,6 +43,7 @@ const master = createMasterSession({
     extremes: accumulateExtremes(t.extremes, frame),
   })),
   onStatus: status => useTelemetryStore.setState(status),
+  onPhase:  engine => useTelemetryStore.setState({ engine }),
 })
 
 export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
@@ -112,6 +116,8 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
     disconnect:   () => leaveMaster(() => client.disconnect()),
     forget:       () => leaveMaster(() => client.forget()),
     replyPairing: (accept, pin) => client.replyPairing(accept, pin),
+    readPhase:    () => master.readPhase(),
+    invertPhase:  (target) => master.invertPhase(target),
   }
 })
 
