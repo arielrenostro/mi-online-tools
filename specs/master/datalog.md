@@ -39,6 +39,8 @@ Colunas identificadas sempre pelo **nome** (header), nunca por índice.
 | `ACP %` | Pressão do compressor do A/C (o nome diz `%`, a unidade é kPa) | kPa | `int(raw)` |
 | `dACC %` | Variação do acelerador (positivo = pedal subindo) | % | `(int(raw)-5000)/100` — 5000 = zero; divisor **não verificado** na ECU |
 | `Batt Volt.` | Tensão da bateria | V | `float(raw)/10` |
+| `Load %` | Carga informada pela ECU (sinal `Load`, coluna opcional) | % | `int(raw)` |
+| `Knock` | Detonação informada pela ECU (coluna opcional) | — | `int(raw)` |
 | `Lambda 2` | Neste setup carrega a pressão de óleo, não um segundo lambda | bar | `float(raw)/100` (173 → 1,73 bar) |
 
 ### Notas sobre conversores
@@ -54,7 +56,7 @@ Colunas identificadas sempre pelo **nome** (header), nunca por índice.
 
 ### Colunas presentes mas não usadas na v1
 
-`Event`, `Mess 1`, `Mess 2`, `Idle`, `Load %`, `Knock`, `A/C Input`, `Start Input`, `Outputs 1`, `Outputs 2`, `Ign. Dwell`, `Strobo Angle`. As duas colunas finais chamadas `0`: a última é a marcha (sinal `Marcha`, ver `datalog-import`); a outra não é usada.
+`Event`, `Mess 1`, `Mess 2`, `Idle`, `A/C Input`, `Start Input`, `Outputs 1`, `Outputs 2`, `Ign. Dwell`, `Strobo Angle`. As duas colunas finais chamadas `0`: a última é a marcha (sinal `Marcha`, ver `datalog-import`); a outra não é usada.
 
 ## Regras de parsing
 

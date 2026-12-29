@@ -182,6 +182,18 @@ export const SIGNAL_DEFS: SignalDef[] = [
     format:  v   => `${v.toFixed(2)} bar`,
   },
   {
+    name: 'Load', column: 'Load %', optional: true, unit: '%', min: 0, max: 100,
+    defaultVisible: true, tableWidth: 72,
+    convert: raw => parseInt(raw, 10),
+    format:  v   => `${Math.round(v)}%`,
+  },
+  {
+    name: 'Knock', column: 'Knock', optional: true, unit: '', min: 0, max: 10,
+    defaultVisible: true, tableWidth: 72,
+    convert: raw => parseInt(raw, 10),
+    format:  v   => String(Math.round(v)),
+  },
+  {
     name: 'VE Lambda', unit: '%', min: 0, max: 125,
     defaultVisible: true, tableWidth: 90,
     compute: computeVeLambda,
@@ -219,12 +231,12 @@ export type DisplaySignalDef = Pick<SignalDef, 'name' | 'unit' | 'min' | 'max' |
  * e da ordem gravada no model do log; sinal ausente some sem deixar buraco no grupo.
  */
 export const SIGNAL_GROUPS: string[][] = [
-  ['RPM', 'MAP', 'Boost', 'Boost Target', 'Delta Boost Target'],
+  ['RPM', 'MAP', 'Boost', 'Boost Target', 'Delta Boost Target', 'Load'],
   ['Pedal', 'dACC'],
   ['Lambda 1', 'Lambda Target', 'Delta Lambda 1 Target', 'Lambda Corr', 'Lambda Loop'],
   ['VE', 'VE Lambda', 'VE Lambda Corrigido'],
   ['Inj. Pulse', 'Inj. DT', 'Inj. Efetivo', 'Inj. Utiliz.'],
-  ['Ign. Adv.'],
+  ['Ign. Adv.', 'Knock'],
   ['CLT', 'IAT'],
   ['Batt Volt.', 'ACP', 'Pressão Óleo'],
   ['KM/H', 'Marcha'],

@@ -5,12 +5,15 @@ import { BRIDGE_CA_URL, BRIDGE_HTTPS_CHECK_URL, BRIDGE_WIFI_NAME } from '@/live/
 const linkClass = 'text-blue-400 underline hover:text-blue-300'
 
 /**
- * Sempre visível na seção. O navegador não informa por que o WebSocket falhou: a ajuda cobre a rede e
+ * Só aparece sem conexão com a ponte. O navegador não informa por que o WebSocket falhou: a ajuda cobre a rede e
  * o certificado juntos, e só o título muda quando uma tentativa falha.
  */
 export function ConnectionHelp() {
   const failed = useLiveStore(s => s.failed)
+  const link   = useLiveStore(s => s.link)
   const [copied, setCopied] = useState(false)
+
+  if (link === 'open') return null
 
   return (
     <div className="w-full rounded-xl border border-amber-700/60 bg-gray-900 p-4 text-left text-sm text-gray-300">

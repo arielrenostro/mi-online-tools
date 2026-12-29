@@ -178,3 +178,21 @@ describe('tempo das linhas', () => {
     expect(times(HEADER, ROW, ROW, TS_H, at(1778957562000), at(1778957562130))).toEqual([0, 100, 200, 330])
   })
 })
+
+describe('Load e Knock', () => {
+  const header = 'RPM;MAP;Boost;Lambda 1;Lambda Target;Lambda Corr;Lambda Loop;VE Value;CLT;IAT;Inj. Utiliz.;Ign. Adv.;KM/H;Turbo Target;ACC %'
+  const row    = '2567;35;103;998;1000;1032;1;575;365;323;4;34;64;100;45'
+
+  it('lê as colunas quando existem', () => {
+    const model = parseDatalogText(`${header};Load %;Knock\n${row};32;0`, 'a.csv', 'h')
+    expect(model.rows[0]).toMatchObject({ Load: 32, Knock: 0 })
+    expect(model.signals).toEqual(expect.arrayContaining(['Load', 'Knock']))
+  })
+
+  it('mantém o log e a linha sem coluna ou com valor inválido', () => {
+    expect(parseDatalogText(`${header}\n${row}`, 'a.csv', 'h').signals).not.toContain('Load')
+    const model = parseDatalogText(`${header};Load %;Knock\n${row};x;0`, 'a.csv', 'h')
+    expect(model.rows).toHaveLength(1)
+    expect(model.rows[0]).not.toHaveProperty('Load')
+  })
+})

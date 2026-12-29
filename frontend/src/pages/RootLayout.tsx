@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { DatalogPage } from '@/pages/DatalogPage'
 import { TopBar } from '@/components/TopBar'
+import { LiveStatusBar } from '@/features/live/LiveStatusBar'
 import { ToastHost } from '@/components/ToastHost'
 import { BusyHost } from '@/components/BusyHost'
 
@@ -17,6 +18,7 @@ export function RootLayout() {
   return (
     <div className="flex flex-col h-screen bg-gray-950 text-gray-100">
       <TopBar />
+      <LiveStatusBar />
       <main className="flex-1 overflow-auto">
         {(datalogVisited || onDatalog) && <DatalogPage visible={onDatalog} />}
         <Outlet />

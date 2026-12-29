@@ -1,22 +1,25 @@
 import { useLiveStore } from '@/store/liveStore'
 import { errorMessage } from '@/live/messages'
+import { useTelemetryStore } from '@/store/telemetryStore'
 import { ConnectionHelp } from './ConnectionHelp'
+import { LeaveButton } from './LeaveButton'
 
 const secondary = 'rounded-lg border border-gray-600 px-4 py-2 text-sm text-gray-300 hover:border-gray-400'
 
-/** Bloqueia a seção enquanto a ponte não responde ou está conectando à Master; sempre tem uma saída. */
+/** Bloqueia a seção enquanto a ponte não responde ou está conectando à Master, se ainda não há valores; sempre tem uma saída. */
 export function ConnectingOverlay() {
   const link       = useLiveStore(s => s.link)
   const bridge     = useLiveStore(s => s.bridge)
   const errorCode  = useLiveStore(s => s.errorCode)
   const simulating = useLiveStore(s => s.simulating)
+  const hasValues  = useTelemetryStore(s => s.values !== null)
   const cancel         = useLiveStore(s => s.cancel)
-  const disconnect     = useLiveStore(s => s.disconnect)
   const startSimulator = useLiveStore(s => s.startSimulator)
 
   const noBridge = link === 'connecting'
   const toMaster = link === 'open' && (bridge?.state === 'connecting' || bridge?.state === 'reconnecting')
-  if (!noBridge && !toMaster) return null
+  // Com valores na tela, uma queda não os encobre: a barra de status avisa.
+  if (hasValues || (!noBridge && !toMaster)) return null
 
   const who = bridge?.device?.name || bridge?.device?.address
   const title = noBridge ? 'Conectando à ponte…'
@@ -33,9 +36,9 @@ export function ConnectingOverlay() {
         )}
         {toMaster && errorCode && <p className="text-sm text-amber-400">{errorMessage(errorCode)}</p>}
         <ConnectionHelp />
-        <button onClick={noBridge ? cancel : disconnect} className={secondary}>
-          {noBridge ? 'Cancelar' : 'Desconectar'}
-        </button>
+        {noBridge
+          ? <button onClick={cancel} className={secondary}>Cancelar</button>
+          : <LeaveButton action="disconnect" className={secondary} />}
         {noBridge && !simulating && (
           <button onClick={() => void startSimulator()} className="text-sm text-gray-500 underline hover:text-gray-300">
             Usar o simulador

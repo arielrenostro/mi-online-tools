@@ -33,6 +33,8 @@ para o conteúdo completo. Veja também o índice geral no `CLAUDE.md` da raiz.
 | `mapa-ignition` | Aba Ignition (bloqueada na v1) |
 | `mapa-lambda` | Aba Lambda (bloqueada na v1) |
 | `navigation-guards` | Rotas, guards (`RequireMap`/`RequireLog`), padrão de aba bloqueada |
+| `live-connection` | Seção "Ao vivo": conexão com a ponte, pareamento, tela ligada, simulador |
+| `live-telemetry` | Conversa com a Master, lista de sinais ao vivo, barra de status |
 | `session-persistence` | O que sobrevive a um reload, ordem de restauração, migração do snapshot antigo, runs nunca invalidados |
 | `pwa` | App instalável (manifest), service worker offline, atualização automática, cache dos arquivos de update |
 
@@ -62,13 +64,13 @@ src/
 ├── components/   HeatmapTable.tsx · SyncedChart.tsx · TimeRail.tsx · DynoChart.tsx · XYChart.tsx · DraftNumberField.tsx · Switch.tsx · ToastHost.tsx
 ├── features/     mapa/ (arquivo/ArquivoTab.tsx · ve/ · ignition/ · lambda/ · CorrectionSection.tsx · RunSelector.tsx) · datalog/ (inclui FilterModal.tsx · FilterButton.tsx · GenerateCorrectionButton.tsx · GenerateCorrectionDialog.tsx · DynoTab.tsx · XYTab.tsx) · settings/ (ConstantsPanel.tsx · WeightingPanel.tsx · SignalRangesPanel.tsx) · live/ (DeviceSearch · PairingPanel · ConnectingOverlay · ConnectionHelp)
 ├── pages/        MapaPage.tsx · DatalogPage.tsx · SettingsPage.tsx · LivePage.tsx
-├── live/         ponte ESP32 da seção "Ao vivo", sem React: protocol.ts · transport.ts · bridgeClient.ts · wakeLock.ts · messages.ts · simulator/ (ponte + Master reproduzindo demoLog.csv)
+├── live/         ponte ESP32 da seção "Ao vivo", sem React: protocol.ts · transport.ts · bridgeClient.ts · wakeLock.ts · messages.ts · status.ts (barra de status) · master/ (linhas, quadros `#D01`/`#D02`, derivados, sessão com a ECU) · simulator/ (ponte + Master reproduzindo demoLog.csv)
 ├── parsers/      mapParser.ts · datalogParser.ts
 ├── persistence/  db.ts · *Persistence.ts · runPersistence.ts · legacySnapshotPersistence.ts · legacyMigration.ts · localStorage.ts · sessionRestorer.ts
 ├── signals/      signalRegistry.ts (sinais crus + derivados) · veLambdaFormula.ts · injectionEffective.ts · enginePower.ts · runtimeSignals.ts · signalOrigin.ts · displayRows.ts
 ├── utils/        filter.ts · filterDraft.ts · filterMigration.ts · correctionGeneration.ts · runRecipe.ts · generationSummary.ts · dynoFilter.ts · dynoCurve.ts · xySeries.ts · signalColor.ts · mapRowOrder.ts · mapInfo.ts · undoTarget.ts · mapEditOps.ts · mapGridSelection.ts · chartLayoutSize.ts · chartLayoutMigration.ts · sparkline.ts · findLastRow.ts · chartWindow.ts · railDrag.ts · runWithBusy.ts · serialQueue.ts
 ├── hooks/        useFilterMask.ts · useDisplayRows.ts · useAfterPaint.ts
-├── store/        mapStore · logStore · filterStore · correctionStore · correctionSettingsStore · toastStore · liveStore · constantsStore · signalRangesStore · dynoStore · xyStore · timeStore · uiStore
+├── store/        mapStore · logStore · filterStore · correctionStore · correctionSettingsStore · toastStore · liveStore · telemetryStore · constantsStore · signalRangesStore · dynoStore · xyStore · timeStore · uiStore
 └── types/        map · datalog · filter · correction · ui
 ```
 

@@ -55,7 +55,10 @@ Tamanho relativo: P, M, G.
 ### E2 — Telemetria e sinais
 
 - Referência visual: a lista "Sinais" à direita da aba Gráficos (`datalog-charts`).
-- Os valores devem bater com os do app Android.
+- Os valores usam as mesmas conversões e cálculos do módulo Datalog. Potência e Torque seguem o
+  cálculo deste app, que difere do Android.
+- Cada quadro `#D01`/`#D02` atualiza a tela sozinho; o pareamento fica para o E5.
+- Implementado; falta validar no carro (spec `live-telemetry`).
 
 ### E3 — Painel fixo simples
 

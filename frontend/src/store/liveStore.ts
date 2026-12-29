@@ -1,8 +1,10 @@
 import { create } from 'zustand'
 import { createBridgeClient, INITIAL_SNAPSHOT, type BridgeClient, type BridgeSnapshot } from '@/live/bridgeClient'
+import { createMasterSession, STOP_SETTLE_MS } from '@/live/master/session'
 import { BRIDGE_URL } from '@/live/protocol'
 import { webSocketTransport, type TransportFactory } from '@/live/transport'
 import { createScreenWakeLock } from '@/live/wakeLock'
+import { useTelemetryStore } from '@/store/telemetryStore'
 
 interface LiveState extends BridgeSnapshot {
   simulating: boolean
@@ -30,20 +32,50 @@ const wakeLock = createScreenWakeLock(
 // O cliente vive fora do React: a conexão sobrevive à troca de seção.
 let client: BridgeClient
 
+const master = createMasterSession({
+  send:     data => client.send(data),
+  onFrame:  frame => useTelemetryStore.setState(t => ({ values: { ...t.values, ...frame } })),
+  onStatus: status => useTelemetryStore.setState(status),
+})
+
 export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
   let unsubscribe = () => {}
+  let connected = false
+
+  function followMaster(snapshot: BridgeSnapshot) {
+    const now = snapshot.link === 'open' && snapshot.bridge?.state === 'connected'
+    if (now === connected) return
+    connected = now
+    if (now) master.start()
+    else master.end()
+  }
+
+  // Os valores só somem por vontade do usuário: numa queda, os últimos continuam na tela.
+  const clearValues = () => useTelemetryStore.setState({ values: null })
+
+  /** Com a Master conectada, manda parar a transmissão antes de a ponte soltar o Bluetooth. */
+  function leaveMaster(leave: () => void) {
+    clearValues()
+    if (!connected) return leave()
+    master.halt()
+    setTimeout(leave, STOP_SETTLE_MS)
+  }
 
   function onSnapshot(snapshot: BridgeSnapshot) {
     if (snapshot.link === 'connecting' || snapshot.link === 'open') void wakeLock.enable()
     else void wakeLock.disable()
     set(snapshot)
+    followMaster(snapshot)
   }
 
   function use(factory: TransportFactory, simulating: boolean) {
     unsubscribe()
     client?.cancel()
     client = createBridgeClient(factory)
-    unsubscribe = client.subscribe(onSnapshot)
+    const offSnapshot = client.subscribe(onSnapshot)
+    const offData = client.onData(master.feed)
+    unsubscribe = () => { offSnapshot(); offData() }
+    clearValues()
     onSnapshot(client.getSnapshot())
     set({ simulating })
   }
@@ -73,8 +105,8 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
     },
     scan:         () => client.scan(),
     connect:      (address) => client.connect(address),
-    disconnect:   () => client.disconnect(),
-    forget:       () => client.forget(),
+    disconnect:   () => leaveMaster(() => client.disconnect()),
+    forget:       () => leaveMaster(() => client.forget()),
     replyPairing: (accept, pin) => client.replyPairing(accept, pin),
   }
 })

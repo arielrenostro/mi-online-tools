@@ -2,12 +2,17 @@ import type { DatalogRow, LogEntry } from '@/types/datalog'
 import { flattenActiveRows } from '@/store/logStore'
 import { VE_FULL_SCALE } from '@/store/constantsStore'
 import type { ConstantsValues } from '@/store/constantsStore'
-import { applyRuntimeSignals, RUNTIME_SIGNAL_NAMES } from './runtimeSignals'
+import { applyRuntimeSignals, RUNTIME_SIGNAL_NAMES, type RuntimeSignalContext } from './runtimeSignals'
 import { sortSignals } from './signalRegistry'
 
 let cacheLogs:      LogEntry[] | null = null
 let cacheConstants: ConstantsValues | null = null
 let cacheRows:      DatalogRow[] = []
+
+/** Contexto dos sinais de runtime a partir das constantes da tela Configurações. */
+export function runtimeContext({ veAtFull, ...engine }: ConstantsValues): RuntimeSignalContext {
+  return { constants: engine, k: VE_FULL_SCALE / veAtFull }
+}
 
 /**
  * Linhas dos logs ativos (como `flattenActiveRows`) já com os sinais de runtime — VE Lambda Corrigido,
@@ -21,8 +26,7 @@ let cacheRows:      DatalogRow[] = []
 export function getDisplayRows(logs: LogEntry[], constants: ConstantsValues): DatalogRow[] {
   if (logs === cacheLogs && constants === cacheConstants) return cacheRows
 
-  const { veAtFull, ...engine } = constants
-  const ctx  = { constants: engine, k: VE_FULL_SCALE / veAtFull }
+  const ctx  = runtimeContext(constants)
   const rows = flattenActiveRows(logs)
   for (const row of rows) applyRuntimeSignals(row, ctx)
 

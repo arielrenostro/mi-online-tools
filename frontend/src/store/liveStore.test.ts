@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useLiveStore } from './liveStore'
-import { SIM_MASTER, SIM_STEP_MS } from '@/live/simulator/simulatorTransport'
+import { useTelemetryStore } from './telemetryStore'
+import { SIM_MASTER, SIM_PIN, SIM_STEP_MS } from '@/live/simulator/simulatorTransport'
 
 const sockets: string[] = []
 class FakeSocket {
@@ -44,5 +45,39 @@ describe('liveStore', () => {
     expect(s().searched).toBe(true)
     s().stopSimulator()
     expect(s()).toMatchObject({ simulating: false, devices: [] })
+  })
+
+  const t = () => useTelemetryStore.getState()
+
+  async function connectSimulator() {
+    await s().startSimulator()
+    vi.advanceTimersByTime(100)
+    s().connect(SIM_MASTER.address)
+    vi.advanceTimersByTime(SIM_STEP_MS * 2)
+    s().replyPairing(true, SIM_PIN)
+    vi.advanceTimersByTime(SIM_STEP_MS * 3)
+  }
+
+  it('recebe os valores da Master e, ao desconectar, envia #D00 antes e limpa', async () => {
+    await connectSimulator()
+    expect(t()).toMatchObject({ phase: 'streaming', noData: false, ecu: 'ME7.4.4' })
+    expect(t().values).toHaveProperty('RPM')
+    expect(t().values).toHaveProperty('CLT')
+
+    s().disconnect()
+    expect(t()).toMatchObject({ phase: 'stopping', values: null })
+    expect(s().bridge?.state).toBe('connected')
+    vi.advanceTimersByTime(SIM_STEP_MS * 3)
+    expect(s().bridge?.state).toBe('idle')
+    expect(t()).toMatchObject({ phase: 'idle', values: null })
+  })
+
+  it('mantém os valores ao cancelar e limpa ao sair do simulador', async () => {
+    await connectSimulator()
+    s().cancel()
+    expect(t().phase).toBe('idle')
+    expect(t().values).not.toBeNull()
+    s().stopSimulator()
+    expect(t().values).toBeNull()
   })
 })
