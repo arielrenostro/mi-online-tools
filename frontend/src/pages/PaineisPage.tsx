@@ -3,6 +3,7 @@ import { Link, useOutletContext } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import type { ShellContext } from '@/components/shell/AppShell'
 import { DashboardPager } from '@/features/live/dashboard/DashboardPager'
+import { RecordingBar } from '@/features/live/RecordingBar'
 import { SimulatorMark } from '@/features/live/SimulatorMark'
 import { SignalList } from '@/features/live/SignalList'
 import { useConnectionStatus } from '@/hooks/useConnectionStatus'
@@ -55,29 +56,33 @@ export default function PaineisPage() {
           {!connected && <Link to="/ecu" className="font-medium underline">Conectar na ECU</Link>}
         </p>
       )}
-      {/* A rolagem é daqui: assim a grade mede a altura visível (`cqh`) para caber inteira. */}
-      <div className="min-h-0 flex-1 overflow-auto [container-type:size]">
-        <div className="h-[100cqh] min-h-[11rem] p-1">
-          <DashboardPager
-            key={`${orientation}-${isRestoring}`}
-            docs={docs}
-            feed={liveFeed}
-            initialIndex={activeIndex(docs, useDashboardStore.getState().active[orientation])}
-            onIndex={onIndex}
-            dotsVisible={!chromeHidden && !immersive}
-          />
-        </div>
-        {showList && (
-          <div className="mx-auto max-w-md p-2 [contain-intrinsic-size:auto_600px] [content-visibility:auto] sm:max-w-2xl landscape:max-w-5xl">
-            <SignalList />
+      <RecordingBar />
+      {/* O botão de sair da tela cheia fica sobre os widgets, sem cobrir os controles de gravação. */}
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        {/* A rolagem é daqui: assim a grade mede a altura visível (`cqh`) para caber inteira. */}
+        <div className="min-h-0 flex-1 overflow-auto [container-type:size]">
+          <div className="h-[100cqh] min-h-[11rem] p-1">
+            <DashboardPager
+              key={`${orientation}-${isRestoring}`}
+              docs={docs}
+              feed={liveFeed}
+              initialIndex={activeIndex(docs, useDashboardStore.getState().active[orientation])}
+              onIndex={onIndex}
+              dotsVisible={!chromeHidden && !immersive}
+            />
           </div>
+          {showList && (
+            <div className="mx-auto max-w-md p-2 [contain-intrinsic-size:auto_600px] [content-visibility:auto] sm:max-w-2xl landscape:max-w-5xl">
+              <SignalList />
+            </div>
+          )}
+        </div>
+        {immersive && showExit && (
+          <Button variant="secondary" onClick={exitImmersive} className="absolute right-3 top-3 bg-surface-elevated">
+            Sair da tela cheia
+          </Button>
         )}
       </div>
-      {immersive && showExit && (
-        <Button variant="secondary" onClick={exitImmersive} className="absolute right-3 top-3 bg-surface-elevated">
-          Sair da tela cheia
-        </Button>
-      )}
     </div>
   )
 }
