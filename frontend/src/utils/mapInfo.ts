@@ -1,4 +1,5 @@
-import type { MapModel } from '@/types/map'
+import type { MapModel, TableId, TableOrigin } from '@/types/map'
+import { tableCells } from '@/utils/mapImport'
 
 export interface MapInfo {
   name:        string
@@ -8,10 +9,8 @@ export interface MapInfo {
   rpmMax:      number
   mapMin:      number
   mapMax:      number
-  /** Células que diferem do valor original importado, por tabela. */
-  editedVe:       number
-  editedIgnition: number
-  editedLambda:   number
+  /** Por tabela: origem e células que diferem do valor importado; `null` = não carregada. */
+  tables: Record<TableId, { origin: TableOrigin | null; edited: number } | null>
 }
 
 /** Quantas células de `editable` diferem de `original` (tabelas de mesmo formato). */
@@ -33,6 +32,12 @@ export function summarizeMap(
   editableLambdaMap: number[][] | null,
 ): MapInfo {
   const { rpmBreakpoints: rpm, mapBreakpoints: map } = originalMap
+  const table = (id: TableId, editable: number[][] | null) => {
+    const original = tableCells(originalMap, id)
+    return original
+      ? { origin: originalMap.origins[id] ?? null, edited: editable ? countEditedCells(editable, original) : 0 }
+      : null
+  }
   return {
     name:     originalMap.name,
     rpmCount: rpm.length,
@@ -41,8 +46,10 @@ export function summarizeMap(
     rpmMax:   Math.max(...rpm),
     mapMin:   Math.min(...map),
     mapMax:   Math.max(...map),
-    editedVe:       editableMap         ? countEditedCells(editableMap, originalMap.cells)                : 0,
-    editedIgnition: editableIgnitionMap ? countEditedCells(editableIgnitionMap, originalMap.ignitionCells) : 0,
-    editedLambda:   editableLambdaMap   ? countEditedCells(editableLambdaMap, originalMap.lambdaCells)     : 0,
+    tables: {
+      ve:       table('ve', editableMap),
+      ignition: table('ignition', editableIgnitionMap),
+      lambda:   table('lambda', editableLambdaMap),
+    },
   }
 }

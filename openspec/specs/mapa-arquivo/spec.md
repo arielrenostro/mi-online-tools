@@ -38,13 +38,14 @@ client-side as defined in `map-import-export`, without navigating away from the 
   "Exportar mapa" and "Remover mapa" actions and the map information are not shown
 
 #### Scenario: Choosing a file
-- **WHEN** the user selects a valid MasterInjection map CSV through the picker
-- **THEN** the map is loaded, the tab switches to showing the map's information and actions, and
-  the app stays on `/mapa/arquivo`
+- **WHEN** the user selects a valid MasterInjection map CSV through the picker and confirms the
+  table selection
+- **THEN** the selected tables are loaded, the tab switches to showing the map's information and
+  actions, and the app stays on `/mapa/arquivo`
 
 #### Scenario: Dropping files
 - **WHEN** the user drops one or more files onto the tab and at least one is a `.csv`
-- **THEN** the first `.csv` file is loaded as the map and the other files are ignored
+- **THEN** the first `.csv` file is offered for import and the other files are ignored
 
 #### Scenario: Dropping no CSV
 - **WHEN** the user drops files and none is a `.csv`
@@ -60,23 +61,24 @@ client-side as defined in `map-import-export`, without navigating away from the 
 - **THEN** the import actions are disabled and indicate that the import is in progress
 
 ### Requirement: Replacing the loaded map
-With a map loaded, the Arquivo tab SHALL offer the same "Importar mapa" action as the empty state, which opens the file picker
-(and accepts drops) to load another map. Replacing SHALL discard the previous map's edits and load
-the new file as both the read-only original and the editable map, leaving the active logs, the
-time selection and the correction runs untouched. When the current map has unsaved edits in any of
-its tables, the app SHALL ask for confirmation before discarding them.
+With a map loaded, the Arquivo tab SHALL offer "Importar mapa" (and accept drops) to import from
+another file. Each selected table SHALL replace the loaded one as both original and editable values,
+with an empty edit history; other tables, logs, time selection and correction runs stay untouched.
 
 #### Scenario: Replacing an unedited map
-- **WHEN** the loaded map has no edits and the user selects another valid CSV
-- **THEN** the new map is loaded immediately, without a confirmation
+- **WHEN** no selected table has edits and the user confirms the selection
+- **THEN** the selected tables are loaded without a further confirmation
 
 #### Scenario: Replacing an edited map
-- **WHEN** the loaded map has edits in at least one table and the user selects another CSV
-- **THEN** a confirmation warns that the edits will be lost; confirming loads the new map and
-  discarding the edits, cancelling keeps the current map and its edits
+- **WHEN** a selected table has edits
+- **THEN** the selection says those edits will be lost, naming the tables, before the user confirms
+
+#### Scenario: Unselected table with edits
+- **WHEN** Ignição has edits and only VE is imported
+- **THEN** Ignição keeps its values, edits and undo history, with no warning about them
 
 #### Scenario: Logs and runs are preserved
-- **WHEN** the map is replaced
+- **WHEN** any table of the map is replaced
 - **THEN** imported logs, their active state, the time selection and every correction run remain
   as they were
 
@@ -123,16 +125,14 @@ NOT be affected.
 - **THEN** the app stays on `/mapa/arquivo` and does not navigate to Home
 
 ### Requirement: Map information
-With a map loaded, the Arquivo tab SHALL show information about it, derived from the loaded map and
-its current edits: the file name; the grid size as number of RPM columns × number of MAP rows; the
-RPM range (lowest to highest breakpoint); the MAP range (lowest to highest breakpoint, in kPa); and,
-for each of the VE, Ignição and Lambda alvo tables, how many cells currently differ from the
-original imported values (or that there are no edits).
+With a map loaded, the Arquivo tab SHALL show the base file name, the grid size as RPM columns × MAP
+rows, the RPM range, the MAP range in kPa, and, for each of VE, Ignição and Lambda alvo, either that
+it is not loaded or its origin and how many cells differ from the imported values.
 
 #### Scenario: Freshly imported map
 - **WHEN** a map was just loaded and nothing was edited
-- **THEN** the tab shows the file name, grid size, RPM range and MAP range, and each table reports
-  no edits
+- **THEN** the tab shows the file name, grid size, RPM range and MAP range, and each loaded table
+  shows its origin and no edits
 
 #### Scenario: Edited tables
 - **WHEN** the user has changed 7 VE cells and 2 ignition cells in the editable tables
@@ -146,3 +146,76 @@ original imported values (or that there are no edits).
 #### Scenario: Non-standard grid size
 - **WHEN** the loaded file declares a number of breakpoints different from the default
 - **THEN** the grid size and ranges shown are those of that file
+
+#### Scenario: Table not loaded
+- **WHEN** only VE is loaded
+- **THEN** Ignição and Lambda alvo are shown as not loaded
+
+### Requirement: Choosing which tables to import
+After a file is chosen or dropped on the Arquivo tab, the app SHALL list VE, Ignição and Lambda alvo,
+each as a full-width icon button, with a line saying what will happen to it, whose border and check
+mark show whether it is selected, with every table the file offers selected and the others
+unavailable, and SHALL change nothing until the user confirms.
+
+#### Scenario: Importing only VE
+- **WHEN** the file offers the three tables and the user leaves only VE selected and confirms
+- **THEN** only VE is taken from the file
+
+#### Scenario: Table not in the file
+- **WHEN** the file has no ignition rows
+- **THEN** Ignição is listed as not available in the file and cannot be selected
+
+#### Scenario: Toggling a table
+- **WHEN** the user taps a table's button
+- **THEN** the table is selected or unselected and the button's border shows which
+
+#### Scenario: Select all
+- **WHEN** the user taps "Selecionar todos"
+- **THEN** the axes and every table the file offers are selected, and the unavailable ones stay unselected
+
+#### Scenario: Unselect all
+- **WHEN** the user taps "Desmarcar todos"
+- **THEN** nothing is selected, except the axes when no map is loaded, and the confirm action is disabled
+
+#### Scenario: Nothing selected
+- **WHEN** the user unselects every table and, with a map loaded, the axes
+- **THEN** the confirm action is disabled
+
+#### Scenario: Only the axes
+- **WHEN** a map is loaded and only "Eixos RPM e MAP" is selected
+- **THEN** confirming takes the file's breakpoints and keeps every table
+
+#### Scenario: Cancelling
+- **WHEN** the user closes the selection
+- **THEN** the loaded map, if any, is unchanged
+
+### Requirement: RPM and MAP axes are an importable item
+The selection SHALL offer "Eixos RPM e MAP" alongside the tables, selected by default. With no map
+loaded the axes SHALL be imported and the item cannot be unselected. When the file's breakpoints
+differ from the loaded map's but have the same count, any selection SHALL be allowed, without
+interpolation, and the app SHALL warn which tables end up on axes from another source. When the count
+differs, the app SHALL import only if the axes and every loaded table are selected.
+
+#### Scenario: Tables without the axes
+- **WHEN** the file has other breakpoints and only VE is selected
+- **THEN** the selection warns that VE goes onto the current axes, and confirming keeps them
+
+#### Scenario: Axes without every table
+- **WHEN** the file has other breakpoints and the axes and VE are selected while Ignição is loaded
+- **THEN** the selection warns that Ignição keeps its values on the file's axes, and confirming takes
+  the file's axes, which the next export writes
+
+#### Scenario: Axes and every loaded table
+- **WHEN** the axes and every loaded table are selected
+- **THEN** the map takes the file's breakpoints and no axes warning is shown
+
+#### Scenario: Different number of breakpoints
+- **WHEN** the file has another number of breakpoints and only VE is selected
+- **THEN** the selection says what else must be selected and the confirm action is disabled
+
+### Requirement: Origin of each table
+The app SHALL record, for each loaded table, the file it came from and when it was imported.
+
+#### Scenario: Mixed origins
+- **WHEN** the map was loaded from file A and VE was then imported from file B
+- **THEN** VE shows file B and the other tables show file A

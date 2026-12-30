@@ -20,9 +20,11 @@ import { useLogStore } from './logStore'
 import * as mapPersistence from '@/persistence/mapPersistence'
 import { parseMapClient } from '@/parsers/mapParser'
 import { computeApplyChanges, computeFactorGrid } from '@/utils/correctionDisplay'
-import type { MapModel } from '@/types/map'
+import type { MapModel, ParsedMapFile, TableId } from '@/types/map'
 
-function makeMap(): MapModel {
+type FullMap = MapModel & { cells: number[][]; ignitionCells: number[][]; lambdaCells: number[][] }
+
+function makeMap(): FullMap {
   return {
     name:           'test.csv',
     rawLines:       [],
@@ -31,10 +33,11 @@ function makeMap(): MapModel {
     cells:          [[100, 150, 200], [300, 350, 400]],
     ignitionCells:  [[10, 15, 20], [30, 35, 40]],
     lambdaCells:    [[900, 950, 1000], [1000, 1050, 1100]],
+    origins:        {},
   }
 }
 
-function resetStore(map: MapModel) {
+function resetStore(map: FullMap) {
   useMapStore.setState({
     originalMap: map,
     editableMap: map.cells.map(r => [...r]),
@@ -45,6 +48,16 @@ function resetStore(map: MapModel) {
     editableLambdaMap: map.lambdaCells.map(r => [...r]),
     isDirtyLambda: false, historyLambda: [], futureLambda: [],
   })
+}
+
+/** O que o parser devolve para um arquivo com as tabelas pedidas. */
+function parsedFile(name: string, ids: TableId[] = ['ve', 'ignition', 'lambda'], rpm = [1000, 2000, 3000]): ParsedMapFile {
+  const grid = (v: number) => [40, 20].map(() => rpm.map(() => v))
+  const values = { ve: 700, ignition: 33, lambda: 880 }
+  return {
+    name, rawLines: [name], rpmBreakpoints: rpm, mapBreakpoints: [40, 20], incomplete: [],
+    tables: Object.fromEntries(ids.map(id => [id, grid(values[id])])),
+  }
 }
 
 beforeEach(() => {
@@ -304,15 +317,82 @@ describe('loadMap (Importar mapa)', () => {
   it('importação bem-sucedida troca o mapa, descarta edições e limpa lastError', async () => {
     useMapStore.getState().updateCell(0, 0, 999)
     useMapStore.setState({ lastError: 'antigo' })
-    vi.mocked(parseMapClient).mockResolvedValueOnce({ ...makeMap(), name: 'novo.csv' })
+    vi.mocked(parseMapClient).mockResolvedValueOnce(parsedFile('novo.csv'))
 
     await useMapStore.getState().loadMap(file)
 
     const s = useMapStore.getState()
     expect(s.originalMap!.name).toBe('novo.csv')
-    expect(s.editableMap![0][0]).toBe(100)
+    expect(s.editableMap![0][0]).toBe(700)
     expect(s.isDirty).toBe(false)
     expect(s.history).toEqual([])
     expect(s.lastError).toBeNull()
+  })
+})
+
+describe('importTables (importação por tabela)', () => {
+  const state = () => useMapStore.getState()
+
+  it('troca só a tabela escolhida; as outras mantêm valores, histórico e origem', async () => {
+    state().updateIgnitionCell(0, 0, 50)
+    state().updateCell(0, 0, 999)
+
+    await state().importTables(parsedFile('b.csv'), ['ve'])
+
+    expect(state().editableMap![0][0]).toBe(700)
+    expect(state().originalMap!.cells![0][0]).toBe(700)
+    expect(state().originalMap!.origins.ve).toMatchObject({ kind: 'file', fileName: 'b.csv' })
+    expect([state().isDirty, state().history.length]).toEqual([false, 0])
+    expect(state().editableIgnitionMap![0][0]).toBe(50)
+    expect([state().isDirtyIgnition, state().historyIgnition.length]).toEqual([true, 1])
+    expect(state().originalMap!.origins.ignition).toBeUndefined()
+    expect(state().originalMap!.name).toBe('test.csv') // base inalterada
+  })
+
+  it('o arquivo base só muda quando a seleção cobre tudo o que está carregado', async () => {
+    await state().importTables(parsedFile('b.csv'), ['ve', 'ignition', 'lambda'])
+    expect([state().originalMap!.name, state().originalMap!.rawLines]).toEqual(['b.csv', ['b.csv']])
+  })
+
+  it('eixos com outros valores: importa a tabela e mantém os eixos atuais', async () => {
+    const rpm = state().originalMap!.rpmBreakpoints
+    await state().importTables(parsedFile('b.csv', ['ve'], [1, 2, 3]), ['ve'])
+    expect([state().originalMap!.rpmBreakpoints, state().editableMap![0][0]]).toEqual([rpm, 700])
+  })
+
+  it('outra quantidade de pontos com seleção parcial não muda nada', async () => {
+    const before = state().originalMap
+    await state().importTables(parsedFile('b.csv', ['ve'], [1, 2, 3, 4]), ['ve'])
+    expect(state().originalMap).toBe(before)
+  })
+
+  it('tabela ausente do arquivo lido sozinho fica como não carregada', async () => {
+    useMapStore.setState({ originalMap: null, editableMap: null, editableIgnitionMap: null, editableLambdaMap: null })
+    await state().importTables(parsedFile('ign.csv', ['ignition']), ['ignition'])
+    expect([state().originalMap!.cells, state().editableMap]).toEqual([null, null])
+    expect(state().editableIgnitionMap![0][0]).toBe(33)
+  })
+
+  it('uma edição ainda na fila não é gravada por cima da importação', async () => {
+    vi.useFakeTimers()
+    try {
+      vi.mocked(mapPersistence.updateEditableCells).mockClear()
+      state().updateCell(0, 0, 999)
+      await state().importTables(parsedFile('b.csv'), ['ve'])
+      vi.advanceTimersByTime(1000)
+      expect(mapPersistence.updateEditableCells).not.toHaveBeenCalled()
+      expect(mapPersistence.saveMap).toHaveBeenLastCalledWith(
+        state().originalMap, expect.objectContaining({ cells: state().editableMap }),
+      )
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('arquivo com tabela incompleta aberto pela Início avisa', async () => {
+    vi.mocked(parseMapClient).mockResolvedValueOnce({ ...parsedFile('p.csv', ['ve']), incomplete: ['ignition'] })
+    await state().loadMap(new File(['x'], 'p.csv'))
+    expect(state().lastError).toContain('Ignição')
+    expect(state().originalMap!.ignitionCells).toBeNull()
   })
 })

@@ -5,6 +5,9 @@ import { SessionRestoringSpinner } from '@/components/guards/SessionRestoringSpi
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { exportMapCsv, downloadCsv } from '@/utils/mapExporter'
 import { summarizeMap, type MapInfo } from '@/utils/mapInfo'
+import { TABLE_IDS, TABLE_NAMES, type ImportItem } from '@/utils/mapImport'
+import { ImportTablesDialog } from './ImportTablesDialog'
+import type { ParsedMapFile, TableId } from '@/types/map'
 
 const isCsv = (f: File) => f.name.toLowerCase().endsWith('.csv')
 
@@ -20,6 +23,13 @@ function UploadIcon({ className }: { className: string }) {
 function editedLabel(n: number): string {
   if (n === 0) return 'sem edições'
   return `${n} ${n === 1 ? 'célula editada' : 'células editadas'}`
+}
+
+function tableLabel(table: MapInfo['tables'][TableId]): string {
+  if (!table) return 'não carregada'
+  if (!table.origin) return editedLabel(table.edited)
+  const when = new Date(table.origin.importedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+  return `${table.origin.fileName} (${when}) · ${editedLabel(table.edited)}`
 }
 
 function InfoRow({ label, value, muted = false }: { label: string; value: string; muted?: boolean }) {
@@ -40,9 +50,9 @@ function MapInfoCard({ info }: { info: MapInfo }) {
         <InfoRow label="Grade" value={`${info.rpmCount} colunas de RPM × ${info.mapCount} linhas de MAP`} />
         <InfoRow label="Faixa de RPM" value={`${info.rpmMin} – ${info.rpmMax}`} />
         <InfoRow label="Faixa de MAP" value={`${info.mapMin} – ${info.mapMax} kPa`} />
-        <InfoRow label="VE" value={editedLabel(info.editedVe)} muted={info.editedVe === 0} />
-        <InfoRow label="Ignição" value={editedLabel(info.editedIgnition)} muted={info.editedIgnition === 0} />
-        <InfoRow label="Lambda alvo" value={editedLabel(info.editedLambda)} muted={info.editedLambda === 0} />
+        {TABLE_IDS.map(id => (
+          <InfoRow key={id} label={TABLE_NAMES[id]} value={tableLabel(info.tables[id])} muted={!info.tables[id]?.edited} />
+        ))}
       </dl>
     </section>
   )
@@ -50,7 +60,7 @@ function MapInfoCard({ info }: { info: MapInfo }) {
 
 export function ArquivoTab() {
   const fileRef = useRef<HTMLInputElement>(null)
-  const [pendingFile, setPendingFile] = useState<File | null>(null)
+  const [pendingFile, setPendingFile] = useState<ParsedMapFile | null>(null)
   const [removeOpen, setRemoveOpen] = useState(false)
 
   const isRestoring         = useSessionStore(s => s.isRestoring)
@@ -58,10 +68,14 @@ export function ArquivoTab() {
   const editableMap         = useMapStore(s => s.editableMap)
   const editableIgnitionMap = useMapStore(s => s.editableIgnitionMap)
   const editableLambdaMap   = useMapStore(s => s.editableLambdaMap)
-  const hasEdits            = useMapStore(s => s.isDirty || s.isDirtyIgnition || s.isDirtyLambda)
+  const isDirty             = useMapStore(s => s.isDirty)
+  const isDirtyIgnition     = useMapStore(s => s.isDirtyIgnition)
+  const isDirtyLambda       = useMapStore(s => s.isDirtyLambda)
+  const hasEdits            = isDirty || isDirtyIgnition || isDirtyLambda
   const isLoading           = useMapStore(s => s.isLoading)
   const lastError           = useMapStore(s => s.lastError)
-  const loadMap             = useMapStore(s => s.loadMap)
+  const readMapFile         = useMapStore(s => s.readMapFile)
+  const importTables        = useMapStore(s => s.importTables)
   const clear               = useMapStore(s => s.clear)
 
   const info = useMemo(
@@ -75,14 +89,13 @@ export function ArquivoTab() {
 
   async function requestLoad(file: File | undefined) {
     if (!file || !isCsv(file) || isLoading) return
-    if (hasMap && hasEdits) setPendingFile(file)
-    else await loadMap(file)
+    setPendingFile(await readMapFile(file))
   }
 
-  async function confirmReplace() {
+  async function confirmImport(selection: ImportItem[]) {
     const file = pendingFile
     setPendingFile(null)
-    if (file) await loadMap(file)
+    if (file) await importTables(file, selection)
   }
 
   async function confirmRemove() {
@@ -91,7 +104,7 @@ export function ArquivoTab() {
   }
 
   function handleExport() {
-    if (!originalMap || !editableMap) return
+    if (!originalMap) return
     const content = exportMapCsv(originalMap.rawLines, editableMap, editableIgnitionMap, editableLambdaMap)
     downloadCsv(content, `${originalMap.name.replace(/\.csv$/i, '')}_tuned.csv`)
   }
@@ -167,14 +180,15 @@ export function ArquivoTab() {
         </div>
       )}
 
-      <ConfirmDialog
-        open={pendingFile !== null}
-        onClose={() => setPendingFile(null)}
-        onConfirm={confirmReplace}
-        title="Importar novo mapa?"
-        message="O mapa atual tem edições, que serão perdidas ao carregar o novo arquivo. Exporte antes se quiser guardá-las."
-        confirmLabel="Importar"
-      />
+      {pendingFile && (
+        <ImportTablesDialog
+          file={pendingFile}
+          current={originalMap}
+          edited={{ ve: isDirty, ignition: isDirtyIgnition, lambda: isDirtyLambda }}
+          onClose={() => setPendingFile(null)}
+          onConfirm={confirmImport}
+        />
+      )}
       <ConfirmDialog
         open={removeOpen}
         onClose={() => setRemoveOpen(false)}

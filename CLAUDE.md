@@ -58,6 +58,7 @@ dependências e tipos TypeScript não são duplicados como spec — são derivá
 | Spec | Cobre |
 |------|-------|
 | `specs/overview.md` | Visão geral do projeto, escopo da v1, roadmap, usuários-alvo |
+| `specs/ecu-map-roadmap.md` | Entregáveis priorizados para ler, editar e gravar o mapa da ECU, com referências |
 
 ### Formatos MasterInjection (`*/parsers/`)
 

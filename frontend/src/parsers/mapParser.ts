@@ -1,83 +1,52 @@
-import type { MapModel } from '@/types/map'
+import type { ParsedMapFile, TableId } from '@/types/map'
 
-export async function parseMapClient(file: File): Promise<MapModel> {
+export async function parseMapClient(file: File): Promise<ParsedMapFile> {
   const text = await file.text()
   return parseMapText(text, file.name)
 }
 
-export function parseMapText(text: string, name: string): MapModel {
-  const lines          = text.split(/\r?\n/)
-  const rawLines:      string[]           = []
-  let rpmBreakpoints:  number[]           = []
-  let mapBreakpoints:  number[]           = []
-  const fuelRows:      Map<number, number[]> = new Map()
-  const ignitionRows:  Map<number, number[]> = new Map()
-  const lambdaRows:    Map<number, number[]> = new Map()
+const ROW_CODE = /^#([FIA])(0[1-9]|1[0-6])$/
+const TABLE_BY_LETTER: Record<string, TableId> = { F: 've', I: 'ignition', A: 'lambda' }
 
-  for (const line of lines) {
-    rawLines.push(line)
+export function parseMapText(text: string, name: string): ParsedMapFile {
+  const rawLines = text.split(/\r?\n/)
+  let rpmBreakpoints: number[] = []
+  let mapBreakpoints: number[] = []
+  const rows: Record<TableId, Map<number, number[]>> = { ve: new Map(), ignition: new Map(), lambda: new Map() }
+
+  for (const line of rawLines) {
     const trimmed = line.trim()
     if (!trimmed) continue
 
-    const parts = trimmed.split(';')
-    const code  = parts[0].trim()
+    const parts  = trimmed.split(';')
+    const code   = parts[0].trim()
+    const values = () => parts.slice(1).filter(Boolean).map(Number)
+    const row    = ROW_CODE.exec(code)
 
-    if (code === '#I20') {
-      rpmBreakpoints = parts.slice(1).filter(Boolean).map(Number)
-    } else if (code === '#I21') {
-      mapBreakpoints = parts.slice(1).filter(Boolean).map(Number)
-    } else if (/^#F\d{2}$/.test(code)) {
-      const idx = parseInt(code.slice(2), 10) - 1
-      fuelRows.set(idx, parts.slice(1).filter(Boolean).map(Number))
-    } else if (/^#I(0[1-9]|1[0-6])$/.test(code)) {
-      const idx = parseInt(code.slice(2), 10) - 1
-      ignitionRows.set(idx, parts.slice(1).filter(Boolean).map(Number))
-    } else if (/^#A(0[1-9]|1[0-6])$/.test(code)) {
-      const idx = parseInt(code.slice(2), 10) - 1
-      lambdaRows.set(idx, parts.slice(1).filter(Boolean).map(Number))
-    }
+    if (code === '#I20')      rpmBreakpoints = values()
+    else if (code === '#I21') mapBreakpoints = values()
+    else if (row)             rows[TABLE_BY_LETTER[row[1]]].set(parseInt(row[2], 10) - 1, values())
   }
 
   if (rpmBreakpoints.length === 0) throw new Error('Breakpoints de RPM (#I20) não encontrados.')
   if (mapBreakpoints.length === 0) throw new Error('Breakpoints de MAP (#I21) não encontrados.')
 
-  const cellsAsc:         number[][] = []
-  const ignitionCellsAsc: number[][] = []
-  const lambdaCellsAsc:   number[][] = []
+  const tables: ParsedMapFile['tables'] = {}
+  const incomplete: TableId[] = []
 
-  for (let i = 0; i < mapBreakpoints.length; i++) {
-    const fuel = fuelRows.get(i)
-    if (!fuel) throw new Error(`Linha de células #F${String(i + 1).padStart(2, '0')} não encontrada.`)
-    cellsAsc.push(fuel)
-
-    const ign = ignitionRows.get(i)
-    if (!ign) throw new Error(`Linha de ignição #I${String(i + 1).padStart(2, '0')} não encontrada.`)
-    ignitionCellsAsc.push(ign)
-
-    const lam = lambdaRows.get(i)
-    if (!lam) throw new Error(`Linha de lambda #A${String(i + 1).padStart(2, '0')} não encontrada.`)
-    lambdaCellsAsc.push(lam)
+  for (const id of ['ve', 'ignition', 'lambda'] as const) {
+    const found = mapBreakpoints.map((_, i) => rows[id].get(i))
+    if (found.every(row => row === undefined)) continue
+    const complete = found.every(row =>
+      row !== undefined && row.length === rpmBreakpoints.length && row.every(Number.isFinite))
+    // O arquivo vem sempre ascendente por MAP (índice 0 = menor kPa), formato exigido pelo CSV do
+    // MasterInjection. A representação interna é descendente (maior MAP no topo, como na tabela): a
+    // inversão acontece uma única vez, aqui, e `mapExporter.ts` a desfaz ao escrever o CSV.
+    if (complete) tables[id] = (found as number[][]).reverse()
+    else incomplete.push(id)
   }
 
-  // O arquivo (#I21/#Fnn/#Inn/#Ann) vem sempre ascendente por MAP (índice 0 =
-  // menor kPa) — é o formato exigido pelo CSV do MasterInjection.
-  // A representação interna do frontend é descendente (índice 0 = maior kPa),
-  // batendo 1:1 com a exibição da tabela (maior MAP no topo). A inversão
-  // acontece uma única vez, aqui — o resto do frontend passa a operar de forma
-  // literal sobre esses arrays. `mapExporter.ts` desfaz a inversão ao escrever
-  // de volta no CSV.
-  const mapBreakpointsDesc  = [...mapBreakpoints].reverse()
-  const cells               = [...cellsAsc].reverse()
-  const ignitionCells       = [...ignitionCellsAsc].reverse()
-  const lambdaCells         = [...lambdaCellsAsc].reverse()
+  if (Object.keys(tables).length === 0) throw new Error('Nenhuma tabela completa (VE, Ignição ou Lambda alvo) no arquivo.')
 
-  return {
-    name,
-    rpmBreakpoints,
-    mapBreakpoints: mapBreakpointsDesc,
-    cells,
-    ignitionCells,
-    lambdaCells,
-    rawLines,
-  }
+  return { name, rpmBreakpoints, mapBreakpoints: [...mapBreakpoints].reverse(), tables, incomplete, rawLines }
 }

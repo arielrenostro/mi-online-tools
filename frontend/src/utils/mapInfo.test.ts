@@ -2,11 +2,13 @@ import { describe, it, expect } from 'vitest'
 import { countEditedCells, summarizeMap } from './mapInfo'
 import type { MapModel } from '@/types/map'
 
-function makeMap(rpm = [1000, 2000, 3000], map = [40, 20]): MapModel {
+type FullMap = MapModel & { cells: number[][]; ignitionCells: number[][]; lambdaCells: number[][] }
+
+function makeMap(rpm = [1000, 2000, 3000], map = [40, 20]): FullMap {
   const grid = (v: number) => map.map(() => rpm.map(() => v))
   return {
     name: 'a.csv', rawLines: [], rpmBreakpoints: rpm, mapBreakpoints: map,
-    cells: grid(100), ignitionCells: grid(10), lambdaCells: grid(1000),
+    cells: grid(100), ignitionCells: grid(10), lambdaCells: grid(1000), origins: {},
   }
 }
 
@@ -34,6 +36,9 @@ describe('countEditedCells', () => {
   })
 })
 
+const edited = (info: ReturnType<typeof summarizeMap>) =>
+  [info.tables.ve?.edited, info.tables.ignition?.edited, info.tables.lambda?.edited]
+
 describe('summarizeMap', () => {
   it('mapa sem edições: tudo zero, grade e faixas do arquivo', () => {
     const m = makeMap()
@@ -41,8 +46,8 @@ describe('summarizeMap', () => {
     expect(info).toMatchObject({
       name: 'a.csv', rpmCount: 3, mapCount: 2,
       rpmMin: 1000, rpmMax: 3000, mapMin: 20, mapMax: 40,
-      editedVe: 0, editedIgnition: 0, editedLambda: 0,
     })
+    expect(edited(info)).toEqual([0, 0, 0])
   })
 
   it('conta edições por tabela (7 VE, 2 ignição)', () => {
@@ -53,7 +58,7 @@ describe('summarizeMap', () => {
     const ign = clone(m.ignitionCells)
     ign[2][0] = 1; ign[2][3] = 2
     const info = summarizeMap(m, ve, ign, clone(m.lambdaCells))
-    expect([info.editedVe, info.editedIgnition, info.editedLambda]).toEqual([7, 2, 0])
+    expect(edited(info)).toEqual([7, 2, 0])
   })
 
   it('faixas não dependem da ordem dos breakpoints', () => {
@@ -73,6 +78,13 @@ describe('summarizeMap', () => {
   it('tabelas editáveis ausentes contam 0', () => {
     const m = makeMap()
     const info = summarizeMap(m, null, null, null)
-    expect([info.editedVe, info.editedIgnition, info.editedLambda]).toEqual([0, 0, 0])
+    expect(edited(info)).toEqual([0, 0, 0])
+  })
+
+  it('tabela não carregada é null e a carregada traz a origem', () => {
+    const origin = { kind: 'file' as const, fileName: 'b.csv', importedAt: 5 }
+    const m: MapModel = { ...makeMap(), ignitionCells: null, lambdaCells: null, origins: { ve: origin } }
+    const info = summarizeMap(m, m.cells, null, null)
+    expect(info.tables).toEqual({ ve: { origin, edited: 0 }, ignition: null, lambda: null })
   })
 })

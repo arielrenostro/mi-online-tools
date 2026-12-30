@@ -1,11 +1,31 @@
-export interface MapModel {
+export type TableId = 've' | 'ignition' | 'lambda'
+
+/** De onde veio o conteúdo de uma tabela. */
+export interface TableOrigin {
+  kind:       'file'
+  fileName:   string
+  importedAt: number
+}
+
+/** O que um CSV de mapa oferece, antes de o usuário escolher o que importar. */
+export interface ParsedMapFile {
   name:           string
+  rpmBreakpoints: number[]
+  mapBreakpoints: number[]                             // descending, como no MapModel
+  tables:         Partial<Record<TableId, number[][]>> // só as tabelas completas
+  incomplete:     TableId[]
+  rawLines:       string[]
+}
+
+export interface MapModel {
+  name:           string           // arquivo base (o último que substituiu o mapa inteiro)
   rpmBreakpoints: number[]         // ascending
   mapBreakpoints: number[]         // descending — index 0 = highest MAP (kPa). See mapParser.ts.
-  cells:          number[][]       // VE fuel cells (#F01–#F16); cells[0] = highest MAP row
-  ignitionCells:  number[][]       // ignition cells (#I01–#I16); same row order as cells
-  lambdaCells:    number[][]       // lambda target cells (#A01–#A16); same row order as cells
-  rawLines:       string[]         // original CSV lines (file order, ascending) for export
+  cells:          number[][] | null // VE fuel cells (#F01–#F16); cells[0] = highest MAP row
+  ignitionCells:  number[][] | null // ignition cells (#I01–#I16); same row order as cells
+  lambdaCells:    number[][] | null // lambda target cells (#A01–#A16); same row order as cells
+  origins:        Partial<Record<TableId, TableOrigin>>
+  rawLines:       string[]         // linhas do arquivo base (ordem do arquivo, ascendente), para exportar
 }
 
 export type MapType = 'fuel_ve' | 'ignition' | 'lambda' | 'boost'

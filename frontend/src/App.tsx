@@ -36,9 +36,9 @@ const router = createHashRouter([
         children: [
           { index: true, element: <LastTabRedirect section="mapa" /> },
           { path: 'arquivo',   element: <ArquivoTab /> },
-          { path: 've',        element: <RequireMap><VETab /></RequireMap> },
-          { path: 'ignition',  element: <RequireMap><IgnitionTab /></RequireMap> },
-          { path: 'lambda',    element: <RequireMap><LambdaTab /></RequireMap> },
+          { path: 've',        element: <RequireMap table="ve"><VETab /></RequireMap> },
+          { path: 'ignition',  element: <RequireMap table="ignition"><IgnitionTab /></RequireMap> },
+          { path: 'lambda',    element: <RequireMap table="lambda"><LambdaTab /></RequireMap> },
         ],
       },
 

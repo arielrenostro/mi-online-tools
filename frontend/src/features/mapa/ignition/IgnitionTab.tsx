@@ -14,7 +14,7 @@ export function IgnitionTab() {
   const canUndo             = useMapStore(s => s.historyIgnition.length > 0)
   const canRedo             = useMapStore(s => s.futureIgnition.length > 0)
 
-  if (!originalMap || !editableIgnitionMap) return null
+  if (!originalMap?.ignitionCells || !editableIgnitionMap) return null
 
   return (
     <div className="max-w-screen-2xl mx-auto py-4 space-y-4">

@@ -1,5 +1,6 @@
-export function deepEqual(a: number[][], b: number[][]): boolean {
+export function deepEqual(a: number[][] | null, b: number[][] | null): boolean {
   if (a === b) return true
+  if (!a || !b) return false
   if (a.length !== b.length) return false
   for (let i = 0; i < a.length; i++) {
     if (a[i].length !== b[i].length) return false

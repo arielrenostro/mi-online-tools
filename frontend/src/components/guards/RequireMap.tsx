@@ -2,17 +2,20 @@ import { Link } from 'react-router-dom'
 import { useMapStore } from '@/store/mapStore'
 import { useSessionStore } from '@/store/sessionStore'
 import { SessionRestoringSpinner } from './SessionRestoringSpinner'
+import { mapNotice } from '@/utils/mapImport'
+import type { TableId } from '@/types/map'
 
 interface Props {
+  table:    TableId
   children: React.ReactNode
 }
 
-function NoMapNotice() {
+function NoMapNotice({ title, message }: { title: string; message: string }) {
   return (
     <div className="flex flex-col items-center justify-center h-full gap-4 text-center px-6 py-16">
       <div>
-        <h2 className="text-xl font-semibold text-gray-300">Nenhum mapa carregado</h2>
-        <p className="text-sm text-gray-500 mt-1">Importe um arquivo CSV da MasterInjection na aba Arquivo para usar esta aba.</p>
+        <h2 className="text-xl font-semibold text-gray-300">{title}</h2>
+        <p className="text-sm text-gray-500 mt-1">{message}</p>
       </div>
       <Link
         to="/mapa/arquivo"
@@ -24,11 +27,12 @@ function NoMapNotice() {
   )
 }
 
-export function RequireMap({ children }: Props) {
+export function RequireMap({ table, children }: Props) {
   const isRestoring = useSessionStore((s) => s.isRestoring)
   const originalMap = useMapStore((s) => s.originalMap)
 
   if (isRestoring) return <SessionRestoringSpinner />
-  if (originalMap === null) return <NoMapNotice />
+  const notice = mapNotice(originalMap, table)
+  if (notice) return <NoMapNotice {...notice} />
   return <>{children}</>
 }

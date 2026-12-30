@@ -18,6 +18,12 @@ const PATHS = {
   alert:      'M12 5v9M12 18h.01',
   warning:    'M12 4l9 16H3zM12 10v4M12 17h.01',
   alarm:      'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4',
+  axes:       'M5 3v16h16M5 19l5-5M2.5 5.5L5 3l2.5 2.5M18.5 16.5L21 19l-2.5 2.5',
+  drop:       'M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z',
+  spark:      'M13 3L5 14h6l-1 7 8-11h-6z',
+  lambda:     'M7 4h2.5l7.5 16M12 9.5L6 20',
+  selectAll:  'M4 4h16v16H4zM8 12l3 3 5-6',
+  selectNone: 'M4 4h16v16H4zM9 9l6 6M15 9l-6 6',
 }
 
 export type IconName = keyof typeof PATHS

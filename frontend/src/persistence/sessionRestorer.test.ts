@@ -49,7 +49,7 @@ import type { MapModel } from '@/types/map'
 
 const MAP: MapModel = {
   name: 'm.csv', rawLines: [], rpmBreakpoints: [3200, 3600], mapBreakpoints: [90, 80],
-  cells: [[500, 500], [500, 500]], ignitionCells: [], lambdaCells: [],
+  cells: [[500, 500], [500, 500]], ignitionCells: [], lambdaCells: [], origins: {},
 }
 
 const LEGACY_FILTERS = {
@@ -361,5 +361,33 @@ describe('gravações', () => {
     useSessionStore.setState({ isRestoring: true })
     await restoreSession()
     expect(useSessionStore.getState().isRestoring).toBe(false)
+  })
+})
+
+describe('restoreSession — origem das tabelas', () => {
+  const entry = { csvBlob: new Blob(['']), savedAt: 123 }
+
+  it('mapa salvo sem origens: três tabelas do arquivo salvo, com as edições', async () => {
+    const { origins: _, ...old } = MAP
+    vi.mocked(mapPersistence.loadMap).mockResolvedValue({
+      ...entry, originalModel: old as MapModel,
+      editableCells: [[600, 500], [500, 500]], editableIgnitionCells: [], editableLambdaCells: [],
+    })
+    await restoreSession()
+    const s = useMapStore.getState()
+    const origin = { kind: 'file', fileName: 'm.csv', importedAt: 123 }
+    expect(s.originalMap!.origins).toEqual({ ve: origin, ignition: origin, lambda: origin })
+    expect([s.editableMap![0][0], s.isDirty]).toEqual([600, true])
+  })
+
+  it('mapa só com a VE continua só com a VE', async () => {
+    const partial: MapModel = { ...MAP, ignitionCells: null, lambdaCells: null }
+    vi.mocked(mapPersistence.loadMap).mockResolvedValue({
+      ...entry, originalModel: partial,
+      editableCells: MAP.cells, editableIgnitionCells: null, editableLambdaCells: null,
+    })
+    await restoreSession()
+    const s = useMapStore.getState()
+    expect([s.editableIgnitionMap, s.editableLambdaMap, s.isDirtyIgnition]).toEqual([null, null, false])
   })
 })

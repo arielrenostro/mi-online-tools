@@ -31,6 +31,7 @@ function makeMap(over: Partial<MapModel> = {}): MapModel {
     cells:         [[500, 500], [500, 500]],
     ignitionCells: [[0, 0], [0, 0]],
     lambdaCells:   [[1000, 1000], [1000, 1000]],
+    origins: {},
     ...over,
   }
 }

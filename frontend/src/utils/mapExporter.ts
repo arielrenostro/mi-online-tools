@@ -7,41 +7,45 @@ function fileIdxToInternal(idx: number, length: number): number {
   return length - 1 - idx
 }
 
+const ROW_CODE = /^#([FIA])(0[1-9]|1[0-6])$/
+
+/**
+ * As linhas do arquivo base com os valores atuais das tabelas carregadas. Tabela não carregada
+ * (`null`) fica como no arquivo base; linhas que o base não tem são acrescentadas no fim.
+ */
 export function exportMapCsv(
   rawLines:               string[],
-  editableCells:          number[][],
+  editableCells:          number[][] | null,
   editableIgnitionCells?: number[][] | null,
   editableLambdaCells?:   number[][] | null,
 ): string {
-  const out: string[] = []
-  for (const line of rawLines) {
-    const trimmed = line.trim()
-    const code    = trimmed.split(';')[0]?.trim() ?? ''
+  const tables: Record<string, number[][] | null> = {
+    F: editableCells, I: editableIgnitionCells ?? null, A: editableLambdaCells ?? null,
+  }
+  const written = new Set<string>()
+  const out = rawLines.map(line => {
+    const code  = line.trim().split(';')[0]?.trim() ?? ''
+    const match = ROW_CODE.exec(code)
+    if (!match) return line
+    const cells = tables[match[1]]
+    const idx   = parseInt(match[2], 10) - 1
+    if (!cells || idx >= cells.length) return line
+    written.add(code)
+    return `${code};${cells[fileIdxToInternal(idx, cells.length)].join(';')}`
+  })
 
-    if (/^#F\d{2}$/.test(code)) {
-      const idx = parseInt(code.slice(2), 10) - 1
-      if (idx >= 0 && idx < editableCells.length) {
-        const row = editableCells[fileIdxToInternal(idx, editableCells.length)]
-        out.push(`${code};${row.join(';')}`)
-        continue
-      }
-    } else if (/^#I(0[1-9]|1[0-6])$/.test(code) && editableIgnitionCells) {
-      const idx = parseInt(code.slice(2), 10) - 1
-      if (idx >= 0 && idx < editableIgnitionCells.length) {
-        const row = editableIgnitionCells[fileIdxToInternal(idx, editableIgnitionCells.length)]
-        out.push(`${code};${row.join(';')}`)
-        continue
-      }
-    } else if (/^#A(0[1-9]|1[0-6])$/.test(code) && editableLambdaCells) {
-      const idx = parseInt(code.slice(2), 10) - 1
-      if (idx >= 0 && idx < editableLambdaCells.length) {
-        const row = editableLambdaCells[fileIdxToInternal(idx, editableLambdaCells.length)]
-        out.push(`${code};${row.join(';')}`)
-        continue
-      }
-    }
-
-    out.push(line)
+  const missing: string[] = []
+  for (const [letter, cells] of Object.entries(tables)) {
+    cells?.forEach((_, idx) => {
+      const code = `#${letter}${String(idx + 1).padStart(2, '0')}`
+      if (!written.has(code)) missing.push(`${code};${cells[fileIdxToInternal(idx, cells.length)].join(';')}`)
+    })
+  }
+  if (missing.length > 0) {
+    // Antes das linhas vazias do fim, para o arquivo continuar terminando como o base.
+    let end = out.length
+    while (end > 0 && out[end - 1].trim() === '') end--
+    out.splice(end, 0, ...missing)
   }
   return out.join('\n')
 }

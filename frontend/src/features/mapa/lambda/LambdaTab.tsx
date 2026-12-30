@@ -26,7 +26,7 @@ export function LambdaTab() {
   const canRedo           = useMapStore(s => s.futureLambda.length > 0)
 
   const displayOriginalLambda = useMemo(
-    () => originalMap?.lambdaCells.map(row => row.map(v => v / SCALE)) ?? [],
+    () => originalMap?.lambdaCells?.map(row => row.map(v => v / SCALE)) ?? [],
     [originalMap],
   )
 
@@ -35,7 +35,7 @@ export function LambdaTab() {
     [editableLambdaMap],
   )
 
-  if (!originalMap || !displayLambdaMap) return null
+  if (!originalMap?.lambdaCells || !displayLambdaMap) return null
 
   function handleCellChange(row: number, col: number, value: number) {
     updateLambdaCell(row, col, Math.round(value * SCALE))

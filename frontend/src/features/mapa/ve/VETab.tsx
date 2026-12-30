@@ -39,7 +39,7 @@ export function VETab() {
     return () => document.removeEventListener('mousedown', onMouseDown)
   }, [])
 
-  if (!originalMap || !editableMap) return null
+  if (!originalMap?.cells || !editableMap) return null
 
   return (
     <div className="max-w-screen-2xl mx-auto py-4 space-y-4">
