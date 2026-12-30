@@ -1,6 +1,7 @@
 import { ConstantsPanel } from '@/features/settings/ConstantsPanel'
 import { WeightingPanel } from '@/features/settings/WeightingPanel'
 import { SignalRangesPanel } from '@/features/settings/SignalRangesPanel'
+import { GraphWindowPanel } from '@/features/settings/GraphWindowPanel'
 import { useSessionStore } from '@/store/sessionStore'
 import { SessionRestoringSpinner } from '@/components/guards/SessionRestoringSpinner'
 
@@ -21,6 +22,8 @@ export default function SettingsPage() {
       <WeightingPanel />
       <div className="border-t border-gray-800" />
       <SignalRangesPanel />
+      <div className="border-t border-gray-800" />
+      <GraphWindowPanel />
     </div>
   )
 }

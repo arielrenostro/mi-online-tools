@@ -86,7 +86,7 @@ export function SignalRangesPanel() {
 
       <p className="text-xs text-gray-500 mb-3">
         Mínimo e máximo do eixo de cada sinal nas abas <strong className="text-gray-300">Gráficos</strong> e{' '}
-        <strong className="text-gray-300">XY</strong>. Só enquadram os eixos: não alteram os dados, o filtro nem a correção do mapa.
+        <strong className="text-gray-300">XY</strong> e nos widgets ao vivo. Só enquadram o desenho: não alteram os dados, o filtro nem a correção do mapa.
         Valores fora da faixa ficam cortados na borda do gráfico.
       </p>
 

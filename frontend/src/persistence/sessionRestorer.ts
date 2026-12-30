@@ -19,6 +19,7 @@ export async function restoreSession(): Promise<void> {
     restoreTime(),
     restoreConstants(),
     restoreSignalRanges(),
+    restoreDashboards(),
     restoreCorrectionSettings(),
     restoreDyno(),
     restoreXY(),
@@ -141,6 +142,12 @@ async function restoreSignalRanges(): Promise<void> {
   const { useSignalRangesStore, SIGNAL_RANGES_KEY } = await import('@/store/signalRangesStore')
   const saved = lsGet<unknown>(SIGNAL_RANGES_KEY)
   if (saved) useSignalRangesStore.getState().hydrate(saved)
+}
+
+async function restoreDashboards(): Promise<void> {
+  const { useDashboardStore, DASHBOARDS_KEY } = await import('@/store/dashboardStore')
+  const saved = lsGet<unknown>(DASHBOARDS_KEY)
+  if (saved) useDashboardStore.getState().hydrate(saved)
 }
 
 async function restoreCorrectionSettings(): Promise<void> {
