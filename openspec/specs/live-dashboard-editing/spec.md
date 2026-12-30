@@ -38,6 +38,24 @@ same orientation active, or the previous one when it was the last.
 - **WHEN** the user confirms the deletion inside the editor
 - **THEN** the dashboard is removed and the list is shown
 
+### Requirement: Restoring a default dashboard
+Each group of the list SHALL offer "Restaurar padrão", which offers the default dashboards of that
+orientation. When a dashboard created from the chosen default still exists unchanged, the app SHALL
+say so and write nothing. When it exists with changes, the app SHALL ask for confirmation and put the original name, grid and widgets back in the same position. Otherwise the
+default SHALL be appended to the end of the group. Restoring SHALL NOT change the other dashboards.
+
+#### Scenario: Changed default
+- **WHEN** the user edits "Rua", restores it and confirms
+- **THEN** "Rua" is the original again, where it was
+
+#### Scenario: Unchanged default
+- **WHEN** the user restores a default that was never changed
+- **THEN** no confirmation is asked and nothing is written
+
+#### Scenario: Deleted default
+- **WHEN** the user deletes "Turbo" and restores it
+- **THEN** "Turbo" is the last dashboard of that orientation
+
 ### Requirement: Working copy
 The editor SHALL change only a working copy until "Salvar". Leaving with unsaved changes, including
 by the system back action, SHALL ask for confirmation, and reloading SHALL show the browser warning.

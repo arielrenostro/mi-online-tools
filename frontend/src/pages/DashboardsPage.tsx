@@ -7,7 +7,7 @@ import { Icon, type IconName } from '@/components/ui/Icon'
 import { TextField } from '@/components/ui/TextField'
 import { activeIndex, dashboardsFor } from '@/live/dashboard/defaults'
 import type { DashboardDoc, Orientation } from '@/live/dashboard/model'
-import { selectDashboards, useDashboardStore } from '@/store/dashboardStore'
+import { isOriginal, selectDashboards, useDashboardStore } from '@/store/dashboardStore'
 import { useSessionStore } from '@/store/sessionStore'
 import { useToastStore } from '@/store/toastStore'
 import { editPath, MANAGE_PATH } from '@/utils/navigation'
@@ -38,7 +38,7 @@ function Action({ icon, label, disabled, onClick }: { icon: IconName; label: str
   )
 }
 
-/** A lista de painéis: criar, renomear, reordenar, apagar e abrir o editor. */
+/** A lista de painéis: criar, renomear, reordenar, apagar, restaurar um padrão e abrir o editor. */
 export default function DashboardsPage() {
   const docs = useDashboardStore(selectDashboards)
   const active = useDashboardStore(s => s.active)
@@ -48,6 +48,8 @@ export default function DashboardsPage() {
   const [creating, setCreating] = useState<Orientation | undefined>(location.state?.create)
   const [renaming, setRenaming] = useState<string>()
   const [deleting, setDeleting] = useState<DashboardDoc>()
+  const [restoring, setRestoring] = useState<Orientation>()
+  const [replacing, setReplacing] = useState<DashboardDoc>()
 
   if (isRestoring) return <SessionRestoringSpinner />
 
@@ -62,6 +64,21 @@ export default function DashboardsPage() {
     closeCreate()
     if (selectDashboards(useDashboardStore.getState()).some(d => d.id === id)) navigate(editPath(id))
     else useToastStore.getState().show({ message: 'Não foi possível salvar' })
+  }
+
+  function restore(id: string) {
+    setRestoring(undefined)
+    setReplacing(undefined)
+    if (renaming === id) setRenaming(undefined)
+    if (!useDashboardStore.getState().restore(id)) useToastStore.getState().show({ message: 'Não foi possível salvar' })
+  }
+
+  /** Só pede confirmação quando há mudanças a perder. */
+  function pickDefault(original: DashboardDoc) {
+    const existing = docs.find(d => d.id === original.id)
+    if (existing && !isOriginal(existing)) return setReplacing(existing)
+    if (existing) useToastStore.getState().show({ message: `"${existing.name}" já está no original` })
+    restore(original.id)
   }
 
   return (
@@ -97,12 +114,23 @@ export default function DashboardsPage() {
             {creating === orientation
               ? <NameForm submit="Criar" onCancel={closeCreate} onSubmit={name => create(name, orientation)} />
               : <Button variant="secondary" onClick={() => setCreating(orientation)}>Novo painel</Button>}
+            {restoring === orientation ? (
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Painéis padrão">
+                {dashboardsFor(orientation).map(original => (
+                  <Button key={original.id} variant="secondary" onClick={() => pickDefault(original)}>{original.name}</Button>
+                ))}
+                <Button variant="text" onClick={() => setRestoring(undefined)}>Cancelar</Button>
+              </div>
+            ) : <Button variant="text" onClick={() => setRestoring(orientation)}>Restaurar padrão</Button>}
           </section>
         )
       })}
       <Dialog open={!!deleting} title="Apagar painel" message={`Apagar "${deleting?.name}"?`} confirmLabel="Apagar"
               onClose={() => setDeleting(undefined)}
               onConfirm={() => { useDashboardStore.getState().remove(deleting!.id); setDeleting(undefined) }} />
+      <Dialog open={!!replacing} title="Restaurar padrão"
+              message={`"${replacing?.name}" volta ao original e as suas mudanças nele são perdidas.`}
+              confirmLabel="Restaurar" onClose={() => setReplacing(undefined)} onConfirm={() => restore(replacing!.id)} />
     </div>
   )
 }

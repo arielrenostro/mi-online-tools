@@ -21,19 +21,41 @@ visible area, without scrolling inside the grid. Each widget SHALL cover the rec
 - **THEN** it is drawn as one region covering that block of cells
 
 ### Requirement: Default dashboards
-Each orientation SHALL start with three dashboards, in this order: "Valores" (RPM, MAP, Boost,
-Lambda 1, Lambda Target, Lambda Corr, Ign. Adv., CLT, IAT, Batt Volt., Pressão Óleo and Pedal as
-values), "Instrumentos" (gauges of RPM and Boost, bars of Lambda 1 and CLT, indicator of Lambda Loop
-and value of Batt Volt.) and "Gráficos" (RPM with MAP, Lambda 1 with Lambda Target, and Ign. Adv.).
+Each orientation SHALL start with five dashboards, in this order: "Rua", "Monitor", "Acerto",
+"Turbo" and "Saúde". Every one SHALL fill its grid: 2×6 in portrait and 4×3 in landscape. In
+portrait they hold, read row by row (width × height in cells):
+
+- "Rua": bar of RPM (2×1); gauges of MAP and Boost; values of CLT and IAT; gauges of Lambda 1 and
+  Lambda Target; values of Lambda Corr and Inj. Utiliz.; gauge of Pressão Óleo and value of Batt Volt.
+- "Monitor": value of RPM and gauge of CLT; gauges of Pressão Óleo and IAT; graph of Boost, Boost
+  Target and MAP (2×2); graph of Lambda 1, Lambda Target and Lambda Corr (2×2).
+- "Acerto": values of Lambda 1, Lambda Target, Delta Lambda 1 Target and Lambda Corr; indicator of
+  Lambda Loop and value of VE; graph of Lambda 1 and Lambda Target (2×2); graph of RPM and MAP (2×1).
+- "Turbo": gauge of Boost (1×2) beside values of Boost Target and Delta Boost Target; values of RPM,
+  Pedal, Ign. Adv. and Knock; graph of Boost and Boost Target (2×2).
+- "Saúde": bars of CLT, IAT and Pressão Óleo and value of Batt Volt.; bar of Inj. Utiliz. and values
+  of Inj. Efetivo, Knock and Lambda 1; graphs of RPM with Pressão Óleo and of CLT with IAT (2×1 each).
+
+In landscape each SHALL hold the same widgets. "Acerto" keeps the graph of RPM and MAP (2×1) on the
+second row and the lambda graph (4×1) on the third. "Turbo" places the gauge of Boost (1×2) with
+Boost Target, RPM and Ign. Adv. on the first row, Delta Boost Target, Pedal and Knock on the second
+and its graph (4×1) on the third.
+
+Value, gauge and bar widgets SHALL carry these limits: CLT high 105, IAT high 60, Pressão Óleo low 1,
+Batt Volt. low 12 and high 15, Inj. Utiliz. high 85. Graphs SHALL carry none.
 
 #### Scenario: First visit
 - **WHEN** the user opens Painéis for the first time in portrait
-- **THEN** "Valores" is shown
+- **THEN** "Rua" is shown
 
 #### Scenario: Grids and widgets
 - **WHEN** the default dashboards are shown
-- **THEN** their grids are, in portrait and landscape, 2×6 and 4×3, 2×3 and 3×2, and 1×3 and 3×1,
-  and every widget is 1×1 with peak markers on and no limit of its own
+- **THEN** their grids are 2×6 in portrait and 4×3 in landscape, no cell is empty and every widget
+  has peak markers on
+
+#### Scenario: Low oil pressure
+- **WHEN** Pressão Óleo is 1.0 bar or less on a default dashboard
+- **THEN** its gauge or bar uses the alarm appearance
 
 ### Requirement: Moving between dashboards
 A horizontal swipe SHALL move to the adjacent dashboard of the current orientation, without wrapping
@@ -142,11 +164,12 @@ the live values.
 
 ### Requirement: Default dashboards are ordinary dashboards
 The user SHALL be able to change and delete the default dashboards (see `live-dashboard-editing`).
-After the first change to any dashboard, deleted defaults SHALL NOT come back.
+After the first change to any dashboard, deleted defaults SHALL NOT come back unless the
+user restores them.
 
 #### Scenario: Deleted default
-- **WHEN** the user deletes "Gráficos" and reloads the app
-- **THEN** "Gráficos" is not shown again
+- **WHEN** the user deletes "Saúde" and reloads the app
+- **THEN** "Saúde" is not shown again
 
 ### Requirement: Orientation without dashboards
 When the current orientation has no dashboard, Painéis SHALL say so and offer "Criar painel".

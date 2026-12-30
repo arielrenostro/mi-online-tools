@@ -25,12 +25,21 @@ interface Actions {
   remove(id: string): void
   /** `false`: não deu para gravar, e o estado não muda. */
   save(doc: DashboardDoc): boolean
+  /** Recria um painel padrão: no lugar do de mesmo id ou no fim. `false`: não é padrão ou não gravou. */
+  restore(id: string): boolean
   hydrate(saved: unknown): void
 }
 
 const clampWindow = (seconds: number) => Math.min(120, Math.max(10, Math.round(seconds)))
 
 export const selectDashboards = (s: State): DashboardDoc[] => s.dashboards ?? DEFAULT_DASHBOARDS
+
+/** O painel é um padrão sem nenhuma mudança. Os dois lados passam pela mesma limpeza para comparar. */
+export function isOriginal(doc: DashboardDoc): boolean {
+  const original = DEFAULT_DASHBOARDS.find(d => d.id === doc.id)
+  const text = (d: DashboardDoc) => JSON.stringify(sanitizeDashboards([d]))
+  return !!original && text(doc) === text(original)
+}
 
 export const useDashboardStore = create<State & Actions>()((set, get) => {
   const persist = (changes: Partial<State> = {}) => {
@@ -78,6 +87,12 @@ export const useDashboardStore = create<State & Actions>()((set, get) => {
     },
     save(doc) {
       return commit({ dashboards: saveDashboard(current(), doc) })
+    },
+    restore(id) {
+      const original = DEFAULT_DASHBOARDS.find(d => d.id === id)
+      if (!original) return false
+      const existing = current().find(d => d.id === id)
+      return (!!existing && isOriginal(existing)) || get().save(original)
     },
     hydrate(saved) {
       const { graphWindowSeconds, active, dashboards } = (saved ?? {}) as Record<string, unknown>

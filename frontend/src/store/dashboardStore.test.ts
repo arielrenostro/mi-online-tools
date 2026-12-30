@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@/persistence/localStorage', () => ({ lsSet: vi.fn(() => true), lsGet: vi.fn(() => null), lsClear: vi.fn() }))
 
 import { DEFAULT_DASHBOARDS } from '@/live/dashboard/defaults'
-import { DASHBOARDS_KEY, selectDashboards, useDashboardStore } from './dashboardStore'
+import { DASHBOARDS_KEY, isOriginal, selectDashboards, useDashboardStore } from './dashboardStore'
 import { lsSet } from '@/persistence/localStorage'
 
 const s = () => useDashboardStore.getState()
@@ -25,9 +25,9 @@ describe('dashboardStore', () => {
   })
 
   it('lembra o painel ativo por orientação', () => {
-    s().setActive('PORTRAIT', 'graficos-p')
-    expect(s().active).toEqual({ PORTRAIT: 'graficos-p' })
-    expect(lsSet).toHaveBeenLastCalledWith(DASHBOARDS_KEY, { graphWindowSeconds: 30, active: { PORTRAIT: 'graficos-p' } })
+    s().setActive('PORTRAIT', 'acerto-p')
+    expect(s().active).toEqual({ PORTRAIT: 'acerto-p' })
+    expect(lsSet).toHaveBeenLastCalledWith(DASHBOARDS_KEY, { graphWindowSeconds: 30, active: { PORTRAIT: 'acerto-p' } })
   })
 
   it('ignora o que está salvo errado', () => {
@@ -35,8 +35,8 @@ describe('dashboardStore', () => {
       s().hydrate(saved)
       expect(s()).toMatchObject({ graphWindowSeconds: 30, active: {} })
     }
-    s().hydrate({ graphWindowSeconds: 60, active: { LANDSCAPE: 'valores-l' } })
-    expect(s()).toMatchObject({ graphWindowSeconds: 60, active: { LANDSCAPE: 'valores-l' } })
+    s().hydrate({ graphWindowSeconds: 60, active: { LANDSCAPE: 'rua-l' } })
+    expect(s()).toMatchObject({ graphWindowSeconds: 60, active: { LANDSCAPE: 'rua-l' } })
   })
 
   it('sem mudança valem os padrões, e eles não são gravados', () => {
@@ -47,17 +47,17 @@ describe('dashboardStore', () => {
 
   it('criar grava a lista inteira e torna o novo ativo', () => {
     const id = s().create('', 'PORTRAIT')
-    expect(s().dashboards).toHaveLength(7)
+    expect(s().dashboards).toHaveLength(11)
     expect(s().active.PORTRAIT).toBe(id)
     expect(vi.mocked(lsSet).mock.lastCall![1]).toMatchObject({ dashboards: s().dashboards, active: { PORTRAIT: id } })
   })
 
   it('renomeia, reordena e salva', () => {
-    s().rename('valores-p', 'Rua')
-    s().move('valores-p', 1)
-    expect(selectDashboards(s()).slice(0, 2).map(d => d.name)).toEqual(['Instrumentos', 'Rua'])
+    s().rename('rua-p', 'Pista')
+    s().move('rua-p', 1)
+    expect(selectDashboards(s()).slice(0, 2).map(d => d.name)).toEqual(['Monitor', 'Pista'])
     expect(s().save({ ...DEFAULT_DASHBOARDS[0], columns: 3 })).toBe(true)
-    expect(selectDashboards(s()).find(d => d.id === 'valores-p')!.columns).toBe(3)
+    expect(selectDashboards(s()).find(d => d.id === 'rua-p')!.columns).toBe(3)
   })
 
   it('apagados todos, os padrões não voltam', () => {
@@ -69,6 +69,36 @@ describe('dashboardStore', () => {
     expect(s().dashboards).toBeNull()
     s().hydrate({})
     expect(s().dashboards).toBeNull()
+  })
+
+  it('restaurar um padrão mexido volta o original no mesmo lugar', () => {
+    s().rename('rua-p', 'Pista')
+    s().move('rua-p', 1)
+    expect(s().restore('rua-p')).toBe(true)
+    expect(selectDashboards(s()).slice(0, 2).map(d => d.name)).toEqual(['Monitor', 'Rua'])
+    expect(selectDashboards(s())[1]).toEqual(DEFAULT_DASHBOARDS[0])
+  })
+
+  it('restaurar um padrão apagado o acrescenta no fim; id que não é padrão não faz nada', () => {
+    s().remove('rua-p')
+    expect(s().restore('rua-p')).toBe(true)
+    expect(selectDashboards(s()).slice(-1)[0]).toEqual(DEFAULT_DASHBOARDS[0])
+    const before = s().dashboards
+    expect(s().restore('painel-x')).toBe(false)
+    expect(s().dashboards).toBe(before)
+  })
+
+  it('restaurar um padrão intocado não grava nada, e os padrões seguem acompanhando o app', () => {
+    expect(s().restore('rua-p')).toBe(true)
+    expect(s().dashboards).toBeNull()
+    expect(lsSet).not.toHaveBeenCalled()
+    s().rename('monitor-p', 'X')
+    s().hydrate({ dashboards: JSON.parse(JSON.stringify(s().dashboards)) })
+    vi.mocked(lsSet).mockClear()
+    expect(isOriginal(selectDashboards(s())[0])).toBe(true)
+    expect(isOriginal(selectDashboards(s())[1])).toBe(false)
+    expect(s().restore('rua-p')).toBe(true)
+    expect(lsSet).not.toHaveBeenCalled()
   })
 
   it('se a gravação falha, nada muda', () => {
