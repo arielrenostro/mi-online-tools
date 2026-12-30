@@ -207,9 +207,9 @@ for (const def of DISPLAY_SIGNAL_DEFS) expect(Number.isFinite(previewFrame(1234)
 
 **Consumes:** `selectDashboards` e ações (3), `MANAGE_PATH`, `editPath` (4).
 
-- [ ] 5.1 `TitleBar`: em `PAINEIS_PATH`, botão `aria-label="Editar painéis"` antes do de tela cheia. Quando `title === ''`, no lugar do `h1` vai `<div id={TITLE_SLOT_ID} className="flex min-w-0 flex-1 items-center" />`; exportar `TITLE_SLOT_ID`.
-- [ ] 5.2 `DashboardsPage`: grupos "Retrato" e "Paisagem"; por linha, nome (ativo com `aria-current` e marca) e botões "Renomear", "Subir", "Descer" (desabilitados nas pontas), "Apagar" (confirmação), "Editar"; "Novo painel" por grupo com campo de nome, que cria e navega para `editPath(id)`. `location.state.create` (orientação) abre esse campo. `isRestoring` mostra `SessionRestoringSpinner`.
-- [ ] 5.3 `PaineisPage`: `docs = dashboardsFor(orientation, useDashboardStore(selectDashboards))`; `key` do pager inclui os ids; lista vazia troca o pager por `EmptyState` com "Criar painel" (`navigate(MANAGE_PATH, { state: { create: orientation } })`).
+- [x] 5.1 `TitleBar`: em `PAINEIS_PATH`, botão `aria-label="Editar painéis"` antes do de tela cheia. Quando `title === ''`, no lugar do `h1` vai `<div id={TITLE_SLOT_ID} className="flex min-w-0 flex-1 items-center" />`; exportar `TITLE_SLOT_ID`.
+- [x] 5.2 `DashboardsPage`: grupos "Retrato" e "Paisagem"; por linha, nome (ativo com `aria-current` e marca) e botões "Renomear", "Subir", "Descer" (desabilitados nas pontas), "Apagar" (confirmação), "Editar"; "Novo painel" por grupo com campo de nome, que cria e navega para `editPath(id)`. `location.state.create` (orientação) abre esse campo. `isRestoring` mostra `SessionRestoringSpinner`.
+- [x] 5.3 `PaineisPage`: `docs = dashboardsFor(orientation, useDashboardStore(selectDashboards))`; `key` do pager inclui os ids; lista vazia troca o pager por `EmptyState` com "Criar painel" (`navigate(MANAGE_PATH, { state: { create: orientation } })`).
 - [ ] 5.4 `npm test && npm run build`. No navegador a 360 px: renomear, reordenar e apagar refletem no deslizar e resistem a reload; apagar todos os de retrato mostra "Criar painel". Commit.
 
 ## 6. Editor: cópia de trabalho, grade e widgets existentes

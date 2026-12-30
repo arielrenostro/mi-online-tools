@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, useOutletContext } from 'react-router-dom'
+import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
+import { EmptyState } from '@/components/ui/EmptyState'
 import type { ShellContext } from '@/components/shell/AppShell'
 import { DashboardPager } from '@/features/live/dashboard/DashboardPager'
 import { RecordingMark } from '@/features/recordings/RecordingMark'
@@ -10,10 +11,11 @@ import { useConnectionStatus } from '@/hooks/useConnectionStatus'
 import { useOrientation } from '@/hooks/useOrientation'
 import { activeIndex, dashboardsFor } from '@/live/dashboard/defaults'
 import { liveFeed } from '@/live/dashboard/liveFeed'
-import { useDashboardStore } from '@/store/dashboardStore'
+import { selectDashboards, useDashboardStore } from '@/store/dashboardStore'
 import { useSessionStore } from '@/store/sessionStore'
 import { useLiveStore } from '@/store/liveStore'
 import { useTelemetryStore } from '@/store/telemetryStore'
+import { MANAGE_PATH } from '@/utils/navigation'
 
 const EXIT_VISIBLE_MS = 3000
 
@@ -21,7 +23,8 @@ export default function PaineisPage() {
   const { immersive, exitImmersive, chromeHidden, revealChrome } = useOutletContext<ShellContext>()
   const orientation = useOrientation()
   const isRestoring = useSessionStore(s => s.isRestoring)
-  const docs = dashboardsFor(orientation)
+  const docs = dashboardsFor(orientation, useDashboardStore(selectDashboards))
+  const navigate = useNavigate()
   const enter     = useLiveStore(s => s.enter)
   const hasValues = useTelemetryStore(s => s.values !== null)
   const streaming = useTelemetryStore(s => s.phase === 'streaming' && !s.noData)
@@ -64,14 +67,20 @@ export default function PaineisPage() {
       {/* A rolagem é daqui: assim a grade mede a altura visível (`cqh`) para caber inteira. */}
       <div className="min-h-0 flex-1 overflow-auto [container-type:size]">
         <div className="h-[100cqh] min-h-[11rem] p-1">
-          <DashboardPager
-            key={`${orientation}-${isRestoring}`}
-            docs={docs}
-            feed={liveFeed}
-            initialIndex={activeIndex(docs, useDashboardStore.getState().active[orientation])}
-            onIndex={onIndex}
-            dotsVisible={!chromeHidden && !immersive}
-          />
+          {docs.length ? (
+            <DashboardPager
+              key={`${orientation}-${isRestoring}-${docs.map(d => d.id).join()}`}
+              docs={docs}
+              feed={liveFeed}
+              initialIndex={activeIndex(docs, useDashboardStore.getState().active[orientation])}
+              onIndex={onIndex}
+              dotsVisible={!chromeHidden && !immersive}
+            />
+          ) : (
+            <EmptyState title="Nenhum painel" description={`Não há painel para a tela ${orientation === 'PORTRAIT' ? 'em pé' : 'deitada'}.`}>
+              <Button onClick={() => navigate(MANAGE_PATH, { state: { create: orientation } })}>Criar painel</Button>
+            </EmptyState>
+          )}
         </div>
         {showList && (
           <div className="mx-auto max-w-md p-2 [contain-intrinsic-size:auto_600px] [content-visibility:auto] sm:max-w-2xl landscape:max-w-5xl">
