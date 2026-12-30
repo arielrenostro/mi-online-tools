@@ -38,10 +38,14 @@ export function AppShell() {
   const bare = immersive || chrome.hidden
 
   return (
-    <div onPointerDown={chrome.keep} onClick={chrome.reveal} className="flex h-dvh flex-col bg-surface text-ink rail:flex-row">
+    <div onPointerDown={chrome.keep} onClick={chrome.reveal} className="flex h-full flex-col bg-surface text-ink rail:flex-row">
       {!bare && <NavBar />}
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {!bare && <TitleBar onFullscreen={enter} />}
+      {/* Sem as barras do app, é este container que afasta o conteúdo da Dynamic Island e das bordas. */}
+      <div className={`flex min-h-0 min-w-0 flex-1 flex-col pr-[env(safe-area-inset-right)] ${bare ? 'pl-[env(safe-area-inset-left)] pb-[env(safe-area-inset-bottom)]' : ''}`}>
+        {bare
+          // Faz o papel da barra de título contra o blur do iOS; precisa pintar ao menos o ponto 4px abaixo do topo.
+          ? <div aria-hidden className="sticky top-0 z-10 h-[calc(env(safe-area-inset-top)+6px)] flex-shrink-0 bg-surface" />
+          : <TitleBar onFullscreen={enter} />}
         <main className="min-h-0 flex-1 overflow-auto">
           {(datalogVisited || onDatalog) && <DatalogPage visible={onDatalog} />}
           <Outlet context={{ immersive, exitImmersive: exit, chromeHidden: chrome.hidden, revealChrome: chrome.reveal } satisfies ShellContext} />

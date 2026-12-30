@@ -77,7 +77,7 @@ export function WidgetOptionsScreen({ widget, onApply, onBack }: { widget: Widge
   )
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-surface pt-[env(safe-area-inset-top)]">
+    <div className="fixed inset-0 z-40 flex flex-col bg-surface pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
       <header className="flex flex-shrink-0 items-center justify-between gap-2 border-b border-surface-line bg-surface-elevated p-2">
         <Button variant="text" onClick={onBack}>Voltar</Button>
         <h2 className="text-sm font-semibold text-ink">Widget</h2>

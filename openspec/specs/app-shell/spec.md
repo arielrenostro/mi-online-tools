@@ -132,3 +132,40 @@ Telemetria, and activating Telemetria from another destination SHALL reopen Pain
 #### Scenario: Back from the list
 - **WHEN** the user activates the back control on the dashboard list
 - **THEN** Painéis is shown
+
+### Requirement: Safe areas
+The page SHALL declare `viewport-fit=cover`, and no content or control SHALL sit under the Dynamic
+Island, the status bar or the home indicator. Installed on iOS, the status bar is the opaque
+`default` one and the page starts below it: a translucent bar makes iOS 26 blur the top of the page. With the app bars shown, the title bar and the
+navigation absorb the insets (the side rail grows by the left inset); in full screen or with the
+navigation hidden, the content area absorbs them itself.
+
+#### Scenario: Full screen on a phone with a Dynamic Island
+- **WHEN** the installed app shows the Painéis in full screen
+- **THEN** the top of the screen is not blurred, and the widgets stay clear of the island and the
+  home indicator
+
+### Requirement: No system blur at the top
+At the top of the screen there SHALL always be an opaque, full-width `sticky` or `fixed` element
+without `backdrop-filter`: the title bar or, without it (full screen, hidden navigation), a thin strip
+in the background colour. iOS 26+ blurs the top of an installed web app that has none.
+
+#### Scenario: Title bar on an installed iPhone app
+- **WHEN** the user opens any screen of the installed app
+- **THEN** the title is sharp and the status bar area takes the colour of the bar
+
+### Requirement: The document never scrolls
+The document SHALL be exactly as tall as the visible area and SHALL NOT scroll or bounce; each screen
+scrolls inside the content area, between the title bar and the navigation.
+
+#### Scenario: Dragging on a screen that fits
+- **WHEN** the user drags vertically on the Painéis on an installed iPhone app
+- **THEN** the page does not move and nothing slides under the status bar
+
+### Requirement: No accidental zoom
+The app SHALL NOT zoom the page on a double tap, nor when a form field gets focus (the viewport
+declares `maximum-scale=1`).
+
+#### Scenario: Tapping twice or typing
+- **WHEN** the user taps a control twice in a row or focuses a text field on a phone
+- **THEN** the page keeps its scale

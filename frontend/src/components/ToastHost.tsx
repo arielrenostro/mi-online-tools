@@ -8,7 +8,7 @@ export function ToastHost() {
   if (toasts.length === 0) return null
 
   return (
-    <div className="fixed top-14 right-4 z-[60] flex flex-col gap-2 items-end" role="status" aria-live="polite">
+    <div className="fixed top-[calc(3.5rem+env(safe-area-inset-top))] right-[calc(1rem+env(safe-area-inset-right))] z-[60] flex flex-col gap-2 items-end" role="status" aria-live="polite">
       {toasts.map(t => (
         <div key={t.id} className="flex items-center gap-3 bg-gray-800 border border-gray-600 rounded-lg shadow-xl px-4 py-3 text-sm text-gray-100">
           <span>{t.message}</span>

@@ -33,7 +33,7 @@ export default function LogsPanel({ open, onClose }: Props) {
   return (
     <div className="fixed inset-0 z-40 flex items-start justify-end">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative bg-gray-900 border-l border-gray-700 h-full w-96 flex flex-col shadow-2xl">
+      <div className="relative bg-gray-900 border-l border-gray-700 h-full w-96 flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-2xl">
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-700">
           <h2 className="font-semibold text-gray-100">Datalogs</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-100 text-xl">×</button>

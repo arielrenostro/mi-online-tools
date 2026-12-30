@@ -4,6 +4,14 @@
 
 * { box-sizing: border-box; }
 
+/* Sem zoom por toque duplo: dois toques seguidos num botão são dois toques. */
+html { touch-action: manipulation; }
+
+/* O documento nunca rola: cada tela rola dentro do <main>. Se ele rolar, o conteúdo passa por baixo
+   da barra de status do iPhone, que o borra. Altura em %, porque no app instalado o 100vh do iOS
+   pode ser maior que a área visível. */
+html, body, #root { height: 100%; overflow: hidden; overscroll-behavior: none; }
+
 @layer base {
   :where(a, button, input, select, textarea, summary, [role='switch']):focus-visible {
     outline: 2px solid theme('colors.accent.DEFAULT');

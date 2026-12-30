@@ -12,7 +12,8 @@ export function TitleBar({ onFullscreen }: { onFullscreen: () => void }) {
   const { title, back } = screenInfo(pathname)
 
   return (
-    <header className="flex h-11 flex-shrink-0 items-center gap-1 border-b border-surface-line bg-surface-elevated px-2 pt-[env(safe-area-inset-top)] box-content">
+    // `sticky`: o iOS só não borra o topo se achar ali um elemento fixo ou sticky, opaco e de largura total.
+    <header className="sticky top-0 z-10 flex h-11 flex-shrink-0 items-center gap-1 border-b border-surface-line bg-surface-elevated px-2 pt-[env(safe-area-inset-top)] box-content">
       {back && (
         <Link to={back} aria-label="Voltar" className="flex h-11 w-11 items-center justify-center text-ink-secondary hover:text-ink">
           <Icon name="back" />

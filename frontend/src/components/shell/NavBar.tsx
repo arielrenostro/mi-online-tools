@@ -16,7 +16,7 @@ export function NavBar() {
 
   return (
     <nav aria-label="Principal"
-         className="order-last flex flex-shrink-0 border-t border-surface-line bg-surface-elevated pb-[env(safe-area-inset-bottom)] rail:order-first rail:w-20 rail:flex-col rail:gap-1 rail:overflow-y-auto rail:border-r rail:border-t-0 rail:py-2 rail:pl-[env(safe-area-inset-left)]">
+         className="order-last flex flex-shrink-0 border-t border-surface-line bg-surface-elevated pb-[env(safe-area-inset-bottom)] rail:order-first rail:w-[calc(5rem+env(safe-area-inset-left))] rail:flex-col rail:gap-1 rail:overflow-y-auto rail:border-r rail:border-t-0 rail:pt-[calc(0.5rem+env(safe-area-inset-top))] rail:pb-[calc(0.5rem+env(safe-area-inset-bottom))] rail:pl-[env(safe-area-inset-left)]">
       {DESTINATIONS.map(d => {
         const active = d.id === current
         return (
