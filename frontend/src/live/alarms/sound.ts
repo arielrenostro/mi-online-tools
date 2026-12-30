@@ -32,13 +32,20 @@ export function createAlarmSound(makeContext: () => AudioContext = () => new Aud
   let timer: ReturnType<typeof setInterval> | undefined
   let beeping: OscillatorNode[] = []
 
+  /**
+   * iOS: só `playback` toca com a chave de silencioso, e ele interrompe a música. Por isso vale apenas
+   * enquanto há alarme; no resto do tempo o app não mexe no som dos outros.
+   */
+  function claim(sounding: boolean) {
+    const session = (globalThis.navigator as { audioSession?: { type: string } } | undefined)?.audioSession
+    if (session) session.type = sounding ? 'playback' : 'transient'
+  }
+
   function ensure(): AudioContext | null {
     if (context) return context
     try {
       context = makeContext()
-      // iOS: mistura o alerta com a música e a navegação em vez de interrompê-las.
-      const session = (globalThis.navigator as { audioSession?: { type: string } } | undefined)?.audioSession
-      if (session) session.type = 'transient'
+      claim(current !== null)
     } catch {
       context = null
     }
@@ -76,6 +83,7 @@ export function createAlarmSound(makeContext: () => AudioContext = () => new Aud
       clearInterval(timer)
       silence()
       current = next
+      claim(next !== null)
       if (!next) return
       ensure()
       cycle(next.severity)

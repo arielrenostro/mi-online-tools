@@ -76,6 +76,20 @@ describe('createAlarmSound', () => {
     expect(sound.blocked()).toBe(false)
   })
 
+  // `playback` ignora a chave de silencioso, mas interrompe a música: só vale enquanto há alarme.
+  it('assume o áudio do iPhone só enquanto toca', () => {
+    const audioSession = { type: 'auto' }
+    vi.stubGlobal('navigator', { audioSession })
+    const { sound } = fakeContext()
+    sound.unlock()
+    expect(audioSession.type).toBe('transient')
+    sound.play(warn)
+    expect(audioSession.type).toBe('playback')
+    sound.play(null)
+    expect(audioSession.type).toBe('transient')
+    vi.unstubAllGlobals()
+  })
+
   it('sem Web Audio nada lança', () => {
     const sound = createAlarmSound(() => { throw new Error('sem áudio') })
     expect(() => { sound.unlock(); sound.play(warn) }).not.toThrow()

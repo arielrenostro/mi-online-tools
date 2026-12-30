@@ -66,9 +66,9 @@ condições `{ sinal, operador, valor }` com operadores `<`, `<=`, `=`, `≠`, `
 - O navegador só libera áudio depois de um toque: o app libera no primeiro toque em qualquer lugar.
   Se um alarme com som disparar antes, o cartão mostra "Toque para ativar o som".
 - Ao voltar ao primeiro plano, o áudio é retomado.
-- iPhone: a intenção é o alerta se misturar à música e à navegação, sem pausá-las, e tocar também
-  com a chave de silencioso ligada. Precisa ser conferido no aparelho; se não der para ter os
-  dois, **a música continua** e o silencioso cala o alerta.
+- iPhone: o alerta toca também com a chave de silencioso ligada. Enquanto há alarme o app assume o
+  áudio (`audioSession` `playback`), o que interrompe música e navegação; sem alarme volta a
+  `transient`. Decisão do usuário depois de testar no aparelho: a música não tem prioridade.
 
 ## Painéis
 
