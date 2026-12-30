@@ -1,8 +1,9 @@
 # Roadmap — módulo "Ao vivo"
 
 Levantamento geral feito em 2026-12-29. Cada entrega passa pela própria análise antes de ser
-implementada. O E1 (spec `live-connection`), o E2 (spec `live-telemetry`), o E3 e o E4 (spec `live-dashboard`,
-que substituiu o painel do E3) estão implementados e validados; as demais entregas não começaram.
+implementada. O E1 (spec `live-connection`), o E2 (spec `live-telemetry`), o E3, o E4 (spec `live-dashboard`,
+que substituiu o painel do E3) e o E8 (spec `live-phase`) estão implementados e validados. O E5
+(spec `live-recording`) está implementado e falta validar no carro; E6 e E7 não começaram.
 
 ## Objetivo
 
@@ -80,6 +81,9 @@ Tamanho relativo: P, M, G.
 ### E5 — Gravação de datalog
 
 Referência: capability `datalog-recording` do `mi-dashboard-android`.
+
+Implementado (specs `live-recording` e `datalog-recordings`); falta validar no carro. A gravação não
+é garantida com o app em segundo plano ou com a tela bloqueada.
 
 - Iniciar, pausar, retomar e parar, com opção de gravar automaticamente ao conectar.
 - O mesmo arquivo continua após queda com reconexão e só fecha na desconexão voluntária.

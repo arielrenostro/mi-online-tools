@@ -12,6 +12,12 @@ Timestamp;Event;Mess 1;RPM;MAP;Boost;Load %;Idle;Lambda 1;Inj. Pulse;...
 1778957562298;;#D01;846;37;100;20;20;1021;146;...
 ```
 
+## Arquivos gravados pelo próprio app
+
+O app também gera este CSV ao gravar o datalog ao vivo (capability `live-recording`): mesmo
+cabeçalho do app Android, `Event` em branco e os tokens dos quadros `#D01` e `#D02` como chegaram.
+Nome: `master_android_log_file_{yyyyMMdd}_{HHmmss}.csv`, com `_simulador` quando vem do simulador.
+
 ## Colunas relevantes para tuning
 
 Colunas identificadas sempre pelo **nome** (header), nunca por índice.

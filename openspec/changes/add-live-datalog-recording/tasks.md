@@ -76,15 +76,15 @@ export const FLUSH_MS = 1000
 export const MAX_ROW_GAP_MS = 3000
 ```
 
-- [ ] 1.1 Testes de `csv.ts`: `CSV_HEADER` tem 36 campos e começa em `Timestamp;Event;Mess 1;RPM`;
+- [x] 1.1 Testes de `csv.ts`: `CSV_HEADER` tem 36 campos e começa em `Timestamp;Event;Mess 1;RPM`;
   `push(d01)` devolve `null` e o `push(d02, 1788734402366)` seguinte devolve
   `1788734402366;;${d01};${d02}`; `#D02` sem `#D01`, segundo `#D02` seguido e par após `reset()`
   devolvem `null`; dois `#D01` seguidos usam o último; nome para 29/12/2026 18:42:05 local é
   `master_android_log_file_20261229_184205.csv`, com `_simulador` quando simulado e `_1`, `_2` se
   já existir.
-- [ ] 1.2 Teste de ida e volta: `CSV_HEADER` + linhas pareadas de `live/simulator/demoLog.csv`
+- [x] 1.2 Teste de ida e volta: `CSV_HEADER` + linhas pareadas de `live/simulator/demoLog.csv`
   passam por `parseDatalogText` sem linha perdida.
-- [ ] 1.3 Testes de `recorder.ts` (armazenamento em memória, `vi.useFakeTimers`):
+- [x] 1.3 Testes de `recorder.ts` (armazenamento em memória, `vi.useFakeTimers`):
   nada gravado antes de `FLUSH_MS`; depois, 1 bloco e `rows`/`bytes` certos (`bytes` inclui o
   cabeçalho); arquivo remontado = cabeçalho + linhas, cada uma terminada em `\n`; pausa não grava
   linha nem soma duração; intervalo maior que `MAX_ROW_GAP_MS` ou negativo não soma duração;
@@ -92,9 +92,9 @@ export const MAX_ROW_GAP_MS = 3000
   (`closed: true`) com o que faltava; `stop()` duas vezes e `stop()` com `append` pendente não
   duplicam; `start` durante uma gravação não faz nada; `append` rejeitado leva a `idle` com
   `error: 'save'` e mantém o já salvo.
-- [ ] 1.4 Implementar. As escritas entram numa fila de promessas; o nome é escolhido na primeira
+- [x] 1.4 Implementar. As escritas entram numa fila de promessas; o nome é escolhido na primeira
   escrita, com `storage.list()`; o `id` é `crypto.randomUUID()`.
-- [ ] 1.5 `npm test`, `npm run build`, commit `feat: record the live datalog frames`.
+- [x] 1.5 `npm test`, `npm run build`, commit `feat: record the live datalog frames`.
 
 ## Task 2: Armazenamento e ligação com a conexão
 
@@ -126,25 +126,25 @@ export const useRecordingStore: RecorderSnapshot & {
 }
 ```
 
-- [ ] 2.1 `db.ts`: `DB_VERSION = 5`; stores `recordings` (`keyPath: 'id'`) e `recording-chunks`
+- [x] 2.1 `db.ts`: `DB_VERSION = 5`; stores `recordings` (`keyPath: 'id'`) e `recording-chunks`
   (`keyPath: ['recordingId', 'seq']`). Teste em `db.test.ts`: de 4 para 5 cria só as duas.
-- [ ] 2.2 `recordingPersistence.ts`: `append` grava bloco e registro na mesma transação; `remove`
+- [x] 2.2 `recordingPersistence.ts`: `append` grava bloco e registro na mesma transação; `remove`
   apaga os dois. Cada gravação aberta segura o Web Lock `miot:recording:<id>`;
   `recoverRecordings` só fecha a que conseguir o lock com `ifAvailable` (sem `navigator.locks`,
   fecha todas) e nunca a `activeId`.
-- [ ] 2.3 `sessionRestorer.ts`: chamar `recoverRecordings` e `refresh` em `restoreSession`; falha
+- [x] 2.3 `sessionRestorer.ts`: chamar `recoverRecordings` e `refresh` em `restoreSession`; falha
   não impede o resto (teste).
-- [ ] 2.4 `session.ts`: passar a linha a `onFrame` (teste existente ajustado).
-- [ ] 2.5 Testes do store (armazenamento dublê): com `auto`, o primeiro quadro inicia; sem `auto`,
+- [x] 2.4 `session.ts`: passar a linha a `onFrame` (teste existente ajustado).
+- [x] 2.5 Testes do store (armazenamento dublê): com `auto`, o primeiro quadro inicia; sem `auto`,
   não; depois de `stop()` o automático não volta até `onVoluntaryEnd()`; `onVoluntaryEnd` fecha
   gravação pausada; `auto` sobrevive a recriar o store e valor salvo inválido vira `false`.
-- [ ] 2.6 Implementar o store. Em `start`, pedir `navigator.storage?.persist?.()`. Chamar `flush`
+- [x] 2.6 Implementar o store. Em `start`, pedir `navigator.storage?.persist?.()`. Chamar `flush`
   em `visibilitychange` para `hidden` e em `pagehide`.
-- [ ] 2.7 `liveStore.ts`: `onFrame` com `phase === 'streaming'` chama
+- [x] 2.7 `liveStore.ts`: `onFrame` com `phase === 'streaming'` chama
   `useRecordingStore.getState().onFrame(line, simulating)`; status fora de `streaming` ou `noData`
   chama `onGap`; `disconnect`, `forget`, `cancel` e `use()` (simulador) chamam `onVoluntaryEnd`.
   Atenção: `use()` roda na criação do store, antes de `set({ simulating })`.
-- [ ] 2.8 `npm test`, `npm run build`, commit `feat: keep recordings and follow the live connection`.
+- [x] 2.8 `npm test`, `npm run build`, commit `feat: keep recordings and follow the live connection`.
 
 ## Task 3: Controles na área ao vivo
 
@@ -163,20 +163,20 @@ export function recordingView(i: { state: RecorderState; ready: boolean; auto: b
 }
 ```
 
-- [ ] 3.1 Testes: parada e pronta → `['start']`; gravando → `['pause','stop']`; pausada →
+- [x] 3.1 Testes: parada e pronta → `['start']`; gravando → `['pause','stop']`; pausada →
   `['resume','stop']`, mesmo sem ECU; parada sem ECU → sem ações e "Conecte na ECU para gravar.",
   ou "A gravação começa sozinha quando a ECU conectar." com `auto`; `error` →
   "Não foi possível salvar a gravação: verifique o espaço do aparelho."; `formatElapsed(3723000)` →
   `1:02:03`; `formatSize(2202010)` → `2,1 MB`.
-- [ ] 3.2 Implementar `view.ts` e os componentes. `ready` é
+- [x] 3.2 Implementar `view.ts` e os componentes. `ready` é
   `phase === 'streaming' && !noData`. Botões: Gravar, Pausar, Retomar, Parar.
-- [ ] 3.3 `RecordingCard` na `EcuPage` logo abaixo do `StateCard`; `RecordingBar` na `PaineisPage`
+- [x] 3.3 `RecordingCard` na `EcuPage` logo abaixo do `StateCard`; `RecordingBar` na `PaineisPage`
   como linha `flex-shrink-0` acima da grade (inclusive em tela cheia), ausente quando não há
   gravação nem ECU pronta; `RecordingPanel` ("Gravação", `Switch` "Gravar Datalog
   automaticamente") na `SettingsPage`.
-- [ ] 3.4 Conferir no navegador com o simulador, em 360×800 e 800×360: gravar, pausar, retomar,
+- [x] 3.4 Conferir no navegador com o simulador, em 360×800 e 800×360: gravar, pausar, retomar,
   parar, tela cheia, automático, desconectar gravando e recarregar gravando.
-- [ ] 3.5 `npm test`, `npm run build`, commit `feat: add the recording controls`.
+- [x] 3.5 `npm test`, `npm run build`, commit `feat: add the recording controls`.
 
 ## Task 4: Lista na aba Logs e specs
 
@@ -192,20 +192,20 @@ export async function shareFile(file: File, env?: {
 }): Promise<ShareOutcome>
 ```
 
-- [ ] 4.1 Testes: `canShare` verdadeiro → `shared`; sem `share`/`canShare` falso → `downloaded`;
+- [x] 4.1 Testes: `canShare` verdadeiro → `shared`; sem `share`/`canShare` falso → `downloaded`;
   `AbortError` → `cancelled` sem baixar; `NotAllowedError` → `retry`; outro erro → `downloaded`.
-- [ ] 4.2 Implementar `shareFile` e `RecordingList`: linha `dd/MM HH:mm · duração · tamanho` com
+- [x] 4.2 Implementar `shareFile` e `RecordingList`: linha `dd/MM HH:mm · duração · tamanho` com
   Abrir, Exportar e excluir (`ConfirmDialog` "Excluir gravação"); o arquivo é
   `new File([CSV_HEADER + '\n', ...chunks], meta.filename, { type: 'text/csv' })`; Abrir usa
   `useLogStore.addLog`; em `retry`, guardar o `File` e avisar "Toque em Exportar de novo.";
   erro de leitura mostra toast e mantém a gravação; ativa aparece "gravando", sem ações.
-- [ ] 4.3 `LogsTab`: `RecordingList` depois do rodapé dos logs; não renderiza sem gravações.
-- [ ] 4.4 Conferir no navegador: abrir (e abrir de novo), exportar (baixa o CSV), excluir, e o
+- [x] 4.3 `LogsTab`: `RecordingList` depois do rodapé dos logs; não renderiza sem gravações.
+- [x] 4.4 Conferir no navegador: abrir (e abrir de novo), exportar (baixa o CSV), excluir, e o
   CSV exportado reimportado.
-- [ ] 4.5 Atualizar `openspec/specs/` a partir dos deltas (`live-recording` e
+- [x] 4.5 Atualizar `openspec/specs/` a partir dos deltas (`live-recording` e
   `datalog-recordings` novas), `specs/master/datalog.md` (app como origem do CSV),
   `specs/live-roadmap.md` (E5 implementado; a linha de status também cita o E8),
   `CLAUDE.md` e `frontend/CLAUDE.md` (índices).
-- [ ] 4.6 `npm test`, `npm run build`, `openspec validate add-live-datalog-recording`, commit
+- [x] 4.6 `npm test`, `npm run build`, `openspec validate add-live-datalog-recording`, commit
   `feat: list, open and export recordings on the logs tab`.
 - [ ] 4.7 Do usuário, no carro: gravar, bloquear a tela e voltar, exportar para o PC.

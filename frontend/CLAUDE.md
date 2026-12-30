@@ -17,7 +17,8 @@ para o conteúdo completo. Veja também o índice geral no `CLAUDE.md` da raiz.
 | `app-shell` | Destinos de navegação, barra/trilho, barra de título, tela Telemetria, indicador de conexão, modo de tela cheia |
 | `design-system` | Tokens (cores, espaçamento, cantos, densidades) e componentes base |
 | `map-import-export` | Parsing/exportação client-side do CSV de mapa |
-| `datalog-import` | Parsing client-side do CSV de datalog; aba Logs (só inventário de logs) |
+| `datalog-import` | Parsing client-side do CSV de datalog; aba Logs (inventário de logs e gravações) |
+| `datalog-recordings` | Aba Logs: lista "Gravações" (abrir, exportar/compartilhar, excluir) |
 | `datalog-timeline` | TimeRail: cursor, seleção de intervalo, sparkline, múltiplos logs |
 | `datalog-dashboard` | Aba Dashboard |
 | `datalog-charts` | Aba Gráficos: painéis sincronizados, sidebar de sinais |
@@ -38,6 +39,7 @@ para o conteúdo completo. Veja também o índice geral no `CLAUDE.md` da raiz.
 | `live-connection` | Tela ECU: conexão com a ponte ESP32, busca e pareamento da Master, ajuda de conexão, tela ligada, simulador |
 | `live-telemetry` | Handshake `#D50`/`#D01`/`#D00`, quadros da Master, lista de sinais ao vivo, detalhes da conexão |
 | `live-dashboard` | Painéis: grades de widgets (valor, gauge, barra, gráfico, indicador), painéis padrão, deslizar, sem dados, showcase |
+| `live-recording` | Gravação do datalog ao vivo: controles, automático, continuidade, formato do CSV |
 | `live-phase` | Tela ECU: leitura e inversão da fase do motor (única escrita na ECU, sem gravar na memória) |
 | `session-persistence` | O que sobrevive a um reload, ordem de restauração, migração do snapshot antigo, runs nunca invalidados |
 | `pwa` | App instalável (manifest), service worker offline, atualização automática, cache dos arquivos de update |
