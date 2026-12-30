@@ -1,16 +1,10 @@
 import { Button } from '@/components/ui/Button'
 import { formatDuration, formatSize, recordingView, type RecordingAction } from '@/live/recording/view'
-import { useLiveStore } from '@/store/liveStore'
 import { useRecordingStore } from '@/store/recordingStore'
 import { useTelemetryStore } from '@/store/telemetryStore'
+import { runRecordingAction } from './runRecordingAction'
 
 const LABEL: Record<RecordingAction, string> = { start: 'Iniciar', pause: 'Pausar', resume: 'Retomar', stop: 'Parar' }
-
-function run(action: RecordingAction) {
-  const store = useRecordingStore.getState()
-  if (action === 'start') store.start(useLiveStore.getState().simulating)
-  else store[action]()
-}
 
 export function CurrentRecording() {
   const state      = useRecordingStore(s => s.state)
@@ -27,7 +21,7 @@ export function CurrentRecording() {
       <div className="flex gap-2">
         {actions.map(action => (
           <Button key={action} variant={action === 'start' ? 'primary' : 'secondary'} className="flex-1"
-                  disabled={action === 'start' && !canStart} onClick={() => run(action)}>
+                  disabled={action === 'start' && !canStart} onClick={() => runRecordingAction(action)}>
             {LABEL[action]}
           </Button>
         ))}

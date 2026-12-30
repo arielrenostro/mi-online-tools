@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ALARMS_PATH, alarmPath, destinationFor, editPath, MANAGE_PATH, navTarget, screenInfo, telemetryScreenFor } from './navigation'
+import { ALARMS_PATH, alarmPath, destinationFor, editPath, MANAGE_PATH, navTarget, PAINEIS_PATH, screenInfo, telemetryScreenFor } from './navigation'
 
 describe('destinationFor', () => {
   it.each([
@@ -66,5 +66,11 @@ describe('alarmes', () => {
     expect(telemetryScreenFor(alarmPath('a'))).toBe('alarmes')
     expect(screenInfo(ALARMS_PATH)).toEqual({ title: 'Alarmes', back: '/telemetria' })
     expect(screenInfo(alarmPath('a'))).toEqual({ title: 'Alarme', back: ALARMS_PATH })
+  })
+  it('a lista volta aos Painéis quando foi aberta por eles', () => {
+    expect(screenInfo(ALARMS_PATH, { from: PAINEIS_PATH }).back).toBe(PAINEIS_PATH)
+    expect(screenInfo(ALARMS_PATH, null).back).toBe('/telemetria')
+    expect(screenInfo(ALARMS_PATH, { from: '/ecu' }).back).toBe('/telemetria')
+    expect(screenInfo(alarmPath('a'), { from: PAINEIS_PATH }).back).toBe(ALARMS_PATH)
   })
 })

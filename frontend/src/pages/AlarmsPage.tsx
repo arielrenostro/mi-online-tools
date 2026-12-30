@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { SessionRestoringSpinner } from '@/components/guards/SessionRestoringSpinner'
 import { Switch } from '@/components/Switch'
 import { Button } from '@/components/ui/Button'
@@ -21,11 +21,14 @@ export default function AlarmsPage() {
   const alarms = useAlarmStore(s => s.alarms)
   const isRestoring = useSessionStore(s => s.isRestoring)
   const navigate = useNavigate()
+  // O editor repassa o estado: é ele que faz o "Voltar" da lista levar aos Painéis.
+  const { state } = useLocation()
+  const open = (id: string) => navigate(alarmPath(id), { state })
   const [deleting, setDeleting] = useState<AlarmDef>()
 
   if (isRestoring) return <SessionRestoringSpinner />
 
-  const create = <Button onClick={() => navigate(alarmPath(NEW_ALARM))}>Novo alarme</Button>
+  const create = <Button onClick={() => open(NEW_ALARM)}>Novo alarme</Button>
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-3 p-4">
@@ -36,7 +39,7 @@ export default function AlarmsPage() {
       )}
       {alarms.map(alarm => (
         <div key={alarm.id} className="flex min-h-touch-glance items-center gap-2 rounded-control border border-surface-line bg-surface-elevated pr-1">
-          <button type="button" onClick={() => navigate(alarmPath(alarm.id))}
+          <button type="button" onClick={() => open(alarm.id)}
                   className="flex min-w-0 flex-1 items-center gap-3 self-stretch px-3 py-2 text-left">
             <SeverityIcon severity={alarm.severity} />
             <span className="min-w-0 break-words text-sm text-ink">{alarmTitle(alarm)}</span>

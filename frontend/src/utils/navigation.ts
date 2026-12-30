@@ -48,7 +48,8 @@ export function navTarget(id: Destination, pathname: string, lastTelemetry: Tele
 
 export interface ScreenInfo { title: string; back?: string }
 
-export function screenInfo(pathname: string): ScreenInfo {
+/** `state` é o da entrada do histórico: diz de onde a lista de alarmes foi aberta. */
+export function screenInfo(pathname: string, state?: unknown): ScreenInfo {
   if (pathname === MANAGE_PATH) return { title: 'Editar painéis', back: PAINEIS_PATH }
   // Sem título: o editor escreve o nome do painel na barra.
   if (under(pathname, EDIT_ROOT)) return { title: '', back: MANAGE_PATH }
@@ -57,7 +58,9 @@ export function screenInfo(pathname: string): ScreenInfo {
   if (telemetry === 'gravacoes') return { title: 'Gravações', back: '/telemetria' }
   if (telemetry === 'paineis') return { title: 'Painéis', back: '/telemetria' }
   if (telemetry === 'alarmes') {
-    return pathname === ALARMS_PATH ? { title: 'Alarmes', back: '/telemetria' } : { title: 'Alarme', back: ALARMS_PATH }
+    if (pathname !== ALARMS_PATH) return { title: 'Alarme', back: ALARMS_PATH }
+    const fromPaineis = (state as { from?: unknown } | null | undefined)?.from === PAINEIS_PATH
+    return { title: 'Alarmes', back: fromPaineis ? PAINEIS_PATH : '/telemetria' }
   }
   if (pathname === SHOWCASE_PATH) return { title: 'Showcase', back: '/settings' }
   const titles: Record<Destination, string> = {

@@ -94,7 +94,7 @@ function Editor({ original }: { original?: AlarmDef }) {
 
   function leave() {
     leaving.current = true
-    if (location.key === 'default') navigate(ALARMS_PATH, { replace: true })
+    if (location.key === 'default') navigate(ALARMS_PATH, { replace: true, state: location.state })
     else navigate(-1)
   }
 

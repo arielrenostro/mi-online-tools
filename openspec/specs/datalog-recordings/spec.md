@@ -10,7 +10,8 @@ recorded files below, as on the Android app.
 ### Requirement: Gravações screen
 The "Gravações" screen SHALL show a "Gravação atual" block with the recording controls and, below it,
 the "Datalogs gravados" list. It SHALL NOT require a map, a log or a connection to be opened. It SHALL
-be the only place with recording controls.
+be the only place to stop a recording; Painéis also offers starting, pausing and resuming (see
+`app-shell`).
 
 #### Scenario: Idle and streaming
 - **WHEN** no recording is open and the Master is streaming
