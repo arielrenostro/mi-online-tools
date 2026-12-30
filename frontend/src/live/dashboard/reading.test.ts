@@ -28,7 +28,7 @@ describe('readWidget', () => {
   it('posição, extremos e zonas na faixa do widget', () => {
     const feed = feedWith({ RPM: 1000 })
     feed.push({ timestamp_ms: 0, RPM: 3500 }, 100)
-    expect(readWidget(widget('GAUGE', 'RPM', { redlineMin: 700 }), feed, {}))
+    expect(readWidget(widget('GAUGE', 'RPM', { redlineMin: 700, showPeak: true }), feed, {}))
       .toMatchObject({ text: '3500', fraction: 0.5, zones: { lowEnd: 0.1 }, peaks: { min: 1000 / 7000, max: 0.5, minText: '1000', maxText: '3500' } })
   })
 
