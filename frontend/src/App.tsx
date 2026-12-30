@@ -14,6 +14,7 @@ import TelemetryPage from '@/pages/TelemetryPage'
 import PaineisPage from '@/pages/PaineisPage'
 import RecordingsPage from '@/pages/RecordingsPage'
 import DashboardsPage from '@/pages/DashboardsPage'
+import DashboardEditorPage from '@/pages/DashboardEditorPage'
 import EcuPage from '@/pages/EcuPage'
 
 /** Elemento vazio de uma rota cujo conteúdo é desenhado fora do <Outlet/> (ver `DatalogPage`). */
@@ -47,6 +48,7 @@ const router = createHashRouter([
       { path: 'telemetria',         element: <TelemetryPage /> },
       { path: 'telemetria/paineis', element: <PaineisPage /> },
       { path: 'telemetria/paineis/gerenciar', element: <DashboardsPage /> },
+      { path: 'telemetria/paineis/editar/:id', element: <DashboardEditorPage /> },
       { path: 'telemetria/gravacoes', element: <RecordingsPage /> },
       { path: 'ecu',                element: <EcuPage /> },
 

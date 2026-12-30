@@ -210,7 +210,7 @@ for (const def of DISPLAY_SIGNAL_DEFS) expect(Number.isFinite(previewFrame(1234)
 - [x] 5.1 `TitleBar`: em `PAINEIS_PATH`, botão `aria-label="Editar painéis"` antes do de tela cheia. Quando `title === ''`, no lugar do `h1` vai `<div id={TITLE_SLOT_ID} className="flex min-w-0 flex-1 items-center" />`; exportar `TITLE_SLOT_ID`.
 - [x] 5.2 `DashboardsPage`: grupos "Retrato" e "Paisagem"; por linha, nome (ativo com `aria-current` e marca) e botões "Renomear", "Subir", "Descer" (desabilitados nas pontas), "Apagar" (confirmação), "Editar"; "Novo painel" por grupo com campo de nome, que cria e navega para `editPath(id)`. `location.state.create` (orientação) abre esse campo. `isRestoring` mostra `SessionRestoringSpinner`.
 - [x] 5.3 `PaineisPage`: `docs = dashboardsFor(orientation, useDashboardStore(selectDashboards))`; `key` do pager inclui os ids; lista vazia troca o pager por `EmptyState` com "Criar painel" (`navigate(MANAGE_PATH, { state: { create: orientation } })`).
-- [ ] 5.4 `npm test && npm run build`. No navegador a 360 px: renomear, reordenar e apagar refletem no deslizar e resistem a reload; apagar todos os de retrato mostra "Criar painel". Commit.
+- [x] 5.4 `npm test && npm run build`. No navegador a 360 px: renomear, reordenar e apagar refletem no deslizar e resistem a reload; apagar todos os de retrato mostra "Criar painel". Commit.
 
 ## 6. Editor: cópia de trabalho, grade e widgets existentes
 
@@ -231,12 +231,12 @@ export type EditorStep =
   | { kind: 'type' | 'newSize' | 'signal' | 'newOptions'; col: number; row: number }
 ```
 
-- [ ] 6.1 `preview.test.ts`: `previewRatio('PORTRAIT', 800, 400)` = 0.5; `('LANDSCAPE', 400, 800)` = 2; `('LANDSCAPE', 800, 400)` = 2.
-- [ ] 6.2 `EditorPreview`: caixa na proporção de `previewRatio(doc.orientation, screen.width, screen.height)`, encaixada no espaço; `DashboardGrid` com `createPreviewFeed` (alimentado a cada `DEMO_STEP_MS`, parado com `document.hidden`) e `key={JSON.stringify(doc)}`; por cima, uma grade com as mesmas colunas, linhas e `gap-1`: um botão por célula vazia (`aria-label="Adicionar widget"`) e um por widget, ocupando o retângulo dele.
-- [ ] 6.3 Página: cópia de trabalho em `useState`, `dirty` = JSON diferente do original. Id inexistente redireciona para `MANAGE_PATH`; espera `isRestoring`. Na barra, por `createPortal`: nome, "Grade", "Apagar", "Salvar". `useBlocker` quando `dirty` e o `pathname` muda, com diálogo "Descartar alterações?"; `beforeunload` quando `dirty`. Salvar ou apagar libera o bloqueio e volta à lista (`navigate(-1)`, ou `replace` para `MANAGE_PATH` quando `location.key === 'default'`); `save` falso mostra toast "Não foi possível salvar" e fica.
-- [ ] 6.4 Passos: abrir é `navigate(pathname, { state: { step } })`, avançar usa `replace: true`, fechar é `navigate(-1)`; ao montar, um `step` herdado de reload é limpo. `actions`: "Editar tamanho", "Editar widget", "Remover" (com confirmação).
-- [ ] 6.5 `SizeSheet`: quatro pares −/+ (coluna, linha, largura, altura); botão desabilitado quando `!fits(doc, nudge(rect, f, d), id)`; "Voltar" e "Aplicar". `GridSizeSheet`: pares de colunas e linhas; redução com `blockers` não vazio não muda a grade e passa os ids a `highlighted`.
-- [ ] 6.6 `npm test && npm run build`. No navegador: mover, redimensionar, remover, mudar a grade, descartar, salvar; voltar do aparelho fecha o passo antes de sair; girar no meio da edição mantém a cópia; editar um painel de paisagem com o celular em pé. Commit.
+- [x] 6.1 `preview.test.ts`: `previewRatio('PORTRAIT', 800, 400)` = 0.5; `('LANDSCAPE', 400, 800)` = 2; `('LANDSCAPE', 800, 400)` = 2.
+- [x] 6.2 `EditorPreview`: caixa na proporção de `previewRatio(doc.orientation, screen.width, screen.height)`, encaixada no espaço; `DashboardGrid` com `createPreviewFeed` (alimentado a cada `DEMO_STEP_MS`, parado com `document.hidden`) e `key={JSON.stringify(doc)}`; por cima, uma grade com as mesmas colunas, linhas e `gap-1`: um botão por célula vazia (`aria-label="Adicionar widget"`) e um por widget, ocupando o retângulo dele.
+- [x] 6.3 Página: cópia de trabalho em `useState`, `dirty` = JSON diferente do original. Id inexistente redireciona para `MANAGE_PATH`; espera `isRestoring`. Na barra, por `createPortal`: nome, "Grade", "Apagar", "Salvar". `useBlocker` quando `dirty` e o `pathname` muda, com diálogo "Descartar alterações?"; `beforeunload` quando `dirty`. Salvar ou apagar libera o bloqueio e volta à lista (`navigate(-1)`, ou `replace` para `MANAGE_PATH` quando `location.key === 'default'`); `save` falso mostra toast "Não foi possível salvar" e fica.
+- [x] 6.4 Passos: abrir é `navigate(pathname, { state: { step } })`, avançar usa `replace: true`, fechar é `navigate(-1)`; ao montar, um `step` herdado de reload é limpo. `actions`: "Editar tamanho", "Editar widget", "Remover" (com confirmação).
+- [x] 6.5 `SizeSheet`: quatro pares −/+ (coluna, linha, largura, altura); botão desabilitado quando `!fits(doc, nudge(rect, f, d), id)`; "Voltar" e "Aplicar". `GridSizeSheet`: pares de colunas e linhas; redução com `blockers` não vazio não muda a grade e passa os ids a `highlighted`.
+- [x] 6.6 `npm test && npm run build`. No navegador: mover, redimensionar, remover, mudar a grade, descartar, salvar; voltar do aparelho fecha o passo antes de sair; girar no meio da edição mantém a cópia; editar um painel de paisagem com o celular em pé. Commit.
 
 ## 7. Adicionar e configurar widget
 
@@ -244,9 +244,9 @@ export type EditorStep =
 
 **Consumes:** `options.ts` (1), `EditorStep`, `SizeSheet` (6), `sortSignals`, `DISPLAY_SIGNAL_DEFS`, `SERIES_COLORS`, `seriesColors`, `widgetRange`.
 
-- [ ] 7.1 Célula vazia → `type` ("Valor", "Gauge", "Barra", "Gráfico", "Indicador") → `newSize` (`SizeSheet`, "Voltar" descarta) → `signal` (rádio; caixas no gráfico, até 7) → `newOptions`. O widget em construção fica em estado à parte e só entra na cópia com "Aplicar"; qualquer "Voltar", inclusive o do aparelho, descarta.
-- [ ] 7.2 `WidgetOptionsScreen` em tela cheia, "Voltar" e "Aplicar" no topo dela: tipo (`changeType`), sinal (`changeSignal`/`setGraphSignals`), e os campos da spec "Widget options", cada um com rótulo e `placeholder` do padrão efetivo (mín/máx de `widgetRange(signal, {}, overrides)`; limites "sem limite"; casas "automático"). Gráfico: uma seção por sinal com cor (botões das `SERIES_COLORS`), "Adicionar sinal" e remover (desabilitado no último). Texto digitado fica em rascunho; "Aplicar" usa `parseOptional` e `validateWidget` e mostra o erro sem fechar.
-- [ ] 7.3 `npm test && npm run build`. No navegador: um widget de cada tipo, salvar, ver nos Painéis com o simulador; mudar "Faixa dos sinais" reflete num widget sem mín/máx. Commit.
+- [x] 7.1 Célula vazia → `type` ("Valor", "Gauge", "Barra", "Gráfico", "Indicador") → `newSize` (`SizeSheet`, "Voltar" descarta) → `signal` (rádio; caixas no gráfico, até 7) → `newOptions`. O widget em construção fica em estado à parte e só entra na cópia com "Aplicar"; qualquer "Voltar", inclusive o do aparelho, descarta.
+- [x] 7.2 `WidgetOptionsScreen` em tela cheia, "Voltar" e "Aplicar" no topo dela: tipo (`changeType`), sinal (`changeSignal`/`setGraphSignals`), e os campos da spec "Widget options", cada um com rótulo e `placeholder` do padrão efetivo (mín/máx de `widgetRange(signal, {}, overrides)`; limites "sem limite"; casas "automático"). Gráfico: uma seção por sinal com cor (botões das `SERIES_COLORS`), "Adicionar sinal" e remover (desabilitado no último). Texto digitado fica em rascunho; "Aplicar" usa `parseOptional` e `validateWidget` e mostra o erro sem fechar.
+- [x] 7.3 `npm test && npm run build`. No navegador: um widget de cada tipo, salvar, ver nos Painéis com o simulador; mudar "Faixa dos sinais" reflete num widget sem mín/máx. Commit.
 
 ## 8. Specs, documentação e verificação
 

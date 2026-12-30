@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { WidgetDoc } from './model'
-import { changeSignal, changeType, newWidget, parseOptional, setGraphSignals, validateWidget } from './options'
+import { applyFields, changeSignal, changeType, fieldKey, initialFields, newWidget, parseOptional, setGraphSignals, validateWidget } from './options'
 
 const gauge: WidgetDoc = {
   id: 'g', type: 'GAUGE', col: 0, row: 0, colSpan: 1, rowSpan: 1, signals: ['RPM'],
@@ -40,5 +40,26 @@ describe('opções de um widget', () => {
     expect(validateWidget({ ...gauge, options: { min: 7000 } }, { RPM: { min: 0, max: 9000 } })).toBeNull()
     expect(validateWidget({ ...gauge, options: { decimals: 4 } }, {})).toMatch(/casas/i)
     expect(validateWidget({ ...gauge, signals: ['Sumiu'], options: {} }, {})).toBeNull()
+  })
+})
+
+describe('campos do editor', () => {
+  it('parte das opções e volta a elas, sem os campos vazios', () => {
+    expect(initialFields(gauge)).toEqual({ min: '0', redlineMax: '6000', decimals: '0' })
+    expect(applyFields(gauge, { min: '', redlineMax: '6500,5', decimals: '1' })!.options)
+      .toEqual({ redlineMax: 6500.5, decimals: 1, showPeak: false })
+  })
+  it('no gráfico, os campos são por sinal e a cor é mantida', () => {
+    const colored = { ...graph, options: { signalRanges: { RPM: { max: 1, color: '#FFD740' } } } }
+    expect(initialFields(colored)).toEqual({ [fieldKey('max', 'RPM')]: '1' })
+    expect(applyFields(colored, { [fieldKey('min', 'MAP')]: '10' })!.options.signalRanges)
+      .toEqual({ RPM: { color: '#FFD740' }, MAP: { min: 10 } })
+  })
+  it('texto que não é número não vira widget', () => {
+    expect(applyFields(gauge, { min: 'abc' })).toBeNull()
+  })
+  it('o indicador só lê as casas', () => {
+    expect(applyFields({ ...gauge, type: 'INDICATOR' }, { min: 'abc', decimals: '2' })!.options)
+      .toEqual({ ...gauge.options, decimals: 2 })
   })
 })

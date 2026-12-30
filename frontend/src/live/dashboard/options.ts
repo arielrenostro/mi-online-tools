@@ -1,5 +1,5 @@
 import type { SignalRangeOverrides } from '@/store/signalRangesStore'
-import type { WidgetDoc, WidgetType } from './model'
+import type { GraphSignalRange, WidgetDoc, WidgetOptions, WidgetType } from './model'
 import { widgetRange } from './scale'
 
 export const MAX_GRAPH_SIGNALS = 7
@@ -52,4 +52,55 @@ export function validateWidget(widget: WidgetDoc, overrides: SignalRangeOverride
     if (!(min < max)) return `${signal}: o mínimo (${min}) tem de ser menor que o máximo (${max}).`
   }
   return null
+}
+
+export type Field = 'min' | 'max' | 'redlineMin' | 'redlineMax' | 'decimals'
+/** Texto digitado em cada campo do editor; ausente ou vazio é "usar o padrão". */
+export type Fields = Record<string, string>
+
+export const SINGLE_FIELDS: readonly Field[] = ['min', 'max', 'redlineMin', 'redlineMax', 'decimals']
+export const GRAPH_FIELDS: readonly Field[] = ['min', 'max', 'decimals']
+
+export const fieldKey = (field: Field, signal?: string) => (signal ? `${signal}|${field}` : field)
+
+export const fieldsOf = (type: WidgetType): readonly Field[] => (type === 'INDICATOR' ? ['decimals'] : SINGLE_FIELDS)
+
+const graphName = (field: Field) => (field === 'decimals' ? 'decimalPlaces' : field) as 'min' | 'max' | 'decimalPlaces'
+
+export function initialFields(widget: WidgetDoc): Fields {
+  const fields: Fields = {}
+  const put = (key: string, value: number | undefined) => { if (value !== undefined) fields[key] = String(value) }
+  if (widget.type === 'GRAPH') {
+    for (const signal of widget.signals) {
+      for (const field of GRAPH_FIELDS) put(fieldKey(field, signal), widget.options.signalRanges?.[signal]?.[graphName(field)])
+    }
+  } else {
+    for (const field of SINGLE_FIELDS) put(field, widget.options[field])
+  }
+  return fields
+}
+
+/** O widget com o que foi digitado, ou `null` se algum campo à vista não é um número. */
+export function applyFields(widget: WidgetDoc, fields: Fields): WidgetDoc | null {
+  let valid = true
+  const read = (target: object, name: string, text: string | undefined) => {
+    const value = parseOptional(text ?? '')
+    if (value === null) valid = false
+    else if (value === undefined) delete (target as Record<string, unknown>)[name]
+    else (target as Record<string, unknown>)[name] = value
+  }
+  const options: WidgetOptions = { ...widget.options }
+  if (widget.type === 'GRAPH') {
+    const ranges: Record<string, GraphSignalRange> = {}
+    for (const signal of widget.signals) {
+      const range: GraphSignalRange = { ...widget.options.signalRanges?.[signal] }
+      for (const field of GRAPH_FIELDS) read(range, graphName(field), fields[fieldKey(field, signal)])
+      if (Object.keys(range).length) ranges[signal] = range
+    }
+    if (Object.keys(ranges).length) options.signalRanges = ranges
+    else delete options.signalRanges
+  } else {
+    for (const field of fieldsOf(widget.type)) read(options, field, fields[field])
+  }
+  return valid ? { ...widget, options } : null
 }
