@@ -4,12 +4,19 @@ import { DatalogPage } from '@/pages/DatalogPage'
 import { ToastHost } from '@/components/ToastHost'
 import { BusyHost } from '@/components/BusyHost'
 import { useImmersive } from '@/hooks/useImmersive'
+import { useAutoHideChrome } from '@/hooks/useAutoHideChrome'
 import { useUIStore } from '@/store/uiStore'
-import { telemetryScreenFor } from '@/utils/navigation'
+import { PAINEIS_PATH, telemetryScreenFor } from '@/utils/navigation'
 import { NavBar } from './NavBar'
 import { TitleBar } from './TitleBar'
 
-export interface ShellContext { immersive: boolean; exitImmersive: () => void }
+export interface ShellContext {
+  immersive: boolean
+  exitImmersive: () => void
+  /** Navegação recolhida por falta de toque (só nos Painéis). */
+  chromeHidden: boolean
+  revealChrome: () => void
+}
 
 export function AppShell() {
   // A seção Datalog fica montada depois da primeira visita (escondida nas outras telas): é o que
@@ -27,15 +34,17 @@ export function AppShell() {
   }, [pathname, setTelemetryScreen])
 
   const { immersive, enter, exit } = useImmersive()
+  const chrome = useAutoHideChrome(pathname === PAINEIS_PATH && !immersive)
+  const bare = immersive || chrome.hidden
 
   return (
-    <div className="flex h-dvh flex-col bg-surface text-ink rail:flex-row">
-      {!immersive && <NavBar />}
+    <div onPointerDown={chrome.reveal} className="flex h-dvh flex-col bg-surface text-ink rail:flex-row">
+      {!bare && <NavBar />}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {!immersive && <TitleBar onFullscreen={enter} />}
+        {!bare && <TitleBar onFullscreen={enter} />}
         <main className="min-h-0 flex-1 overflow-auto">
           {(datalogVisited || onDatalog) && <DatalogPage visible={onDatalog} />}
-          <Outlet context={{ immersive, exitImmersive: exit } satisfies ShellContext} />
+          <Outlet context={{ immersive, exitImmersive: exit, chromeHidden: chrome.hidden, revealChrome: chrome.reveal } satisfies ShellContext} />
         </main>
       </div>
       <ToastHost />

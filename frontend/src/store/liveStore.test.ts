@@ -114,10 +114,9 @@ describe('liveStore', () => {
     expect(t()).toMatchObject({ phase: 'streaming', noData: false, ecu: 'ME7.4.4' })
     expect(t().values).toHaveProperty('RPM')
     expect(t().values).toHaveProperty('CLT')
-    expect(t().extremes).toHaveProperty('RPM')
 
     s().disconnect()
-    expect(t()).toMatchObject({ phase: 'stopping', values: null, extremes: {} })
+    expect(t()).toMatchObject({ phase: 'stopping', values: null })
     expect(s().bridge?.state).toBe('connected')
     vi.advanceTimersByTime(SIM_STEP_MS * 3)
     expect(s().bridge?.state).toBe('idle')
@@ -129,9 +128,8 @@ describe('liveStore', () => {
     s().cancel()
     expect(t().phase).toBe('idle')
     expect(t().values).not.toBeNull()
-    expect(t().extremes).toHaveProperty('RPM')
     s().stopSimulator()
-    expect(t()).toMatchObject({ values: null, extremes: {} })
+    expect(t()).toMatchObject({ values: null })
   })
 
   it('lê a fase ao conectar, inverte no simulador e a esquece ao desconectar', async () => {
@@ -147,10 +145,11 @@ describe('liveStore', () => {
     expect(t().engine.value).toBeNull()
   })
 
-  it('ao esquecer a Master, limpa mínimos e máximos', async () => {
+  it('ao esquecer a Master, limpa os valores e a fonte dos widgets', async () => {
     await connectSimulator()
     s().forget()
-    expect(t()).toMatchObject({ values: null, extremes: {} })
+    expect(t()).toMatchObject({ values: null })
+    expect(liveFeed.extremes()).toEqual({})
   })
 
   it('a fonte dos widgets é zerada quando os dados param; a lista mantém os valores', async () => {

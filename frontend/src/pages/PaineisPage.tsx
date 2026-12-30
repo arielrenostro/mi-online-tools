@@ -1,19 +1,26 @@
 import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
-import { Button, buttonClass } from '@/components/ui/Button'
-import { EmptyState } from '@/components/ui/EmptyState'
+import { Button } from '@/components/ui/Button'
 import type { ShellContext } from '@/components/shell/AppShell'
-import { LivePanel } from '@/features/live/LivePanel'
+import { DashboardPager } from '@/features/live/dashboard/DashboardPager'
 import { SimulatorMark } from '@/features/live/SimulatorMark'
 import { SignalList } from '@/features/live/SignalList'
 import { useConnectionStatus } from '@/hooks/useConnectionStatus'
+import { useOrientation } from '@/hooks/useOrientation'
+import { activeIndex, dashboardsFor } from '@/live/dashboard/defaults'
+import { liveFeed } from '@/live/dashboard/liveFeed'
+import { useDashboardStore } from '@/store/dashboardStore'
+import { useSessionStore } from '@/store/sessionStore'
 import { useLiveStore } from '@/store/liveStore'
 import { useTelemetryStore } from '@/store/telemetryStore'
 
 const EXIT_VISIBLE_MS = 3000
 
 export default function PaineisPage() {
-  const { immersive, exitImmersive } = useOutletContext<ShellContext>()
+  const { immersive, exitImmersive, chromeHidden, revealChrome } = useOutletContext<ShellContext>()
+  const orientation = useOrientation()
+  const isRestoring = useSessionStore(s => s.isRestoring)
+  const docs = dashboardsFor(orientation)
   const enter     = useLiveStore(s => s.enter)
   const hasValues = useTelemetryStore(s => s.values !== null)
   const streaming = useTelemetryStore(s => s.phase === 'streaming' && !s.noData)
@@ -29,30 +36,41 @@ export default function PaineisPage() {
   }, [showExit])
   useEffect(() => { setShowExit(immersive) }, [immersive])
 
-  const showPanel = connected || hasValues
-  // O aviso em texto acompanha os valores esmaecidos: o estado não depende só da cor.
+  const showList = (connected || hasValues) && !immersive
+  // Sem dados os widgets ficam em "--"; o aviso em texto diz por quê.
   const stale = !connected || !streaming
+
+  function onIndex(index: number) {
+    useDashboardStore.getState().setActive(orientation, docs[index].id)
+    revealChrome()
+  }
 
   return (
     <div className="relative flex h-full flex-col" onClick={() => { if (immersive) setShowExit(true) }}>
       {/* Sem barra de título, a marca ganha uma linha própria, para não cobrir o painel. */}
-      {immersive && <SimulatorMark className="mt-1 self-center" />}
-      {showPanel && stale && (
-        <p role="status" className="flex-shrink-0 bg-warning/15 px-3 py-1 text-center text-sm text-warning">
+      {(immersive || chromeHidden) && <SimulatorMark className="mt-1 self-center" />}
+      {stale && (
+        <p role="status" className="flex flex-shrink-0 flex-wrap items-center justify-center gap-x-3 bg-warning/15 px-3 py-1 text-center text-sm text-warning">
           {connected ? text : `ECU desconectada · ${text}`}
+          {!connected && <Link to="/ecu" className="font-medium underline">Conectar na ECU</Link>}
         </p>
       )}
-      {/* A rolagem é daqui: assim o painel mede a altura visível (`cqh`) para caber inteiro. */}
+      {/* A rolagem é daqui: assim a grade mede a altura visível (`cqh`) para caber inteira. */}
       <div className="min-h-0 flex-1 overflow-auto [container-type:size]">
-        {showPanel ? (
-          <div className={`mx-auto flex flex-col gap-4 p-2 ${immersive ? '' : 'max-w-md sm:max-w-2xl landscape:max-w-5xl'}`}>
-            <LivePanel />
-            {!immersive && <SignalList />}
+        <div className="h-[100cqh] min-h-[11rem] p-1">
+          <DashboardPager
+            key={`${orientation}-${isRestoring}`}
+            docs={docs}
+            feed={liveFeed}
+            initialIndex={activeIndex(docs, useDashboardStore.getState().active[orientation])}
+            onIndex={onIndex}
+            dotsVisible={!chromeHidden && !immersive}
+          />
+        </div>
+        {showList && (
+          <div className="mx-auto max-w-md p-2 [contain-intrinsic-size:auto_600px] [content-visibility:auto] sm:max-w-2xl landscape:max-w-5xl">
+            <SignalList />
           </div>
-        ) : (
-          <EmptyState title={text} description="Os painéis mostram os sinais da Master em tempo real.">
-            <Link to="/ecu" className={buttonClass()}>Conectar na ECU</Link>
-          </EmptyState>
         )}
       </div>
       {immersive && showExit && (
