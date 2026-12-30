@@ -2,8 +2,8 @@
 
 Levantamento geral feito em 2026-12-29. Cada entrega passa pela própria análise antes de ser
 implementada. O E1 (spec `live-connection`), o E2 (spec `live-telemetry`), o E3, o E4 (spec `live-dashboard`,
-que substituiu o painel do E3) e o E8 (spec `live-phase`) estão implementados e validados. O E5
-(spec `live-recording`) está implementado e falta validar no carro; E6 e E7 não começaram.
+que substituiu o painel do E3), o E5 (spec `live-recording`) e o E8 (spec `live-phase`) estão
+implementados e validados; E6 e E7 não começaram.
 
 ## Objetivo
 
@@ -82,7 +82,7 @@ Tamanho relativo: P, M, G.
 
 Referência: capability `datalog-recording` do `mi-dashboard-android`.
 
-Implementado (specs `live-recording` e `datalog-recordings`, tela Gravações em Telemetria); falta validar no carro. A gravação não
+Implementado (specs `live-recording` e `datalog-recordings`, tela Gravações em Telemetria) e validado. A gravação não
 é garantida com o app em segundo plano ou com a tela bloqueada.
 
 - Iniciar, pausar, retomar e parar, com opção de gravar automaticamente ao conectar.
