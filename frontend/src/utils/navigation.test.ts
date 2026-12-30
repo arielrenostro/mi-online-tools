@@ -29,6 +29,10 @@ describe('telas', () => {
     expect(screenInfo('/datalog/logs').back).toBe('/telemetria')
     for (const path of ['/', '/telemetria', '/mapa/ve', '/ecu', '/settings']) expect(screenInfo(path).back).toBeUndefined()
   })
+  it('o showcase é uma tela interna de Ajustes', () => {
+    expect(screenInfo('/settings/showcase')).toEqual({ title: 'Showcase', back: '/settings' })
+    expect(destinationFor('/settings/showcase')).toBe('ajustes')
+  })
   it('fora de Telemetria não há tela a lembrar', () => {
     expect(telemetryScreenFor('/mapa/ve')).toBeNull()
   })

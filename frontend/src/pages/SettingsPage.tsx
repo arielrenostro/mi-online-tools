@@ -2,6 +2,9 @@ import { ConstantsPanel } from '@/features/settings/ConstantsPanel'
 import { WeightingPanel } from '@/features/settings/WeightingPanel'
 import { SignalRangesPanel } from '@/features/settings/SignalRangesPanel'
 import { GraphWindowPanel } from '@/features/settings/GraphWindowPanel'
+import { useNavigate } from 'react-router-dom'
+import { ListRow } from '@/components/ui/ListRow'
+import { SHOWCASE_PATH } from '@/utils/navigation'
 import { useSessionStore } from '@/store/sessionStore'
 import { SessionRestoringSpinner } from '@/components/guards/SessionRestoringSpinner'
 
@@ -12,6 +15,7 @@ import { SessionRestoringSpinner } from '@/components/guards/SessionRestoringSpi
  */
 export default function SettingsPage() {
   const isRestoring = useSessionStore(s => s.isRestoring)
+  const navigate = useNavigate()
   if (isRestoring) return <SessionRestoringSpinner />
 
   return (
@@ -24,6 +28,8 @@ export default function SettingsPage() {
       <SignalRangesPanel />
       <div className="border-t border-gray-800" />
       <GraphWindowPanel />
+      <div className="border-t border-gray-800" />
+      <ListRow title="Showcase de widgets" detail="Todos os instrumentos, com dados de demonstração" onClick={() => navigate(SHOWCASE_PATH)} />
     </div>
   )
 }

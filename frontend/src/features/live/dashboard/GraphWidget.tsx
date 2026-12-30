@@ -64,7 +64,8 @@ export function GraphWidget({ widget, feed, active }: WidgetProps) {
       ctx.stroke()
     }
 
-    const axisSize = Math.min(12, Math.max(8, h * 0.045))
+    // Os textos acompanham o menor lado, e as colunas não passam de metade da largura.
+    const axisSize = Math.max(6, Math.min(12, h * 0.045, (w * 0.5) / (series.length * 3.2)))
     ctx.font = `${axisSize}px system-ui, sans-serif`
     ctx.textAlign = 'right'
     ctx.textBaseline = 'alphabetic'
@@ -94,22 +95,30 @@ export function GraphWidget({ widget, feed, active }: WidgetProps) {
       }
     }
 
-    const size = Math.min(14, Math.max(9, h * 0.055))
+    const size = Math.max(7, Math.min(14, h * 0.055, w * 0.055))
+    const readoutWidth = w - series.length * (axisSize * 3 + 3) - 20
     ctx.font = `${size}px system-ui, sans-serif`
     ctx.textAlign = 'left'
-    series.forEach((s, i) => {
+    let baseline = 0
+    for (const s of series) {
       const last = s.points[s.points.length - 1]
       const text = (v: number) => (s.decimals === undefined ? valueText(s.signal, v) : scaleText(v, s.decimals))
-      let line = `${signalLabel(s.signal)}   ${last ? text(last.v) : NO_DATA}`
+      const head = `${signalLabel(s.signal)}   ${last ? text(last.v) : NO_DATA}`
       const seen = options.showPeak ? windowExtremes(s.points) : null
-      if (seen) line += `   máx ${text(seen.max)}   mín ${text(seen.min)}`
-      const baseline = (i + 1) * size * 1.4
+      const peaks = seen ? `máx ${text(seen.max)}   mín ${text(seen.min)}` : ''
+      // Sem largura para tudo numa linha, os extremos descem para a de baixo.
+      const lines = !peaks ? [head] : ctx.measureText(`${head}   ${peaks}`).width <= readoutWidth ? [`${head}   ${peaks}`] : [head, peaks]
+      baseline += size * 1.4
       ctx.fillStyle = !last ? NODATA : feed.flags().has(s.signal) ? DANGER : s.color
       ctx.beginPath()
       ctx.arc(7, baseline - size * 0.32, size * 0.28, 0, Math.PI * 2)
       ctx.fill()
-      ctx.fillText(line, 14, baseline)
-    })
+      lines.forEach((line, i) => {
+        if (i) baseline += size * 1.2
+        // Comprimido para não passar por cima das colunas de valores.
+        ctx.fillText(line, 14, baseline, readoutWidth)
+      })
+    }
 
     setAttr(root.current, 'data-state', signals.some(s => feed.flags().has(s)) ? 'alarm' : 'normal')
   }

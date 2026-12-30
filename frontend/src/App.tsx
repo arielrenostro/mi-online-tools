@@ -9,6 +9,7 @@ import { IgnitionTab } from '@/features/mapa/ignition/IgnitionTab'
 import { LambdaTab } from '@/features/mapa/lambda/LambdaTab'
 import { ArquivoTab } from '@/features/mapa/arquivo/ArquivoTab'
 import SettingsPage from '@/pages/SettingsPage'
+import ShowcasePage from '@/pages/ShowcasePage'
 import TelemetryPage from '@/pages/TelemetryPage'
 import PaineisPage from '@/pages/PaineisPage'
 import EcuPage from '@/pages/EcuPage'
@@ -39,6 +40,7 @@ const router = createHashRouter([
       { path: 'tuning/*', element: <Navigate to="/mapa" replace /> },
 
       { path: 'settings', element: <SettingsPage /> },
+      { path: 'settings/showcase', element: <ShowcasePage /> },
 
       { path: 'telemetria',         element: <TelemetryPage /> },
       { path: 'telemetria/paineis', element: <PaineisPage /> },

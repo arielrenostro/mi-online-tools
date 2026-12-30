@@ -60,8 +60,8 @@ export function GaugeWidget({ widget, feed, active }: WidgetProps) {
         <Arc arcRef={max} className="stroke-accent" />
         <text ref={value} x="50" y="50" textAnchor="middle" dominantBaseline="central" fontSize="22"
               className="fill-ink font-semibold tabular-nums group-data-[state=alarm]:fill-danger group-data-[state=nodata]:fill-nodata" />
-        <text x="50" y="84" textAnchor="middle" fontSize="8" className="fill-ink-label"
-              {...(label.length > 10 && { textLength: 46, lengthAdjust: 'spacingAndGlyphs' })}>{label}</text>
+        <text x="50" y="84" textAnchor="middle" fontSize="10" className="fill-ink-label"
+              {...(label.length > 8 && { textLength: 48, lengthAdjust: 'spacingAndGlyphs' })}>{label}</text>
       </svg>
     </div>
   )
