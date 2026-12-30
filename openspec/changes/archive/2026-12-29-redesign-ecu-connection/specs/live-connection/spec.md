@@ -1,0 +1,197 @@
+# Spec Delta
+
+## MODIFIED Requirements
+
+### Requirement: Master device selection
+The app SHALL let the user search for Bluetooth devices, connect to one, disconnect and forget it,
+following the states reported by the bridge.
+
+#### Scenario: First use
+- **WHEN** the bridge reports `idle`
+- **THEN** the user can search and see each device with name, address and signal strength, and
+  connect by choosing one
+
+#### Scenario: Connected
+- **WHEN** the bridge reports `connected`
+- **THEN** the ECU screen shows the device name, the amount of data received and the receive rate, and
+  offers the disconnect and forget actions
+
+#### Scenario: Not yet connected
+- **WHEN** the bridge reports `idle`, `scanning`, `connecting` or `pairing`
+- **THEN** neither "Desconectar" nor "Esquecer" is shown
+
+### Requirement: Device search
+The app SHALL search only when the user asks, and SHALL list each device found once, as results
+arrive, with the strongest signal first, inside a "Dispositivos" section that holds the search action.
+
+#### Scenario: Before searching
+- **WHEN** the bridge is `idle` and nothing was searched
+- **THEN** the section says to search for the Master and offers "Buscar"
+
+#### Scenario: Searching
+- **WHEN** the user taps "Buscar" while the bridge is `idle`
+- **THEN** a searching indication replaces the search action, and devices appear as they are found but
+  cannot be chosen until the search ends
+
+#### Scenario: Repeated or unnamed device
+- **WHEN** the same address is reported again, or a device has no name
+- **THEN** the list keeps one entry per address, updates its name when one arrives, and shows the
+  address for an unnamed device
+
+#### Scenario: Nothing found
+- **WHEN** the search ends with no device
+- **THEN** the app states that none was found and offers to search again
+
+#### Scenario: Failed attempt
+- **WHEN** a connection or pairing fails or is cancelled
+- **THEN** the devices already found are still listed and can be chosen
+
+#### Scenario: After a connection
+- **WHEN** the Master was connected and is then disconnected or forgotten
+- **THEN** the section shows no old result
+
+### Requirement: Pairing
+The app SHALL present each pairing request in a single card naming the device, send the user's answer,
+and offer exactly one way to give up.
+
+#### Scenario: PIN or passkey entry
+- **WHEN** the request is of kind `pin` or `passkey_entry`
+- **THEN** the app asks for the value in a labelled field and keeps what was typed until the request
+  ends
+
+#### Scenario: Code confirmation or display
+- **WHEN** the request is of kind `confirm` or `passkey_display`
+- **THEN** the app shows the code with the actions allowed for that kind
+
+#### Scenario: Answer sent
+- **WHEN** the user has sent an answer and the bridge has not moved on
+- **THEN** the card shows that pairing is in progress and the answer cannot be sent twice
+
+#### Scenario: Waiting for the request
+- **WHEN** the bridge reports `pairing` and no request has arrived
+- **THEN** a progress indication and "Cancelar" are shown
+
+#### Scenario: User gives up
+- **WHEN** the user taps "Cancelar" or "Recusar"
+- **THEN** the pairing is refused and no error message is shown for it
+
+### Requirement: Bridge simulator
+The app SHALL offer a simulator that stands in for the bridge and the Master ECU, with the same search,
+pairing and connection steps as the real bridge, clearly marked while active and usable offline.
+
+#### Scenario: Starting the simulator
+- **WHEN** the user chooses "Usar o simulador" on the simulator card
+- **THEN** search, pairing and connection work without any hardware
+
+#### Scenario: Where it is offered
+- **WHEN** the simulator is not active and no Master is connected, connecting, pairing or being
+  searched for
+- **THEN** the ECU screen shows a card that explains the simulator and starts it
+
+#### Scenario: While active
+- **WHEN** the simulator is active and the app is off, idle or connected
+- **THEN** the card says the values are simulated and offers "Sair do simulador"
+
+#### Scenario: Marked everywhere
+- **WHEN** the simulator is active, on any screen, including immersive mode
+- **THEN** a "Simulador" mark is visible
+
+#### Scenario: Pairing in the simulator
+- **WHEN** the simulator asks for the PIN
+- **THEN** the pairing card states that the simulator PIN is 1234
+
+#### Scenario: Leaving the simulator
+- **WHEN** the user taps "Sair do simulador"
+- **THEN** the simulated values are cleared and the app is left disconnected, offering "Conectar",
+  without trying to reach the real bridge
+
+#### Scenario: Replaying a log
+- **WHEN** the simulated Master receives the start-streaming command
+- **THEN** it replays the frames of a bundled log, keeping the recorded interval between rows, or
+  100 ms when the log has no `Timestamp` column
+
+### Requirement: Connection help while disconnected
+While the app is off or trying to reach the bridge, the ECU screen SHALL show a help card telling the
+user to join the WiFi network "Master Injection WiFi Bridge" and to install the certificate, with a
+download link.
+
+#### Scenario: No connection
+- **WHEN** the user is on the ECU screen and the bridge is not connected
+- **THEN** the card is shown, titled "Como conectar"
+
+#### Scenario: Bridge connected
+- **WHEN** the bridge has answered, whatever the state of the Master
+- **THEN** the card is not shown
+
+#### Scenario: Bridge reached but unusable
+- **WHEN** another device has taken over the bridge, or its protocol version is incompatible
+- **THEN** the card is not shown
+
+#### Scenario: Attempt fails
+- **WHEN** the socket cannot be opened
+- **THEN** the card is titled "Não foi possível conectar" while the app keeps retrying
+
+#### Scenario: Installing the certificate
+- **WHEN** the user reads the card
+- **THEN** it offers, for every platform, the download link for `http://192.168.4.1/ca.crt` and the
+  address to copy, asks to close and reopen the browser after installing, and links to
+  `https://192.168.4.1/` to verify that "certificado aceito" appears with no warning
+- **AND** the platform instructions are grouped as "iPhone e iPad", "Android" and "Computador",
+  each collapsed until the user opens it
+
+#### Scenario: iPhone and iPad
+- **WHEN** the user opens "iPhone e iPad"
+- **THEN** it says to download with Safari and allow the profile, install it from Ajustes, and turn on
+  full trust for "mi-wifi-bridge CA", stating that without this last step HTTPS stays untrusted
+- **AND** it says how to clear a security exception accepted earlier (site data in Safari)
+
+#### Scenario: Android
+- **WHEN** the user opens "Android"
+- **THEN** it says to install the downloaded file as a CA certificate from the security settings,
+  that some versions require a screen lock, and to use Chrome because Firefox ignores this CA
+
+#### Scenario: Computer
+- **WHEN** the user opens "Computador"
+- **THEN** it shows separate steps for Windows and Linux, each with its `certutil` command for
+  `mi-wifi-bridge-ca.crt` and a way to copy it, to be run in the folder of the downloaded file
+- **AND** it says how to import the file in Firefox
+
+### Requirement: Connection progress on the ECU screen
+While the bridge has not yet answered, or reports `connecting` or `reconnecting`, the ECU screen SHALL
+show the progress once, in the state card, with one way out, without blocking navigation.
+
+#### Scenario: Entering the screen
+- **WHEN** the user enters the ECU screen and the bridge has not answered
+- **THEN** a connecting indication and "Cancelar" are shown
+
+#### Scenario: Bridge connecting to the Master
+- **WHEN** the bridge reports `connecting`
+- **THEN** the screen names the device and offers only "Cancelar", which stops the attempt without
+  asking for confirmation
+
+#### Scenario: Bridge reconnecting to the Master
+- **WHEN** the bridge reports `reconnecting`
+- **THEN** the screen says it is reconnecting, the retry time when given, and offers "Desconectar" and "Esquecer"
+
+#### Scenario: Cancelling
+- **WHEN** the user cancels the attempt to reach the bridge
+- **THEN** attempts stop and a "Conectar" action is offered
+
+### Requirement: ECU screen content
+The ECU screen SHALL show a state card first and then only what belongs to the current step: device
+search, pairing, engine phase and connection help. An action that does not apply to the current state
+SHALL be hidden rather than disabled. Disconnect and forget SHALL be inside the state card, and the
+simulator card SHALL be at the end of the screen.
+
+#### Scenario: Connected
+- **WHEN** the Master is connected
+- **THEN** the state card holds the connection details, "Desconectar" and "Esquecer", then comes
+  "Fase", and last the simulator card when the simulator is active
+
+#### Scenario: Disconnected from the bridge
+- **WHEN** the app is off or trying to reach the bridge and the simulator is not active
+- **THEN** the screen shows the state card, then the connection help, then the simulator card
+
+#### Scenario: One statement of the state
+- **WHEN** any state is shown
+- **THEN** its title appears once, in the state card, with an error message inside the same card
