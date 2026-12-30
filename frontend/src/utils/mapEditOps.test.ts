@@ -83,3 +83,9 @@ describe('clipboard', () => {
     ])
   })
 })
+
+describe('colar', () => {
+  it('lê a vírgula como separador decimal', () => {
+    expect(pasteChanges('0,85\t1.02', { r: 0, c: 0 }, 2, 2).map(c => c.value)).toEqual([0.85, 1.02])
+  })
+})

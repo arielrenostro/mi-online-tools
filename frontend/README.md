@@ -104,7 +104,7 @@ frontend/
 ### Tuning (`/tuning`)
 
 - **HeatmapTable** — grid editável N_MAP × N_RPM
-- **Abas:** VE (mapa original + editável + seção de correção), Ignition, Lambda (ambas bloqueadas na v1)
+- **Abas:** VE (mapa original + editável + seção de correção), Ignition e Lambda (edição manual)
 
 ## Gerenciamento de estado (Zustand)
 

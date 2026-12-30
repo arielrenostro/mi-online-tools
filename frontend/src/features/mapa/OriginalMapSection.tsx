@@ -3,6 +3,8 @@ import MapWithChart from '@/components/MapWithChart'
 import type { Selection } from '@/utils/mapEditOps'
 
 interface Props {
+  /** Nome da tabela no eixo de valores do gráfico. */
+  valueLabel?:    string
   cells:          number[][]
   rpmBreakpoints: number[]
   mapBreakpoints: number[]
@@ -12,7 +14,7 @@ interface Props {
   onKeyDelegate?:    (e: React.KeyboardEvent) => void
 }
 
-export default function OriginalMapSection({ cells, rpmBreakpoints, mapBreakpoints, formatValue, selection, onSelectionChange, onKeyDelegate }: Props) {
+export default function OriginalMapSection({ cells, rpmBreakpoints, mapBreakpoints, formatValue, selection, onSelectionChange, onKeyDelegate, valueLabel }: Props) {
   const [collapsed, setCollapsed] = useState(true)
 
   const fmt = formatValue ?? (v => v === null ? '—' : String(v as number))
@@ -34,6 +36,7 @@ export default function OriginalMapSection({ cells, rpmBreakpoints, mapBreakpoin
 
       {!collapsed && (
         <MapWithChart
+          valueLabel={valueLabel}
           cells={cells}
           rowHeaders={mapBreakpoints}
           colHeaders={rpmBreakpoints}

@@ -104,7 +104,8 @@ export function pasteChanges(text: string, anchor: Pos, nRows: number, nCols: nu
       const r = anchor.r + dr
       const c = anchor.c + dc
       if (r >= nRows || c >= nCols) return
-      const num = parseFloat(val)
+      // Planilhas em português copiam decimais com vírgula.
+      const num = parseFloat(val.replace(',', '.'))
       if (!isNaN(num)) changes.push({ row: r, col: c, value: num })
     })
   })

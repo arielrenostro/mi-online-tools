@@ -10,6 +10,7 @@ export function build3DOptions(
   colorMin:      number,
   colorMax:      number,
   selectedCells: Set<string>,
+  valueLabel:    string,
 ): any {
   const xVals = orientation === 'map_x_rpm' ? colLabels : rowLabels
   const yVals = orientation === 'map_x_rpm' ? rowLabels : colLabels
@@ -53,7 +54,7 @@ export function build3DOptions(
     },
     xAxis3D: { type: 'value', name: xName, min: Math.min(...xVals), max: Math.max(...xVals), ...axisCfg },
     yAxis3D: { type: 'value', name: yName, min: Math.min(...yVals), max: Math.max(...yVals), ...axisCfg },
-    zAxis3D: { type: 'value', name: 'VE', min: colorMin - pad, max: colorMax + pad, ...axisCfg },
+    zAxis3D: { type: 'value', name: valueLabel, min: colorMin - pad, max: colorMax + pad, ...axisCfg },
     visualMap: {
       show:    false,
       min:     colorMin - pad,

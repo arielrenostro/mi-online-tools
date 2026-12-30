@@ -1,32 +1,27 @@
 # mapa-lambda Specification
 
 ## Purpose
-Describes the lambda-target map tab: locked from user interaction in v1, but present in navigation
-and specified for when it unlocks — manual-only editing with a decimal display scale.
+Describes the lambda-target map tab: manual-only editing with a decimal display scale, with
+its original values and charts.
 
 ## Requirements
 
-### Requirement: Locked in v1
-The Lambda tab SHALL be visible in navigation but not interactive in v1, following the locked-tab
-pattern defined in `navigation-guards`.
-
-#### Scenario: Tab present but inert
-- **WHEN** the user is on the Mapa screen
-- **THEN** the Lambda tab is visible in the tab bar but behaves as a locked tab (see
-  `navigation-guards`)
-
-### Requirement: Predicted layout (manual editing only)
-Once unlocked, the Lambda tab SHALL present a read-only original map and an editable map, both
-following the `heatmap-editing` contract, with no auto-tuning control — editing is manual only.
+### Requirement: Manual editing layout
+The Lambda tab SHALL present a read-only original map and an editable map, each with its chart, both
+following the `heatmap-editing` contract and sharing one selection, with no auto-tuning control.
 
 #### Scenario: No auto-tuning control
-- **WHEN** the Lambda tab is active (post-unlock)
-- **THEN** no "Run Auto-tuning" control is present; only manual editing and Reset are available
+- **WHEN** the Lambda tab is open
+- **THEN** no auto-tuning control is present; only manual editing and Reset are available
 
 #### Scenario: Independent undo history
 - **WHEN** the user undoes an edit while on the Lambda tab
 - **THEN** only the Lambda table's own edit history is affected, independent of the VE and Ignition
   tables' histories
+
+#### Scenario: Shared selection
+- **WHEN** the user selects cells in the original table or in either chart
+- **THEN** the same cells are selected in the editable table, and its shortcuts act on them
 
 ### Requirement: Decimal display with integer storage
 Lambda-target cells SHALL be stored as scaled integers but displayed and edited as a two-decimal
@@ -62,3 +57,15 @@ lines.
 - **WHEN** the user has edited lambda-target cells and exports the map
 - **THEN** the exported CSV's lambda lines contain the edited values multiplied back to their
   integer scale
+
+### Requirement: Chart of the Lambda table
+The charts of the Lambda tab SHALL name their value axis after the table, and editing by dragging a
+point SHALL keep the precision of the displayed value.
+
+#### Scenario: Axis name
+- **WHEN** the Lambda tab is open
+- **THEN** the charts' value axis reads "Lambda"
+
+#### Scenario: Dragging a lambda point
+- **WHEN** the user drags a point of the editable chart to 0.85
+- **THEN** the cell is stored as 850, not rounded to a whole lambda

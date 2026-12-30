@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect } from 'react'
 import { useMapStore } from '@/store/mapStore'
 import { useCorrectionStore } from '@/store/correctionStore'
 import OriginalMapSection from '@/features/mapa/OriginalMapSection'
 import EditableMapSection from '@/features/mapa/EditableMapSection'
 import CorrectionSection from '@/features/mapa/CorrectionSection'
-import { isInsideMapGrid } from '@/utils/mapGridSelection'
-import type { Selection } from '@/utils/mapEditOps'
+import { useMapSelection } from '@/features/mapa/useMapSelection'
 
 export function VETab() {
   const originalMap     = useMapStore(s => s.originalMap)
@@ -23,21 +22,7 @@ export function VETab() {
   const markSeen = useCorrectionStore(s => s.markSeen)
   useEffect(() => { markSeen() }, [markSeen])
 
-  // One cursor for the original map, the editable map, their charts and the correction tables.
-  // Session-only; cleared by Escape or by a click outside every table (see below).
-  const [selection, setSelection] = useState<Selection>(null)
-
-  // The editable map registers its value-editing shortcuts here; read-only tables forward to it.
-  const editKeyRef = useRef<((e: React.KeyboardEvent) => void) | null>(null)
-  const delegateKey = useCallback((e: React.KeyboardEvent) => { editKeyRef.current?.(e) }, [])
-
-  useEffect(() => {
-    function onMouseDown(e: MouseEvent) {
-      if (!isInsideMapGrid(e.target)) setSelection(null)
-    }
-    document.addEventListener('mousedown', onMouseDown)
-    return () => document.removeEventListener('mousedown', onMouseDown)
-  }, [])
+  const { selection, setSelection, editKeyRef, delegateKey } = useMapSelection()
 
   if (!originalMap?.cells || !editableMap) return null
 

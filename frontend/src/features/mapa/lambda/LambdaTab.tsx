@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useMapStore } from '@/store/mapStore'
 import OriginalMapSection from '@/features/mapa/OriginalMapSection'
 import EditableMapSection from '@/features/mapa/EditableMapSection'
+import { useMapSelection } from '@/features/mapa/useMapSelection'
 
 const SCALE = 1000
 
@@ -35,6 +36,8 @@ export function LambdaTab() {
     [editableLambdaMap],
   )
 
+  const { selection, setSelection, editKeyRef, delegateKey } = useMapSelection()
+
   if (!originalMap?.lambdaCells || !displayLambdaMap) return null
 
   function handleCellChange(row: number, col: number, value: number) {
@@ -51,6 +54,10 @@ export function LambdaTab() {
         cells={displayOriginalLambda}
         rpmBreakpoints={originalMap.rpmBreakpoints}
         mapBreakpoints={originalMap.mapBreakpoints}
+        valueLabel="Lambda"
+        selection={selection}
+        onSelectionChange={setSelection}
+        onKeyDelegate={delegateKey}
         formatValue={fmtLambda}
       />
       <EditableMapSection
@@ -58,6 +65,10 @@ export function LambdaTab() {
         originalCells={displayOriginalLambda}
         rpmBreakpoints={originalMap.rpmBreakpoints}
         mapBreakpoints={originalMap.mapBreakpoints}
+        valueLabel="Lambda"
+        selection={selection}
+        onSelectionChange={setSelection}
+        keyHandlerRef={editKeyRef}
         isDirty={isDirtyLambda}
         onCellChange={handleCellChange}
         onBulkChange={handleBulkChange}

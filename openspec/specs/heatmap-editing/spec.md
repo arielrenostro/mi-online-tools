@@ -153,6 +153,10 @@ spreadsheet software, and pasting such values back starting at the selection anc
 - **THEN** the values are written starting at the anchor, extending down and right to match the
   pasted shape, each cell validated/clamped individually
 
+#### Scenario: Comma as the decimal separator
+- **WHEN** the user pastes `0,85`, as copied from a spreadsheet in Portuguese
+- **THEN** the value is read as 0.85
+
 ### Requirement: Delete/Backspace clears cells
 Delete or Backspace SHALL behave differently for a single cell versus a range.
 

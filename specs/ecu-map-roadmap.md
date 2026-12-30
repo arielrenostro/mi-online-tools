@@ -1,7 +1,7 @@
 # Roadmap — ler, editar e gravar o mapa da ECU
 
 Levantamento feito em 2026-12-30. Cada entregável vira uma mudança OpenSpec própria
-(`openspec/changes/<nome>`), analisada antes de implementar. A E1 está implementada (`add-partial-map-import`); as demais, não.
+(`openspec/changes/<nome>`), analisada antes de implementar. A E1 (`add-partial-map-import`) e a E2 (`unlock-ignition-lambda`) estão implementadas; as demais, não.
 
 ## Objetivo
 

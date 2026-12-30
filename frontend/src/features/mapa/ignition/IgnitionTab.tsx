@@ -1,6 +1,7 @@
 import { useMapStore } from '@/store/mapStore'
 import OriginalMapSection from '@/features/mapa/OriginalMapSection'
 import EditableMapSection from '@/features/mapa/EditableMapSection'
+import { useMapSelection } from '@/features/mapa/useMapSelection'
 
 export function IgnitionTab() {
   const originalMap         = useMapStore(s => s.originalMap)
@@ -14,6 +15,8 @@ export function IgnitionTab() {
   const canUndo             = useMapStore(s => s.historyIgnition.length > 0)
   const canRedo             = useMapStore(s => s.futureIgnition.length > 0)
 
+  const { selection, setSelection, editKeyRef, delegateKey } = useMapSelection()
+
   if (!originalMap?.ignitionCells || !editableIgnitionMap) return null
 
   return (
@@ -22,12 +25,20 @@ export function IgnitionTab() {
         cells={originalMap.ignitionCells}
         rpmBreakpoints={originalMap.rpmBreakpoints}
         mapBreakpoints={originalMap.mapBreakpoints}
+        valueLabel="Ignição"
+        selection={selection}
+        onSelectionChange={setSelection}
+        onKeyDelegate={delegateKey}
       />
       <EditableMapSection
         cells={editableIgnitionMap}
         originalCells={originalMap.ignitionCells}
         rpmBreakpoints={originalMap.rpmBreakpoints}
         mapBreakpoints={originalMap.mapBreakpoints}
+        valueLabel="Ignição"
+        selection={selection}
+        onSelectionChange={setSelection}
+        keyHandlerRef={editKeyRef}
         isDirty={isDirtyIgnition}
         onCellChange={updateIgnitionCell}
         onBulkChange={bulkUpdateIgnition}

@@ -24,6 +24,7 @@ interface MapChartProps {
   colLabels:          number[]
   selectedCells?:     Set<string>
   height?:            number
+  valueLabel?:        string
   onCellChange?:      (row: number, col: number, value: number) => void
   onChartCellClick?:  (cells: Set<string>) => void
 }
@@ -34,6 +35,7 @@ export default function MapChart({
   colLabels,
   selectedCells = new Set(),
   height = 340,
+  valueLabel = 'VE',
   onCellChange,
   onChartCellClick,
 }: MapChartProps) {
@@ -76,9 +78,9 @@ export default function MapChart({
 
   const option = useMemo(() => {
     return mode === '2d'
-      ? build2DOptions(data, rowLabels, colLabels, orientation, selectedCells)
-      : build3DOptions(data, rowLabels, colLabels, orientation, colorMin, colorMax, selectedCells)
-  }, [data, rowLabels, colLabels, orientation, colorMin, colorMax, selectedCells, mode])
+      ? build2DOptions(data, rowLabels, colLabels, orientation, selectedCells, valueLabel)
+      : build3DOptions(data, rowLabels, colLabels, orientation, colorMin, colorMax, selectedCells, valueLabel)
+  }, [data, rowLabels, colLabels, orientation, colorMin, colorMax, selectedCells, mode, valueLabel])
 
   // Stable event handlers — created once, access dynamic values through refs
   const onEvents = useRef({
@@ -117,9 +119,9 @@ export default function MapChart({
         const pixX = rect.width / 2
         const result = inst.convertFromPixel({ gridIndex: 0 }, [pixX, pixY])
         if (result) {
-          const newVal = Math.round(result[1])
+          // Sem arredondar: cada tabela arredonda na sua escala (o lambda é exibido com decimais).
           const { row, col } = dragRef.current
-          onCellChangeRef.current?.(row, col, newVal)
+          onCellChangeRef.current?.(row, col, result[1])
         }
       }
 

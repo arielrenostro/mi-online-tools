@@ -609,6 +609,7 @@ export default function HeatmapTable({
         {bulkEditOpen && (
           <BulkEditModal
             cellCount={bulkCellCount}
+            example={anchor ? fmt(cells[anchor.r][anchor.c]) : ''}
             onApply={(type, value) => {
               handleBulkApply(type, value)
               setBulkEditOpen(false)

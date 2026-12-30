@@ -1,9 +1,8 @@
 # navigation-guards Specification
 
 ## Purpose
-Defines the app's route structure, the prerequisite guards that protect routes needing a map or
-active logs, and the locked-tab pattern used for features not yet available in v1. The navigation
-chrome itself is `app-shell`.
+Defines the app's route structure, and the prerequisite guards that protect routes needing a
+map or active logs. The navigation chrome itself is `app-shell`.
 
 ## Requirements
 
@@ -85,22 +84,6 @@ is still being restored, to avoid redirecting away from data that is about to be
   progress
 - **THEN** the guard shows a restoring indicator instead of redirecting, then evaluates its
   prerequisite once restore completes
-
-### Requirement: Locked-tab pattern
-A tab representing a feature not available in the current version SHALL remain visible in
-navigation, be non-interactive, and communicate that it is not yet available.
-
-#### Scenario: Hovering a locked tab
-- **WHEN** the user hovers a locked tab
-- **THEN** a tooltip explains the feature is not yet available
-
-#### Scenario: Clicking a locked tab
-- **WHEN** the user clicks a locked tab
-- **THEN** the URL does not change and no navigation occurs
-
-#### Scenario: Direct URL access to a locked route
-- **WHEN** the user navigates directly to a locked route's URL
-- **THEN** the same locked/unavailable state is rendered as if reached through the tab
 
 ### Requirement: No automatic navigation
 The app SHALL never change the current route on its own, except for the index redirects defined

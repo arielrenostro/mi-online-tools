@@ -5,6 +5,8 @@ import type { Selection } from '@/utils/mapEditOps'
 import { formatCellDiffTitle } from '@/utils/mapDiff'
 
 interface Props {
+  /** Nome da tabela no eixo de valores do gráfico. */
+  valueLabel?:    string
   cells:          number[][]
   originalCells:  number[][]
   rpmBreakpoints: number[]
@@ -29,7 +31,7 @@ export default function EditableMapSection({
   cells, originalCells, rpmBreakpoints, mapBreakpoints,
   isDirty, onCellChange, onBulkChange, onReset, formatValue, formatTitleValue,
   onUndo, onRedo, canUndo, canRedo,
-  selection, onSelectionChange, keyHandlerRef,
+  selection, onSelectionChange, keyHandlerRef, valueLabel,
 }: Props) {
   const [confirmResetOpen, setConfirmResetOpen] = useState(false)
 
@@ -61,6 +63,7 @@ export default function EditableMapSection({
       </h2>
 
       <MapWithChart
+        valueLabel={valueLabel}
         cells={cells}
         rowHeaders={mapBreakpoints}
         colHeaders={rpmBreakpoints}

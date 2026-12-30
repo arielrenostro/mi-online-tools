@@ -17,6 +17,7 @@ interface MapWithChartProps {
   /** Native tooltip text for a table cell (passed through to the table). */
   cellTitle?:     (row: number, col: number) => string | undefined
   chartHeight?:   number
+  valueLabel?:    string
   onUndo?:        () => void
   onRedo?:        () => void
   canUndo?:       boolean
@@ -24,7 +25,7 @@ interface MapWithChartProps {
   onReset?:       () => void
   resetDisabled?: boolean
   /** Selection shared with the other tables of the grid; the chart mirrors it and feeds it. */
-  /** Optional: without it the table and chart keep a private selection (e.g. Ignition/Lambda). */
+  /** Optional: without it the table and chart keep a private selection. */
   selection?:         Selection
   onSelectionChange?: (selection: Selection) => void
   onKeyDelegate?:     (e: React.KeyboardEvent) => void
@@ -43,6 +44,7 @@ export default function MapWithChart({
   formatValue,
   cellTitle,
   chartHeight,
+  valueLabel,
   onUndo,
   onRedo,
   canUndo,
@@ -177,6 +179,7 @@ export default function MapWithChart({
       >
         <MapChart
           data={cells as number[][]}
+          valueLabel={valueLabel}
           rowLabels={rowHeaders}
           colLabels={colHeaders}
           selectedCells={selectedCells}

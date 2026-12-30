@@ -33,9 +33,9 @@ para o conteúdo completo. Veja também o índice geral no `CLAUDE.md` da raiz.
 | `mapa-arquivo` | Aba Arquivo do Mapa: subir/substituir, exportar e remover o mapa, informações do mapa (livre de guard) |
 | `mapa-ve` | Aba VE: mapa original, mapa editável, seção de correção (sempre presente) |
 | `mapa-ve-correction` | Atribuição bilinear + agregação por célula, heatmaps de correção, proveniência, aplicação no mapa |
-| `mapa-ignition` | Aba Ignition (bloqueada na v1) |
-| `mapa-lambda` | Aba Lambda (bloqueada na v1) |
-| `navigation-guards` | Rotas, guards (`RequireMap`/`RequireLog`), padrão de aba bloqueada |
+| `mapa-ignition` | Aba Ignition: edição manual e gráfico |
+| `mapa-lambda` | Aba Lambda: edição manual em λ e gráfico |
+| `navigation-guards` | Rotas, guards (`RequireMap`/`RequireLog`) |
 | `live-connection` | Tela ECU: conexão com a ponte ESP32, busca e pareamento da Master, ajuda de conexão, tela ligada, simulador |
 | `live-telemetry` | Handshake `#D50`/`#D01`/`#D00`, quadros da Master, lista de sinais ao vivo, detalhes da conexão |
 | `live-dashboard` | Painéis: grades de widgets (valor, gauge, barra, gráfico, indicador), painéis padrão, deslizar, sem dados, showcase |

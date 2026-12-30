@@ -3,6 +3,8 @@ import { IconInterpolateH, IconInterpolateV } from '@/components/MapEditIcons'
 
 interface Props {
   cellCount:         number
+  /** Valor de uma célula selecionada, como a tabela o mostra, para o exemplo de "Definir". */
+  example:           string
   onApply:           (type: 'pct' | 'add' | 'fixed', value: number) => void
   onClose:           () => void
   canInterpolateH?:  boolean
@@ -11,7 +13,7 @@ interface Props {
 }
 
 export default function BulkEditModal({
-  cellCount, onApply, onClose, canInterpolateH, canInterpolateV, onInterpolate,
+  cellCount, example, onApply, onClose, canInterpolateH, canInterpolateV, onInterpolate,
 }: Props) {
   const [pct,   setPct]   = useState('')
   const [add,   setAdd]   = useState('')
@@ -91,7 +93,7 @@ export default function BulkEditModal({
             <label className="text-xs text-gray-400 block mb-1">Definir um valor</label>
             <input
               type="number"
-              placeholder="ex: 1000"
+              placeholder={`ex: ${example}`}
               value={fixed}
               onChange={e => { setFixed(e.target.value); setPct(''); setAdd('') }}
               className="w-full bg-gray-800 border border-gray-600 rounded px-3 py-1.5 text-sm text-gray-100 focus:outline-none focus:border-accent"

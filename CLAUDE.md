@@ -40,9 +40,9 @@ dependências e tipos TypeScript não são duplicados como spec — são derivá
 | `mapa-arquivo` | Aba Arquivo do Mapa: subir/substituir, exportar e remover o mapa, informações do mapa (livre de guard) |
 | `mapa-ve` | Aba VE: edição manual, mapa original, seção de correção (sempre presente, com estado vazio explicativo) |
 | `mapa-ve-correction` | Atribuição bilinear + estatísticas por célula, heatmaps de correção (Direta/Ponderado/Amostras), proveniência e aplicação no mapa VE |
-| `mapa-ignition` | Aba Ignition (bloqueada na v1) |
-| `mapa-lambda` | Aba Lambda (bloqueada na v1) |
-| `navigation-guards` | Rotas, guards (`RequireMap`/`RequireLog`), padrão de aba bloqueada |
+| `mapa-ignition` | Aba Ignition: edição manual e gráfico |
+| `mapa-lambda` | Aba Lambda: edição manual em λ e gráfico |
+| `navigation-guards` | Rotas, guards (`RequireMap`/`RequireLog`) |
 | `session-persistence` | O que sobrevive a um reload, ordem de restauração, migração do snapshot antigo, runs nunca invalidados |
 | `live-connection` | Tela ECU: conexão com a ponte ESP32, busca e pareamento da Master, ajuda de conexão, tela ligada, simulador |
 | `live-telemetry` | Handshake `#D50`/`#D01`/`#D00`, quadros da Master, lista de sinais ao vivo, detalhes da conexão |

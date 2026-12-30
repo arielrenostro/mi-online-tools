@@ -3,22 +3,9 @@ import { NavLink } from 'react-router-dom'
 interface Props {
   to: string
   label: string
-  disabled?: boolean
 }
 
-export function MapaTabLink({ to, label, disabled = false }: Props) {
-  if (disabled) {
-    return (
-      <span
-        className="px-4 py-2 text-sm text-gray-600 cursor-not-allowed select-none"
-        title="Disponível em breve"
-        aria-disabled="true"
-      >
-        {label} 🔒
-      </span>
-    )
-  }
-
+export function MapaTabLink({ to, label }: Props) {
   return (
     <NavLink
       to={to}

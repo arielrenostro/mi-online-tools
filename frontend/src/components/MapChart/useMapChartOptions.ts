@@ -38,6 +38,7 @@ export function build2DOptions(
   colLabels:     number[],
   orientation:   'map_x_rpm' | 'rpm_x_map',
   selectedCells: Set<string>,
+  valueLabel:    string,
 ): EChartsOption {
   // map_x_rpm: X = RPM, one line per MAP row
   // rpm_x_map: X = MAP, one line per RPM column
@@ -102,15 +103,16 @@ export function build2DOptions(
     },
     yAxis: {
       type:      'value',
-      name:      'VE',
+      name:      valueLabel,
       nameLocation: 'middle',
       nameGap:   40,
       nameTextStyle: { color: '#9ca3af', fontSize: 11 },
       axisLabel: { color: '#9ca3af', fontSize: 9 },
       splitLine: { lineStyle: { color: '#1f2937' } },
       axisLine:  { lineStyle: { color: '#374151' } },
-      min:       allMin - axisPad,
-      max:       allMax + axisPad,
+      // 3 casas bastam para o lambda e evitam rótulos como 0.7690000001.
+      min:       +(allMin - axisPad).toFixed(3),
+      max:       +(allMax + axisPad).toFixed(3),
     },
     tooltip: {
       trigger:         'axis',
