@@ -14,9 +14,9 @@ clean-bucket:
 	aws s3 rm s3://$(BUCKET)/ --recursive
 
 # Arquivos com hash no nome (assets/) são imutáveis; index.html e os arquivos do PWA que mantêm
-# o mesmo nome entre deploys (service worker, manifest, registerSW) nunca ficam em cache —
+# o mesmo nome entre deploys (service worker, manifest) nunca ficam em cache —
 # senão o navegador não percebe a versão nova.
-NO_CACHE := index.html sw.js registerSW.js manifest.webmanifest
+NO_CACHE := index.html sw.js manifest.webmanifest
 
 upload:
 	aws s3 sync $(DIST_DIR)/ s3://$(BUCKET)/ \

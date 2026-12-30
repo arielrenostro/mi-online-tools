@@ -75,10 +75,10 @@ The update dialog SHALL state what the reload interrupts.
 - **THEN** it shows no interruption warning
 
 ### Requirement: Update files are never cached by the host
-`index.html`, `sw.js`, `registerSW.js` and `manifest.webmanifest` keep the same name across deploys,
+`index.html`, `sw.js` and `manifest.webmanifest` keep the same name across deploys,
 so the host (S3/CloudFront via `Makefile`, nginx via `nginx.conf`) SHALL serve them with
 `Cache-Control: no-cache`; otherwise browsers would never notice a new version.
 
 #### Scenario: Deploy to S3
 - **WHEN** `make deploy` uploads the build
-- **THEN** those four files get `no-cache` and the hashed files in `assets/` get a 1-year `immutable` cache
+- **THEN** those three files get `no-cache` and the hashed files in `assets/` get a 1-year `immutable` cache

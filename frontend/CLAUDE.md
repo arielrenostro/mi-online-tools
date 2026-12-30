@@ -116,7 +116,7 @@ src/
 
 **Favicon e preview de link:** ícones e `og-image.png` (1200×630) ficam em `public/` e são servidos na raiz; as tags `<link rel="icon">`/`og:*` estão em `index.html`. `og:url`/`og:image` precisam ser URL **absoluta** (o WhatsApp ignora caminho relativo) — hoje com o placeholder `https://SEU-DOMINIO`, trocar pelo domínio de produção. O `Makefile` sobe `public/*` com cache `immutable` de 1 ano (sem hash no nome): ao trocar uma imagem, renomeie o arquivo.
 
-**PWA:** `vite-plugin-pwa` (config em `vite.config.ts`; manifest + `sw.js` gerados no `npm run build`, nada a registrar no código). Ícones `pwa-*.png` em `public/`. `sw.js`/`registerSW.js`/`manifest.webmanifest`/`index.html` não podem ter cache longo (ver `Makefile` e `nginx.conf`). Spec: `pwa`.
+**PWA:** `vite-plugin-pwa` (config em `vite.config.ts`; manifest + `sw.js` gerados no `npm run build`, nada a registrar no código). Ícones `pwa-*.png` em `public/`. `sw.js`/`manifest.webmanifest`/`index.html` não podem ter cache longo (ver `Makefile` e `nginx.conf`). Spec: `pwa`.
 
 **Parsing client-side:** `parseMapClient` lê `#I20` (RPM), `#I21` (MAP), `#F01–#F16`. `parseDatalogClient` converte raw→real e calcula SHA-1 (só para deduplicar logs, sem upload).
 
