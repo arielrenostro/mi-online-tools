@@ -45,4 +45,16 @@ describe('createFeed', () => {
     expect(feed.history()[3].values).toMatchObject({ RPM: 300, CLT: 90 })
     expect(segments(seriesPoints(feed.history(), 'RPM', 0))).toHaveLength(1)
   })
+
+  it('os limites vindos de alarmes avisam os ouvintes e sobrevivem ao clear', () => {
+    const feed = createFeed(r => r)
+    const listener = vi.fn()
+    feed.subscribe(listener)
+    expect(feed.limits()).toEqual({})
+    feed.setLimits({ RPM: { high: 6000 } })
+    expect(listener).toHaveBeenCalledTimes(1)
+    feed.push(frame({ RPM: 1 }), 0)
+    feed.clear()
+    expect(feed.limits()).toEqual({ RPM: { high: 6000 } })
+  })
 })

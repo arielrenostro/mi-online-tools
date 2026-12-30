@@ -25,6 +25,17 @@ describe('readWidget', () => {
     expect(readWidget(widget('INDICATOR', 'RPM'), feed, {}).state).toBe('alarm')
   })
 
+  it('sem limite próprio, vale o do alarme; o do widget vale acima dele', () => {
+    const feed = feedWith({ RPM: 6000 })
+    feed.setLimits({ RPM: { high: 6000, low: 700 } })
+    expect(readWidget(widget('GAUGE', 'RPM'), feed, {})).toMatchObject({ state: 'alarm', zones: { highStart: 6000 / 7000, lowEnd: 0.1 } })
+    expect(readWidget(widget('GAUGE', 'RPM', { redlineMax: 6500 }), feed, {})).toMatchObject({ state: 'normal', zones: { highStart: 6500 / 7000 } })
+    expect(readWidget(widget('INDICATOR', 'RPM'), feed, {}).state).toBe('normal')
+    const empty = createFeed(r => r)
+    empty.setLimits({ RPM: { high: 3500 } })
+    expect(readWidget(widget('GAUGE', 'RPM'), empty, {})).toMatchObject({ state: 'nodata', zones: { highStart: 0.5 } })
+  })
+
   it('posição, extremos e zonas na faixa do widget', () => {
     const feed = feedWith({ RPM: 1000 })
     feed.push({ timestamp_ms: 0, RPM: 3500 }, 100)

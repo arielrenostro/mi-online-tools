@@ -1,3 +1,4 @@
+import type { SignalLimits } from '@/live/alarms/limits'
 import { accumulateExtremes, type Extremes } from '@/live/master/extremes'
 import type { DatalogRow } from '@/types/datalog'
 
@@ -17,13 +18,16 @@ export interface TelemetryFeed {
   /** `t` é um relógio monotônico, em ms. */
   push(frame: DatalogRow, t: number): void
   clear(): void
-  /** Sinais em alarme; vazio na telemetria até os alarmes existirem. */
+  /** Sinais em alarme. */
   setFlags(signals: readonly string[]): void
+  /** Faixas herdadas dos alarmes; são configuração, `clear` não as apaga. */
+  setLimits(limits: SignalLimits): void
   subscribe(listener: () => void): () => void
   values(): DatalogRow | null
   extremes(): Extremes
   flags(): ReadonlySet<string>
   history(): readonly HistoryRow[]
+  limits(): SignalLimits
 }
 
 export function createFeed(derive: (received: DatalogRow) => DatalogRow): TelemetryFeed {
@@ -32,6 +36,7 @@ export function createFeed(derive: (received: DatalogRow) => DatalogRow): Teleme
   let extremes: Extremes = {}
   let flags: ReadonlySet<string> = new Set()
   let history: HistoryRow[] = []
+  let limits: SignalLimits = {}
   const listeners = new Set<() => void>()
   const notify = () => listeners.forEach(listener => listener())
 
@@ -60,6 +65,10 @@ export function createFeed(derive: (received: DatalogRow) => DatalogRow): Teleme
       flags = new Set(signals)
       notify()
     },
+    setLimits(next) {
+      limits = next
+      notify()
+    },
     subscribe(listener) {
       listeners.add(listener)
       return () => { listeners.delete(listener) }
@@ -68,5 +77,6 @@ export function createFeed(derive: (received: DatalogRow) => DatalogRow): Teleme
     extremes: () => extremes,
     flags: () => flags,
     history: () => history,
+    limits: () => limits,
   }
 }

@@ -19,14 +19,17 @@ export function readWidget(widget: WidgetDoc, feed: TelemetryFeed, overrides: Si
   const value = known ? feed.values()?.[signal] : undefined
   const seen = known && options.showPeak ? feed.extremes()[signal] : undefined
   const range = widgetRange(signal, options, overrides)
-  const limited = widget.type !== 'INDICATOR' && value !== undefined && atLimit(value, options.redlineMin, options.redlineMax)
+  const inherited = feed.limits()[signal]
+  const low = options.redlineMin ?? inherited?.low
+  const high = options.redlineMax ?? inherited?.high
+  const limited = widget.type !== 'INDICATOR' && value !== undefined && atLimit(value, low, high)
   const state: WidgetState = value === undefined ? 'nodata' : limited || feed.flags().has(signal) ? 'alarm' : 'normal'
 
   return {
     state,
     text: valueText(signal, value, options.decimals),
     fraction: value === undefined ? null : fraction(value, range),
-    zones: limitZones(range, options.redlineMin, options.redlineMax),
+    zones: limitZones(range, low, high),
     peaks: seen && value !== undefined ? {
       min: fraction(seen.min, range),
       max: fraction(seen.max, range),

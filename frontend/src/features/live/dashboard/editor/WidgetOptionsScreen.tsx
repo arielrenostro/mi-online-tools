@@ -3,6 +3,8 @@ import { Switch } from '@/components/Switch'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
 import { TextField } from '@/components/ui/TextField'
+import { alarmLimits, type SignalLimits } from '@/live/alarms/limits'
+import { decimalText } from '@/live/alarms/summary'
 import { SERIES_COLORS, seriesColors } from '@/live/dashboard/graph'
 import type { WidgetDoc, WidgetType } from '@/live/dashboard/model'
 import {
@@ -11,6 +13,7 @@ import {
 } from '@/live/dashboard/options'
 import { widgetRange } from '@/live/dashboard/scale'
 import { DISPLAY_SIGNAL_DEFS } from '@/signals/signalRegistry'
+import { useAlarmStore } from '@/store/alarmStore'
 import { useSignalRangesStore, type SignalRangeOverrides } from '@/store/signalRangesStore'
 import { TYPE_NAMES } from './TypeSheet'
 
@@ -19,9 +22,11 @@ const LABELS: Record<Field, string> = {
 }
 
 /** O que vale com o campo vazio. */
-function hint(field: Field, signal: string, overrides: SignalRangeOverrides): string {
+function hint(field: Field, signal: string, overrides: SignalRangeOverrides, limits: SignalLimits): string {
   if (field === 'min' || field === 'max') return String(widgetRange(signal, {}, overrides)[field])
-  return field === 'decimals' ? 'automático' : 'sem limite'
+  if (field === 'decimals') return 'automático'
+  const inherited = limits[signal]?.[field === 'redlineMin' ? 'low' : 'high']
+  return inherited === undefined ? 'sem limite' : `do alarme: ${decimalText(inherited)}`
 }
 
 function SignalSelect({ label, value, exclude = [], onChange }: { label: string; value: string; exclude?: string[]; onChange(name: string): void }) {
@@ -41,6 +46,7 @@ export function WidgetOptionsScreen({ widget, onApply, onBack }: { widget: Widge
   const [fields, setFields] = useState<Fields>(() => initialFields(widget))
   const [error, setError] = useState<string>()
   const graph = draft.type === 'GRAPH'
+  const limits = alarmLimits(useAlarmStore(s => s.alarms))
   const colors = graph ? seriesColors(draft.signals, draft.options.signalRanges) : []
 
   /** Trocar tipo ou sinal pode apagar as opções; os campos acompanham. */
@@ -68,7 +74,7 @@ export function WidgetOptionsScreen({ widget, onApply, onBack }: { widget: Widge
       {list.map(field => (
         <label key={field} className="flex flex-col gap-1 text-xs text-ink-secondary">
           {LABELS[field]}
-          <TextField inputMode={field === 'decimals' ? 'numeric' : 'text'} placeholder={hint(field, signal, overrides)}
+          <TextField inputMode={field === 'decimals' ? 'numeric' : 'text'} placeholder={hint(field, signal, overrides, limits)}
                      value={fields[fieldKey(field, scope)] ?? ''}
                      onChange={e => { setFields({ ...fields, [fieldKey(field, scope)]: e.target.value }); setError(undefined) }} />
         </label>

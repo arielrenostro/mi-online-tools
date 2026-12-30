@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { DashboardGrid } from '@/features/live/dashboard/DashboardGrid'
+import { alarmLimits } from '@/live/alarms/limits'
 import { now } from '@/live/dashboard/clock'
 import { createPreviewFeed, DEMO_STEP_MS, previewFrame } from '@/live/dashboard/demo'
 import { widgetAt } from '@/live/dashboard/edit'
 import type { DashboardDoc, WidgetDoc } from '@/live/dashboard/model'
 import { previewRatio } from '@/live/dashboard/preview'
+import { useAlarmStore } from '@/store/alarmStore'
 
 interface Props {
   doc: DashboardDoc
@@ -18,7 +20,11 @@ const area = (w: WidgetDoc) => ({ gridColumn: `${w.col + 1} / span ${w.colSpan}`
 
 /** O painel com a proporção da orientação dele, com dados de demonstração e uma camada de toque por cima. */
 export function EditorPreview({ doc, selected, highlighted = [], onCell, onWidget }: Props) {
-  const [feed] = useState(() => createPreviewFeed(now()))
+  const [feed] = useState(() => {
+    const preview = createPreviewFeed(now())
+    preview.setLimits(alarmLimits(useAlarmStore.getState().alarms))
+    return preview
+  })
   const ratio = previewRatio(doc.orientation, window.screen.width, window.screen.height)
 
   useEffect(() => {
