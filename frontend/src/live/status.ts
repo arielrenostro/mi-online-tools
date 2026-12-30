@@ -18,7 +18,7 @@ export function bytesPerSecond(previous: number, current: number, elapsedMs: num
   return Math.max(0, Math.round((current - previous) * 1000 / elapsedMs))
 }
 
-/** Texto da barra de status; `null` quando a conexão "Ao vivo" não está ativa. */
+/** Texto do estado da conexão; `null` quando ela não está ativa. */
 export function statusLabel(bridge: Pick<BridgeSnapshot, 'link' | 'bridge'>, master: MasterStatus): StatusLabel | null {
   switch (bridge.link) {
     case 'off':          return null

@@ -1,8 +1,7 @@
 # app-settings Specification
 
 ## Purpose
-Defines the Configurações screen: a top-level destination, reachable from the TopBar next to Mapa
-and Datalog, that holds the user-editable constants the app needs to compute derived signals. It does
+Defines the Configurações screen: a top-level destination, opened from the "Ajustes" destination, that holds the user-editable constants the app needs to compute derived signals. It does
 not depend on any map or log being loaded.
 
 ## Requirements

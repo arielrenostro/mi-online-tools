@@ -7,7 +7,7 @@ inside the vehicle, together with the extremes each one reached.
 
 ## Requirements
 
-### Requirement: Fixed panel at the top of the live section
+### Requirement: Fixed panel at the top of Painéis
 While there is a connection to the Master, or values already received, Painéis SHALL show a panel
 above everything else on the screen, including the signal list. The user SHALL NOT be able to
 configure it.

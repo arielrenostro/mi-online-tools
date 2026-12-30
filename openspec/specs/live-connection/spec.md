@@ -123,9 +123,28 @@ download link.
 
 #### Scenario: Installing the certificate
 - **WHEN** the user reads the card
-- **THEN** it offers the download link for `http://192.168.4.1/ca.crt`, the address to copy, the
-  iPhone steps (including enabling full trust), the Android steps, and a link to
-  `https://192.168.4.1/` to verify
+- **THEN** it offers, for every platform, the download link for `http://192.168.4.1/ca.crt` and the
+  address to copy, asks to close and reopen the browser after installing, and links to
+  `https://192.168.4.1/` to verify that "certificado aceito" appears with no warning
+- **AND** the platform instructions are grouped as "iPhone e iPad", "Android" and "Computador",
+  each collapsed until the user opens it
+
+#### Scenario: iPhone and iPad
+- **WHEN** the user opens "iPhone e iPad"
+- **THEN** it says to download with Safari and allow the profile, install it from Ajustes, and turn on
+  full trust for "mi-wifi-bridge CA", stating that without this last step HTTPS stays untrusted
+- **AND** it says how to clear a security exception accepted earlier (site data in Safari)
+
+#### Scenario: Android
+- **WHEN** the user opens "Android"
+- **THEN** it says to install the downloaded file as a CA certificate from the security settings,
+  that some versions require a screen lock, and to use Chrome because Firefox ignores this CA
+
+#### Scenario: Computer
+- **WHEN** the user opens "Computador"
+- **THEN** it shows separate steps for Windows and Linux, each with its `certutil` command for
+  `mi-wifi-bridge-ca.crt` and a way to copy it, to be run in the folder of the downloaded file
+- **AND** it says how to import the file in Firefox
 
 ### Requirement: Bridge connection opens from ECU or Painéis
 The app SHALL open the bridge WebSocket (`wss://192.168.4.1/ws`) only when the user enters the ECU
