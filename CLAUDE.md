@@ -20,7 +20,7 @@ dependências e tipos TypeScript não são duplicados como spec — são derivá
 
 | Capability | Cobre |
 |------|-------|
-| `home` | Tela Início (`/`): estado da conexão, cards das áreas, importação de arquivos |
+| `home` | Tela Início (`/`): estado da conexão, cards das áreas, arquivos soltos |
 | `app-shell` | Destinos de navegação, barra/trilho, barra de título, tela Telemetria, indicador de conexão, modo de tela cheia |
 | `design-system` | Tokens (cores, espaçamento, cantos, densidades) e componentes base |
 | `map-import-export` | Parsing/exportação client-side do CSV de mapa |

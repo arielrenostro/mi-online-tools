@@ -2,7 +2,7 @@
 
 ## Purpose
 Início is the application's first screen: it shows the state of the ECU connection, what is loaded and
-shortcuts to the areas, and accepts files. It never gates anything.
+shortcuts to the areas, and accepts dropped files. It never gates anything.
 
 ## Requirements
 
@@ -35,9 +35,11 @@ logs are active and loaded.
 - **THEN** every card can still be opened
 
 ### Requirement: Opening files from Início
-Início SHALL let the user import datalog CSVs and, while no map is loaded, a map CSV, by file picker
-or drag and drop, without leaving the screen. A loaded map is replaced only from the Arquivo tab.
+Início SHALL let the user import datalog CSVs and, while no map is loaded, a map CSV, by dragging and
+dropping them on the Telemetria or Mapas card, without leaving the screen. It SHALL NOT show import
+buttons: files are picked in the Logs and Arquivo tabs. A loaded map is replaced only from the Arquivo
+tab.
 
 #### Scenario: Importing a map
-- **WHEN** the user imports a map from Início
+- **WHEN** the user drops a map CSV on the Mapas card with no map loaded
 - **THEN** the app stays on Início and the Mapas card shows the map name

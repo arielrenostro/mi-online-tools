@@ -13,7 +13,7 @@ para o conteúdo completo. Veja também o índice geral no `CLAUDE.md` da raiz.
 
 | Capability | Cobre |
 |------|-------|
-| `home` | Tela Início (`/`): estado da conexão, cards das áreas, importação de arquivos |
+| `home` | Tela Início (`/`): estado da conexão, cards das áreas, arquivos soltos |
 | `app-shell` | Destinos de navegação, barra/trilho, barra de título, tela Telemetria, indicador de conexão, modo de tela cheia |
 | `design-system` | Tokens (cores, espaçamento, cantos, densidades) e componentes base |
 | `map-import-export` | Parsing/exportação client-side do CSV de mapa |
