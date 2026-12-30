@@ -89,3 +89,20 @@ complete. A new alarm starts with one empty condition.
 #### Scenario: Toggle from the list
 - **WHEN** the user switches an alarm off in the list
 - **THEN** it is saved and stops being evaluated
+
+### Requirement: Default alarms
+The app SHALL start with the twelve starter alarms of the Android app, enabled and with sound:
+"RPM alto" (RPM > 6600, Crítico), "Bateria baixa" (< 12 V), "Bateria alta" (> 15 V), "Mistura pobre"
+(Lambda 1 > 1.05 in closed loop for 10 s), "Mistura rica" (< 0.75 in closed loop for 2 s), "Motor
+quente" (CLT > 103 with RPM > 700, Crítico), "Ar de admissão quente" (IAT > 80), "Injeção saturando"
+(> 90 %), "Detonação" (Knock > 0), "Pressão de óleo baixa" (< 1 bar with RPM > 700, Crítico), "RPM
+alto com motor frio" (RPM > 3000 with CLT < 60) and "Aceleração com motor frio" (Pedal > 60 with
+CLT < 60). They SHALL be ordinary alarms, editable and deletable, added only once.
+
+#### Scenario: First use
+- **WHEN** the user opens Alarmes for the first time
+- **THEN** the twelve alarms are listed
+
+#### Scenario: Deleted default
+- **WHEN** the user deletes a default alarm and reloads
+- **THEN** it stays deleted

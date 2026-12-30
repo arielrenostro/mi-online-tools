@@ -9,8 +9,11 @@ desenham limites e a aparência de alarme.
 Objetivo: avisar o motorista sem que ele precise estar olhando os painéis.
 
 Fora do escopo: notificações do sistema; som com o app em segundo plano ou tela bloqueada;
-gravar alarmes no datalog; importar alarmes do Android; alarmes prontos de fábrica; qualquer
+gravar alarmes no datalog; importar os alarmes do usuário no Android; qualquer
 escrita na ECU.
+
+Mudança depois da entrega (pedido do usuário): o app passa a vir com os alarmes iniciais do Android,
+semeados uma vez; um padrão apagado não volta.
 
 Falha mesmo funcionando: aviso que cobre a tela sem poder silenciar, ou que toca à toa com o motor
 desligado ou sem dados.
