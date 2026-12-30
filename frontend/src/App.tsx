@@ -14,6 +14,8 @@ import ShowcasePage from '@/pages/ShowcasePage'
 import TelemetryPage from '@/pages/TelemetryPage'
 import PaineisPage from '@/pages/PaineisPage'
 import RecordingsPage from '@/pages/RecordingsPage'
+import AlarmsPage from '@/pages/AlarmsPage'
+import AlarmEditorPage from '@/pages/AlarmEditorPage'
 import DashboardsPage from '@/pages/DashboardsPage'
 import DashboardEditorPage from '@/pages/DashboardEditorPage'
 import EcuPage from '@/pages/EcuPage'
@@ -51,6 +53,8 @@ const router = createHashRouter([
       { path: 'telemetria/paineis/gerenciar', element: <DashboardsPage /> },
       { path: 'telemetria/paineis/editar/:id', element: <DashboardEditorPage /> },
       { path: 'telemetria/gravacoes', element: <RecordingsPage /> },
+      { path: 'telemetria/alarmes',   element: <AlarmsPage /> },
+      { path: 'telemetria/alarmes/editar/:id', element: <AlarmEditorPage /> },
       { path: 'ecu',                element: <EcuPage /> },
 
       // Endereço antigo da seção "Ao vivo".

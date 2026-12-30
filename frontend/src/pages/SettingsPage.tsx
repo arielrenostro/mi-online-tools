@@ -3,6 +3,7 @@ import { WeightingPanel } from '@/features/settings/WeightingPanel'
 import { SignalRangesPanel } from '@/features/settings/SignalRangesPanel'
 import { GraphWindowPanel } from '@/features/settings/GraphWindowPanel'
 import { RecordingPanel } from '@/features/settings/RecordingPanel'
+import { AlarmPanel } from '@/features/settings/AlarmPanel'
 import { useNavigate } from 'react-router-dom'
 import { ListRow } from '@/components/ui/ListRow'
 import { SHOWCASE_PATH } from '@/utils/navigation'
@@ -31,6 +32,8 @@ export default function SettingsPage() {
       <GraphWindowPanel />
       <div className="border-t border-gray-800" />
       <RecordingPanel />
+      <div className="border-t border-gray-800" />
+      <AlarmPanel />
       <div className="border-t border-gray-800" />
       <ListRow title="Showcase de widgets" detail="Todos os instrumentos, com dados de demonstração" onClick={() => navigate(SHOWCASE_PATH)} />
       <p className="text-center text-xs text-gray-500">

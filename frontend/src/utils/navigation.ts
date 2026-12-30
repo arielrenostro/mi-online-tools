@@ -15,10 +15,13 @@ export const PAINEIS_PATH = '/telemetria/paineis'
 export const RECORDINGS_PATH = '/telemetria/gravacoes'
 export const SHOWCASE_PATH = '/settings/showcase'
 export const MANAGE_PATH = '/telemetria/paineis/gerenciar'
+export const ALARMS_PATH = '/telemetria/alarmes'
+export const NEW_ALARM = 'novo'
+export const alarmPath = (id: string) => `${ALARMS_PATH}/editar/${id}`
 const EDIT_ROOT = '/telemetria/paineis/editar'
 export const editPath = (id: string) => `${EDIT_ROOT}/${id}`
 
-const TELEMETRY_PATHS: Record<TelemetryScreen, string> = { hub: '/telemetria', paineis: PAINEIS_PATH, gravacoes: RECORDINGS_PATH, datalog: '/datalog' }
+const TELEMETRY_PATHS: Record<TelemetryScreen, string> = { hub: '/telemetria', paineis: PAINEIS_PATH, gravacoes: RECORDINGS_PATH, datalog: '/datalog', alarmes: ALARMS_PATH }
 export const TELEMETRY_SCREENS = Object.keys(TELEMETRY_PATHS) as TelemetryScreen[]
 
 const under = (pathname: string, root: string) => pathname === root || pathname.startsWith(`${root}/`)
@@ -33,6 +36,7 @@ export function telemetryScreenFor(pathname: string): TelemetryScreen | null {
   // A lista e o editor são telas dos Painéis: voltar a Telemetria reabre os Painéis.
   if (under(pathname, PAINEIS_PATH)) return 'paineis'
   if (pathname === RECORDINGS_PATH) return 'gravacoes'
+  if (under(pathname, ALARMS_PATH)) return 'alarmes'
   return pathname === '/telemetria' ? 'hub' : null
 }
 
@@ -52,6 +56,9 @@ export function screenInfo(pathname: string): ScreenInfo {
   if (telemetry === 'datalog') return { title: 'Datalog', back: '/telemetria' }
   if (telemetry === 'gravacoes') return { title: 'Gravações', back: '/telemetria' }
   if (telemetry === 'paineis') return { title: 'Painéis', back: '/telemetria' }
+  if (telemetry === 'alarmes') {
+    return pathname === ALARMS_PATH ? { title: 'Alarmes', back: '/telemetria' } : { title: 'Alarme', back: ALARMS_PATH }
+  }
   if (pathname === SHOWCASE_PATH) return { title: 'Showcase', back: '/settings' }
   const titles: Record<Destination, string> = {
     inicio: 'Início', telemetria: 'Telemetria', mapas: 'Mapas', ecu: 'ECU', ajustes: 'Configurações',

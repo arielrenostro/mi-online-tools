@@ -8,7 +8,7 @@ export type MapaAnalysisMode = 've_lambda' | 'coverage' | 'confidence'
 export type MapaTab = 'arquivo' | 've' | 'ignition' | 'lambda'
 export type DatalogTab = 'logs' | 'dashboard' | 'charts' | 'data' | 'dyno' | 'xy'
 
-export type TelemetryScreen = 'hub' | 'paineis' | 'gravacoes' | 'datalog'
+export type TelemetryScreen = 'hub' | 'paineis' | 'gravacoes' | 'datalog' | 'alarmes'
 
 export interface ChartPanel {
   type:    'panel'
