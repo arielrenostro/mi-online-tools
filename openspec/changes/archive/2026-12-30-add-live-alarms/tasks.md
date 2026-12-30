@@ -59,7 +59,7 @@ useAlarmStore: { alarms: AlarmDef[]; silenceSeconds: number
 
 As ações que devolvem `boolean` gravam antes de aplicar, como `commit` na `dashboardStore`.
 
-- [ ] 1.1 `summary.test.ts`:
+- [x] 1.1 `summary.test.ts`:
 
 ```ts
 const a = { id: 'a', name: '', description: '', enabled: true, severity: 'WARN', sound: true, durationSeconds: 10,
@@ -70,9 +70,9 @@ expect(summary({ ...a, durationSeconds: 0, conditions: [{ signal: 'RPM', operato
 expect(alarmTitle({ ...a, name: '  Pobre ' })).toBe('Pobre')
 ```
 
-- [ ] 1.2 `sanitize.test.ts`: `null`, `{}`, `'x'` → `[]`; um alarme válido passa igual (`toEqual`). Ao lado de um válido, cada um destes é descartado: sem `id`, `id` repetido, sem condições. Condição com operador desconhecido, `value` não finito ou `signal` vazio descarta o alarme inteiro (meia condição mudaria o sentido). `'Turbo Target'` vira `'Boost Target'`. Faltando: `enabled` e `sound` → `true`, `severity` → `'WARN'`, `durationSeconds` (ou negativo) → `0`, textos → `''`.
-- [ ] 1.3 `alarmStore.test.ts` (mock de `lsSet` como em `dashboardStore.test.ts`): `save` acrescenta e depois troca pelo id; `setEnabled` muda só o alarme; `remove` tira; `setSilenceSeconds(1000)` → 600, `(1)` → 5, `(NaN)` não muda; `hydrate({ alarms: 'x' })` → `[]` e 30; com `lsSet` falso, `save` devolve `false` e a lista não muda.
-- [ ] 1.4 `npm test -- alarm summary sanitize` falha; implementar; `npm test && npm run build`; commit `feat: store the live alarms`.
+- [x] 1.2 `sanitize.test.ts`: `null`, `{}`, `'x'` → `[]`; um alarme válido passa igual (`toEqual`). Ao lado de um válido, cada um destes é descartado: sem `id`, `id` repetido, sem condições. Condição com operador desconhecido, `value` não finito ou `signal` vazio descarta o alarme inteiro (meia condição mudaria o sentido). `'Turbo Target'` vira `'Boost Target'`. Faltando: `enabled` e `sound` → `true`, `severity` → `'WARN'`, `durationSeconds` (ou negativo) → `0`, textos → `''`.
+- [x] 1.3 `alarmStore.test.ts` (mock de `lsSet` como em `dashboardStore.test.ts`): `save` acrescenta e depois troca pelo id; `setEnabled` muda só o alarme; `remove` tira; `setSilenceSeconds(1000)` → 600, `(1)` → 5, `(NaN)` não muda; `hydrate({ alarms: 'x' })` → `[]` e 30; com `lsSet` falso, `save` devolve `false` e a lista não muda.
+- [x] 1.4 `npm test -- alarm summary sanitize` falha; implementar; `npm test && npm run build`; commit `feat: store the live alarms`.
 
 ## 2. Avaliador
 
@@ -96,7 +96,7 @@ export function createAlarmEngine(): AlarmEngine
 
 Regras que os testes não determinam sozinhos: o motor guarda a assinatura (`JSON.stringify`) de cada alarme e zera o estado, silêncio incluído, quando ela muda ou o alarme some ou é desligado; sem dados e lacuna zeram disparos e contagens mas não o silêncio; ao expirar o silêncio de um alarme ainda disparado, `firedAt` passa a ser o instante da expiração.
 
-- [ ] 2.1 `engine.test.ts`. Ajudante `alarm(id, conditions, extra)`; `at(t, values)` chama `evaluate` com os alarmes do caso e devolve os ids. Entre dois instantes com mais de 3000 ms, o teste avalia no meio (`run(from, to, values)` de 250 em 250 ms).
+- [x] 2.1 `engine.test.ts`. Ajudante `alarm(id, conditions, extra)`; `at(t, values)` chama `evaluate` com os alarmes do caso e devolve os ids. Entre dois instantes com mais de 3000 ms, o teste avalia no meio (`run(from, to, values)` de 250 em 250 ms).
   - `matches`: os seis operadores, na igualdade do limite; `=` com `0.1 + 0.2` contra `0.3` é verdadeiro; sinal ausente é falso, inclusive em `≠`.
   - duas condições: só dispara com as duas.
   - desligado nunca dispara.
@@ -107,7 +107,7 @@ Regras que os testes não determinam sozinhos: o motor guarda a assinatura (`JSO
   - urgência: `CRITICAL` antes de `WARN`; mesma severidade, o que disparou primeiro.
   - silêncio: `silence('a', 30000)` some com `a` e mantém `b`; segue sumido se parar e voltar antes de 30000; em 30000, verdadeiro, volta com `firedAt` 30000.
   - editar ou desligar o alarme limpa silêncio, contagem e permanência.
-- [ ] 2.2 Falha, implementar, `npm test && npm run build`; commit `feat: evaluate the live alarms`.
+- [x] 2.2 Falha, implementar, `npm test && npm run build`; commit `feat: evaluate the live alarms`.
 
 ## 3. Limites vindos de alarmes
 
@@ -124,7 +124,7 @@ setLimits(limits: SignalLimits): void   // notifica; `clear()` não apaga
 limits(): SignalLimits                  // {} no início
 ```
 
-- [ ] 3.1 Testes:
+- [x] 3.1 Testes:
 
 ```ts
 const one = (id, operator, value, extra = {}) => alarm(id, [{ signal: 'CLT', operator, value }], extra)
@@ -136,9 +136,9 @@ expect(alarmLimits([alarm('a', [{ signal: 'RPM', operator: '>', value: 1 }, { si
 // com options.redlineMax 6500 vale 6500; o INDICATOR continua 'normal'; sem valor, zones.highStart continua presente
 ```
 
-- [ ] 3.2 Falha, implementar. Em `readWidget`: `options.redlineMin ?? feed.limits()[signal]?.low`, idem alto.
-- [ ] 3.3 `EditorPreview`: `feed.setLimits(alarmLimits(useAlarmStore.getState().alarms))` ao criar o feed. `WidgetOptionsScreen.hint`: nos campos `redlineMin`/`redlineMax`, `do alarme: <valor com vírgula>` quando houver, senão `sem limite`.
-- [ ] 3.4 `npm test && npm run build`; commit `feat: draw the alarm limits on the dashboards`.
+- [x] 3.2 Falha, implementar. Em `readWidget`: `options.redlineMin ?? feed.limits()[signal]?.low`, idem alto.
+- [x] 3.3 `EditorPreview`: `feed.setLimits(alarmLimits(useAlarmStore.getState().alarms))` ao criar o feed. `WidgetOptionsScreen.hint`: nos campos `redlineMin`/`redlineMax`, `do alarme: <valor com vírgula>` quando houver, senão `sem limite`.
+- [x] 3.4 `npm test && npm run build`; commit `feat: draw the alarm limits on the dashboards`.
 
 ## 4. Som
 
@@ -159,8 +159,8 @@ export function createAlarmSound(makeContext?: () => AudioContext): AlarmSound
 
 Bipe de 0,12 s, 0,08 s entre bipes, 1 s de pausa entre ciclos (`setInterval`). `play(null)` e a troca param os osciladores já agendados. O contexto só é criado em `unlock` ou `play`; sem Web Audio, nada lança e `blocked()` é `true`. Ao criar, se houver `navigator.audioSession`, `type = 'transient'` (mistura com música).
 
-- [ ] 4.1 `sound.test.ts`, com contexto falso que conta `createOscillator().start/stop` e `vi.useFakeTimers()`: `WARN` agenda 2 bipes e, após um ciclo (1400 ms), mais 2; `CRITICAL` agenda 4; repetir `play` com a mesma chave não agenda nada; trocar a chave chama `stop` nos anteriores e agenda na hora; `play(null)` para e não agenda mais; contexto `suspended` → `blocked()` `true` com algo a tocar, `false` após `play(null)`; `unlock` chama `resume`; `makeContext` que lança → `play` não lança.
-- [ ] 4.2 Falha, implementar, `npm test && npm run build`; commit `feat: generate the alarm sound`.
+- [x] 4.1 `sound.test.ts`, com contexto falso que conta `createOscillator().start/stop` e `vi.useFakeTimers()`: `WARN` agenda 2 bipes e, após um ciclo (1400 ms), mais 2; `CRITICAL` agenda 4; repetir `play` com a mesma chave não agenda nada; trocar a chave chama `stop` nos anteriores e agenda na hora; `play(null)` para e não agenda mais; contexto `suspended` → `blocked()` `true` com algo a tocar, `false` após `play(null)`; `unlock` chama `resume`; `makeContext` que lança → `play` não lança.
+- [x] 4.2 Falha, implementar, `npm test && npm run build`; commit `feat: generate the alarm sound`.
 
 ## 5. Controlador
 
@@ -183,14 +183,14 @@ export function createAlarmController(deps: {
 
 `tick`: avalia `live() ? feed.values() : null`; `setFlags` com os sinais das condições dos ativos, só quando diferirem de `feed.flags()` (o próprio `setFlags` notifica e chama `tick` de novo); `setLimits` só quando a referência de `alarms()` muda; `sound.play` com o primeiro ativo que tem som; `publish` só quando ids, `firedAt`, alarme ou `soundBlocked` mudam. `start`: tica já, a cada 250 ms e a cada aviso do feed; devolve a limpeza (que cala o som).
 
-- [ ] 5.1 `controller.test.ts`, com `createFeed(row => row)`, som falso e relógio manual:
+- [x] 5.1 `controller.test.ts`, com `createFeed(row => row)`, som falso e relógio manual:
   - frame que satisfaz publica o alarme, marca os sinais das duas condições e toca;
   - `live()` falso publica `[]`, sem marcas, `play(null)`;
   - alarme sem som aparece mas `play` recebe o próximo com som;
   - `silence` publica sem ele, tira as marcas na hora e a faixa (`feed.limits()`) continua;
   - `publish` não é repetido por frames sem mudança;
   - `start()` seguido da limpeza não deixa timer (`vi.getTimerCount() === 0`).
-- [ ] 5.2 Falha, implementar, `npm test && npm run build`; commit `feat: drive the alarms from live data`.
+- [x] 5.2 Falha, implementar, `npm test && npm run build`; commit `feat: drive the alarms from live data`.
 
 ## 6. Cartões sobre qualquer tela
 
@@ -200,9 +200,9 @@ export function createAlarmController(deps: {
 
 **Produces:** `export function SeverityIcon({ severity, className }: { severity: Severity; className?: string })` — `WARN` âmbar (`text-warning`) com `warning`, `CRITICAL` (`text-danger`) com `alert`.
 
-- [ ] 6.1 `AlarmHost`: instancia o controlador uma vez e o inicia em `useEffect`; qualquer gesto (`bindUnlock`, captura no `document`) chama `sound.unlock()`; `visibilitychange` para visível chama `unlock` e `tick`. Cartões com `role="alert"`, texto grande (`text-lg`), descrição senão `alarmTitle`, fundo na cor da severidade, "Silenciar" com alvo de 48 px, e "Toque para ativar o som" quando `soundBlocked` e o alarme tem som. Sem ativos, renderiza `null`.
-- [ ] 6.2 `AppShell`: `<AlarmHost />` logo após a barra de título (ou o enchimento da tela cheia), dentro de um `div` `relative z-[80] h-0`; a pilha é `absolute inset-x-0 top-0 max-h-[75dvh] overflow-auto`, sem bloquear toques fora dos cartões (`pointer-events-none` na pilha, `auto` no cartão). z-80 fica acima de diálogos (50) e toasts (60) e abaixo da atualização (90).
-- [ ] 6.3 `npm test && npm run build`; commit `feat: show the triggered alarms on every screen`.
+- [x] 6.1 `AlarmHost`: instancia o controlador uma vez e o inicia em `useEffect`; qualquer gesto (`bindUnlock`, captura no `document`) chama `sound.unlock()`; `visibilitychange` para visível chama `unlock` e `tick`. Cartões com `role="alert"`, texto grande (`text-lg`), descrição senão `alarmTitle`, fundo na cor da severidade, "Silenciar" com alvo de 48 px, e "Toque para ativar o som" quando `soundBlocked` e o alarme tem som. Sem ativos, renderiza `null`.
+- [x] 6.2 `AppShell`: `<AlarmHost />` logo após a barra de título (ou o enchimento da tela cheia), dentro de um `div` `relative z-[80] h-0`; a pilha é `absolute inset-x-0 top-0 max-h-[75dvh] overflow-auto`, sem bloquear toques fora dos cartões (`pointer-events-none` na pilha, `auto` no cartão). z-80 fica acima de diálogos (50) e toasts (60) e abaixo da atualização (90).
+- [x] 6.3 `npm test && npm run build`; commit `feat: show the triggered alarms on every screen`.
 
 ## 7. Telas, navegação e ajuste
 
@@ -224,7 +224,7 @@ export function toDraft(alarm?: AlarmDef): AlarmDraft   // sem alarme: padrões 
 export function fromDraft(draft: AlarmDraft, id: string): AlarmDef | string   // string = mensagem de erro
 ```
 
-- [ ] 7.1 Testes:
+- [x] 7.1 Testes:
 
 ```ts
 const d = toDraft()
@@ -242,17 +242,17 @@ expect(screenInfo(ALARMS_PATH)).toEqual({ title: 'Alarmes', back: '/telemetria' 
 expect(screenInfo(alarmPath('a'))).toEqual({ title: 'Alarme', back: ALARMS_PATH })
 ```
 
-- [ ] 7.2 Falha, implementar `draft.ts` e a navegação.
-- [ ] 7.3 Rotas e quarto cartão: `icon="alarm"`, título "Alarmes", descrição "Avisos na tela e por som".
-- [ ] 7.4 `AlarmsPage`: ordem de criação; linha com `SeverityIcon`, `alarmTitle`, `Switch` (`setEnabled`), "Apagar" com confirmação; tocar na linha abre o editor; "Novo alarme"; vazia usa `EmptyState`. Espera `isRestoring`.
-- [ ] 7.5 `AlarmEditorPage`: nome, descrição, "Ligado", severidade (`Warn`/`Crítico`), "Tocar som", "Duração mínima (s)", condições (sinal de `DISPLAY_SIGNAL_DEFS`, operador, valor com a unidade ao lado, remover, "Adicionar condição"), "Salvar" e "Descartar". Título da tela: `alarmTitle` do salvo, ou "Alarme". Bloqueio de saída, `beforeunload`, espera da restauração, id inexistente e volta à lista como em `DashboardEditorPage`; `fromDraft` com erro ou `save` falso ficam na tela e avisam.
-- [ ] 7.6 `AlarmPanel` em Ajustes, no padrão de `GraphWindowPanel`: seção "Alarmes", campo "Silenciar por", sufixo "s (5 a 600)".
-- [ ] 7.7 `npm test && npm run build`. No navegador a 360 px, com o simulador: criar um alarme que dispare, ver o cartão em Painéis, Mapas, Ajustes e em tela cheia; silenciar e ver voltar; faixa no gauge; editar, descartar, apagar; reload preserva. Commit `feat: add the alarm screens`.
+- [x] 7.2 Falha, implementar `draft.ts` e a navegação.
+- [x] 7.3 Rotas e quarto cartão: `icon="alarm"`, título "Alarmes", descrição "Avisos na tela e por som".
+- [x] 7.4 `AlarmsPage`: ordem de criação; linha com `SeverityIcon`, `alarmTitle`, `Switch` (`setEnabled`), "Apagar" com confirmação; tocar na linha abre o editor; "Novo alarme"; vazia usa `EmptyState`. Espera `isRestoring`.
+- [x] 7.5 `AlarmEditorPage`: nome, descrição, "Ligado", severidade (`Warn`/`Crítico`), "Tocar som", "Duração mínima (s)", condições (sinal de `DISPLAY_SIGNAL_DEFS`, operador, valor com a unidade ao lado, remover, "Adicionar condição"), "Salvar" e "Descartar". Título da tela: `alarmTitle` do salvo, ou "Alarme". Bloqueio de saída, `beforeunload`, espera da restauração, id inexistente e volta à lista como em `DashboardEditorPage`; `fromDraft` com erro ou `save` falso ficam na tela e avisam.
+- [x] 7.6 `AlarmPanel` em Ajustes, no padrão de `GraphWindowPanel`: seção "Alarmes", campo "Silenciar por", sufixo "s (5 a 600)".
+- [x] 7.7 `npm test && npm run build`. No navegador a 360 px, com o simulador: criar um alarme que dispare, ver o cartão em Painéis, Mapas, Ajustes e em tela cheia; silenciar e ver voltar; faixa no gauge; editar, descartar, apagar; reload preserva. Commit `feat: add the alarm screens`.
 
 ## 8. Specs, documentação e verificação
 
 **Files:** Modify `specs/live-roadmap.md`, `CLAUDE.md`, `frontend/CLAUDE.md`, `openspec/specs/{app-shell,app-settings,session-persistence,live-dashboard,live-dashboard-editing}/spec.md` conforme os deltas; create `openspec/specs/live-alarms/spec.md`.
 
-- [ ] 8.1 Aplicar os deltas com `openspec-sync-specs`. Roadmap: E7 implementado, a validar. Índice do `CLAUDE.md`: capability `live-alarms`. `frontend/CLAUDE.md`: avaliador, camada de avisos e `miot:alarms`.
-- [ ] 8.2 `openspec validate add-live-alarms`; `npm test && npm run build`; commit `docs: describe the live alarms`.
-- [ ] 8.3 Usuário valida no iPhone e no Android: som, som com a chave de silencioso, música e navegação continuando, "Toque para ativar o som" após reload. Arquivar a change só depois.
+- [x] 8.1 Aplicar os deltas com `openspec-sync-specs`. Roadmap: E7 implementado, a validar. Índice do `CLAUDE.md`: capability `live-alarms`. `frontend/CLAUDE.md`: avaliador, camada de avisos e `miot:alarms`.
+- [x] 8.2 `openspec validate add-live-alarms`; `npm test && npm run build`; commit `docs: describe the live alarms`.
+- [x] 8.3 Usuário valida no iPhone e no Android: som, som com a chave de silencioso, música e navegação continuando, "Toque para ativar o som" após reload. Arquivar a change só depois.
