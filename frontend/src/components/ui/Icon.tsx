@@ -16,6 +16,8 @@ const PATHS = {
   share:      'M12 15V4M8 8l4-4 4 4M5 13v6h14v-6',
   trash:      'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   alert:      'M12 5v9M12 18h.01',
+  warning:    'M12 4l9 16H3zM12 10v4M12 17h.01',
+  alarm:      'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4',
 }
 
 export type IconName = keyof typeof PATHS

@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { DatalogPage } from '@/pages/DatalogPage'
 import { ToastHost } from '@/components/ToastHost'
 import { BusyHost } from '@/components/BusyHost'
+import { AlarmHost } from '@/features/live/alarms/AlarmHost'
 import { useImmersive } from '@/hooks/useImmersive'
 import { useAutoHideChrome } from '@/hooks/useAutoHideChrome'
 import { useUIStore } from '@/store/uiStore'
@@ -46,6 +47,7 @@ export function AppShell() {
           // Faz o papel da barra de título contra o blur do iOS; precisa pintar ao menos o ponto 4px abaixo do topo.
           ? <div aria-hidden className="sticky top-0 z-10 h-[calc(env(safe-area-inset-top)+6px)] flex-shrink-0 bg-surface" />
           : <TitleBar onFullscreen={enter} />}
+        <AlarmHost />
         <main className="min-h-0 flex-1 overflow-auto">
           {(datalogVisited || onDatalog) && <DatalogPage visible={onDatalog} />}
           <Outlet context={{ immersive, exitImmersive: exit, chromeHidden: chrome.hidden, revealChrome: chrome.reveal } satisfies ShellContext} />
