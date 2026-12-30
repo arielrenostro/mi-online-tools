@@ -47,6 +47,7 @@ dependências e tipos TypeScript não são duplicados como spec — são derivá
 | `live-connection` | Tela ECU: conexão com a ponte ESP32, busca e pareamento da Master, ajuda de conexão, tela ligada, simulador |
 | `live-telemetry` | Handshake `#D50`/`#D01`/`#D00`, quadros da Master, lista de sinais ao vivo, detalhes da conexão |
 | `live-dashboard` | Painéis: grades de widgets (valor, gauge, barra, gráfico, indicador), painéis padrão, deslizar, sem dados, showcase |
+| `live-dashboard-editing` | Lista de painéis (criar, renomear, reordenar, apagar) e editor (widgets, grade, salvar/descartar) |
 | `live-recording` | Gravação do datalog ao vivo: controles, automático, continuidade, formato do CSV |
 | `live-phase` | Tela ECU: leitura e inversão da fase do motor (única escrita na ECU, sem gravar na memória) |
 | `pwa` | App instalável (manifest), service worker offline, atualização automática, cache dos arquivos de update |

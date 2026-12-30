@@ -3,7 +3,8 @@
 Levantamento geral feito em 2026-12-29. Cada entrega passa pela própria análise antes de ser
 implementada. O E1 (spec `live-connection`), o E2 (spec `live-telemetry`), o E3, o E4 (spec `live-dashboard`,
 que substituiu o painel do E3), o E5 (spec `live-recording`) e o E8 (spec `live-phase`) estão
-implementados e validados; E6 e E7 não começaram.
+implementados e validados. O E6 (spec `live-dashboard-editing`) está implementado e falta validar no
+celular; o E7 não começou.
 
 ## Objetivo
 
@@ -91,6 +92,13 @@ Implementado (specs `live-recording` e `datalog-recordings`, tela Gravações em
 - Gravação em intervalos curtos, para não perder o log se o app fechar.
 - Mesmo cabeçalho CSV, com tokens crus, e nome próprio (`master_log_AAAAMMDD_HHmmss.csv`).
 - Lista dos logs gravados, com compartilhar e excluir (`datalog-management`).
+
+### E6 — Editor de painéis
+
+Referência: capabilities `dashboard-management` e `dashboard-editing` do `mi-dashboard-android`.
+
+Implementado (spec `live-dashboard-editing`): lista por orientação e editor próprio, com os painéis
+gravados no aparelho. Sem arrastar widgets; limite de alerta em branco fica sem limite até o E7.
 
 ### E7 — Alarmes
 
