@@ -168,3 +168,11 @@ switch, off by default, kept across reloads (see `live-recording`).
 #### Scenario: Turning it on
 - **WHEN** the user turns it on and reloads the app
 - **THEN** it is still on
+
+### Requirement: Build date and time
+Every build SHALL record when it was compiled, and the Configurações screen SHALL show it as the
+last element of the screen ("Compilado em dd/mm/aaaa, hh:mm:ss", in the device's time zone).
+
+#### Scenario: Checking which version is running
+- **WHEN** the user scrolls to the end of the Configurações screen
+- **THEN** the date and time of the running build are shown

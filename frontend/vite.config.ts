@@ -4,6 +4,8 @@ import path from 'path'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  // Momento da compilação, exibido no fim de Ajustes (no `npm run dev`, o momento em que o servidor subiu).
+  define: { __BUILD_TIME__: JSON.stringify(new Date().toISOString()) },
   plugins: [
     react(),
     VitePWA({
