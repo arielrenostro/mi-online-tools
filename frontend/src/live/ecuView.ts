@@ -26,23 +26,8 @@ const SIMULATOR_STEPS: EcuStep[] = ['off', 'bridge', 'replaced', 'incompatible',
 
 /** O que a tela ECU mostra em cada estado: um passo por vez, sem ações que não valem nele. */
 export function ecuView(input: EcuInput) {
-  const { bridge, pairing, pairReply, simulating } = input
+  const { pairing, pairReply, simulating } = input
   const step = stepOf(input)
-  const who = bridge?.device?.name || bridge?.device?.address
-  const to = (preposition: string) => (who ? ` ${preposition} ${who}` : '')
-
-  const titles: Record<EcuStep, string | null> = {
-    off:          'Desconectado',
-    bridge:       'Conectando à ponte',
-    replaced:     'Outro aparelho assumiu a ponte',
-    incompatible: 'Versões incompatíveis',
-    idle:         'Nenhuma Master conectada',
-    scanning:     'Buscando dispositivos',
-    connecting:   `Conectando${to('a')}`,
-    pairing:      `Pareando${to('com')}`,
-    reconnecting: `Reconectando${to('a')}`,
-    connected:    null, // o título segue a conversa com a Master (`statusLabel`)
-  }
   const exits: Partial<Record<EcuStep, EcuExit>> = {
     off: 'connect', bridge: 'cancelBridge', replaced: 'reconnect', connecting: 'cancelMaster',
     // Com o pedido na tela, quem desiste é o cartão de pareamento.
@@ -52,7 +37,6 @@ export function ecuView(input: EcuInput) {
 
   return {
     step,
-    title: titles[step],
     exit:  exits[step] ?? null,
     leave,
     devices: step === 'idle' || step === 'scanning',

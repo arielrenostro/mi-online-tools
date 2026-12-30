@@ -57,7 +57,7 @@ export default function PaineisPage() {
       )}
       {stale && (
         <p role="status" className="flex flex-shrink-0 flex-wrap items-center justify-center gap-x-3 bg-warning/15 px-3 py-1 text-center text-sm text-warning">
-          {connected ? text : `ECU desconectada · ${text}`}
+          {text}
           {!connected && <Link to="/ecu" className="font-medium underline">Conectar na ECU</Link>}
         </p>
       )}

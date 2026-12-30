@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { IDLE_STATUS, type MasterStatus } from './master/session'
 import type { BridgeStateName } from './protocol'
-import { connectionState, bytesPerSecond, formatBytes, statusLabel } from './status'
+import { connectionState, bytesPerSecond, formatBytes, linkRows, statusLabel } from './status'
 
 const open = (state: BridgeStateName) => ({ link: 'open' as const, bridge: { type: 'state' as const, version: 1, state } })
 const streaming: MasterStatus = { phase: 'streaming', noData: false, ecu: 'ME7.4.4' }
@@ -29,7 +29,8 @@ describe('statusLabel', () => {
 
   it('descreve a ponte e a Master', () => {
     expect(statusLabel({ link: 'connecting', bridge: null }, IDLE_STATUS)?.text).toBe('Conectando à ponte')
-    expect(statusLabel(open('idle'), IDLE_STATUS)).toEqual({ text: 'Nenhuma Master conectada', tone: 'idle' })
+    expect(statusLabel(open('idle'), IDLE_STATUS)).toEqual({ text: 'Ponte ok · sem Master', tone: 'bridge' })
+    expect(statusLabel({ link: 'open', bridge: null }, IDLE_STATUS)?.text).toBe('Conectando à ponte')
     expect(statusLabel(open('reconnecting'), IDLE_STATUS)?.tone).toBe('warn')
     expect(statusLabel(open('connected'), streaming)).toEqual({ text: 'Conectado · ME7.4.4', tone: 'ok' })
     expect(statusLabel(open('connected'), { ...streaming, noData: true })?.text).toBe('Sem dados')
@@ -43,6 +44,44 @@ describe('connectionState', () => {
     expect(connectionState({ text: '', tone: 'busy' })).toBe('busy')
     expect(connectionState({ text: '', tone: 'ok' })).toBe('connected')
     expect(connectionState({ text: '', tone: 'warn' })).toBe('attention')
-    expect(connectionState({ text: '', tone: 'idle' })).toBe('off')
+    expect(connectionState({ text: '', tone: 'bridge' })).toBe('bridge')
+  })
+})
+
+describe('linkRows', () => {
+  const rows = (snapshot: Parameters<typeof linkRows>[0], master = IDLE_STATUS) =>
+    linkRows(snapshot, master).map(r => [r.text, r.mark])
+  const waiting = ['Aguardando a ponte', 'off']
+  const up = ['Conectada', 'connected']
+  const named = (state: BridgeStateName) =>
+    ({ link: 'open' as const, bridge: { ...open(state).bridge, device: { address: 'AA:BB', name: 'MI' } } })
+
+  it.each([
+    ['off', 'Desconectada', 'off'],
+    ['connecting', 'Conectando…', 'busy'],
+    ['open', 'Conectando…', 'busy'],
+    ['replaced', 'Outro aparelho assumiu', 'attention'],
+    ['incompatible', 'Versão incompatível', 'attention'],
+  ] as const)('sem a ponte (%s), a Master aguarda', (link, text, mark) => {
+    expect(rows({ link, bridge: null })).toEqual([[text, mark], waiting])
+  })
+
+  it.each([
+    ['idle', 'Nenhuma conectada', 'off'],
+    ['scanning', 'Buscando dispositivos', 'busy'],
+    ['connecting', 'Conectando a MI', 'busy'],
+    ['pairing', 'Pareando com MI', 'busy'],
+    ['reconnecting', 'Reconectando a MI', 'attention'],
+  ] as const)('com a ponte em %s, diz o que acontece com a Master', (state, text, mark) => {
+    expect(rows(named(state))).toEqual([up, [text, mark]])
+  })
+
+  it.each([
+    [streaming, 'Conectado · ME7.4.4', 'connected'],
+    [{ ...streaming, noData: true }, 'Sem dados', 'attention'],
+    [{ ...streaming, phase: 'identifying' as const }, 'Identificando a ECU', 'busy'],
+    [{ ...streaming, phase: 'stopping' as const }, 'Desconectando', 'busy'],
+  ])('com a Master no link, segue a conversa com a ECU (%#)', (master, text, mark) => {
+    expect(rows(named('connected'), master)).toEqual([up, [text, mark]])
   })
 })

@@ -24,10 +24,10 @@ function ConnectedDetails() {
 }
 
 /** O único lugar da tela que diz em que pé a conexão está e que a controla. */
-export function StateCard({ step, title, exit, leave }: {
-  step: EcuStep; title: string | null; exit: EcuExit | null; leave: EcuLeave[]
+export function StateCard({ step, exit, leave }: {
+  step: EcuStep; exit: EcuExit | null; leave: EcuLeave[]
 }) {
-  const { state, text } = useConnectionStatus()
+  const { rows } = useConnectionStatus()
   const retryIn   = useLiveStore(s => s.bridge?.retry_in_ms)
   const errorCode = useLiveStore(s => s.errorCode)
   const { start, cancel, disconnect } = useLiveStore.getState()
@@ -37,16 +37,19 @@ export function StateCard({ step, title, exit, leave }: {
 
   return (
     <section aria-label="Estado da conexão" className="flex flex-col gap-3 rounded-card border border-surface-line bg-surface-elevated p-4">
-      <div className="flex items-center gap-3">
-        {state !== 'off' && <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center [&>span]:scale-150"><StatusMark state={state} /></span>}
-        <div className="min-w-0">
-          <h2 role="status" className="text-base font-medium text-ink">{title ?? text}</h2>
-          {step === 'connected' && <ConnectedDetails />}
-          {step === 'reconnecting' && retryIn !== undefined && (
-            <p className="text-sm text-ink-label">Nova tentativa em {Math.ceil(retryIn / 1000)} s</p>
-          )}
-        </div>
-      </div>
+      <ul role="status" className="flex flex-col gap-2">
+        {rows.map(({ name, text, mark }) => (
+          <li key={name} className="flex items-center gap-3">
+            <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center [&>span]:scale-125"><StatusMark state={mark} /></span>
+            <span className="w-16 flex-shrink-0 text-sm text-ink-label">{name}</span>
+            <span className="min-w-0 text-base font-medium text-ink">{text}</span>
+          </li>
+        ))}
+      </ul>
+      {step === 'connected' && <ConnectedDetails />}
+      {step === 'reconnecting' && retryIn !== undefined && (
+        <p className="text-sm text-ink-label">Nova tentativa em {Math.ceil(retryIn / 1000)} s</p>
+      )}
       {step === 'replaced' && <p className="text-sm text-ink-secondary">A ponte atende um aparelho por vez.</p>}
       {step === 'incompatible' && <p className="text-sm text-ink-secondary">Atualize o firmware da ponte ou o app.</p>}
       {errorCode && <p role="alert" className="text-sm text-warning">{errorMessage(errorCode)}</p>}

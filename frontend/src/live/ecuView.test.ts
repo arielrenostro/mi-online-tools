@@ -9,24 +9,24 @@ const open = (state: BridgeStateName, extra: Partial<EcuInput> = {}): EcuInput =
 const request: PairRequestEvent = { type: 'pair_request', kind: 'pin', address: 'AA:BB', timeout_ms: 60000 }
 
 const summary = (input: EcuInput) => {
-  const { step, title, exit, leave, devices, pairing, phase, simulator, help } = ecuView(input)
-  return { step, title, exit, leave, devices, pairing: pairing !== null, phase, simulator, help }
+  const { step, exit, leave, devices, pairing, phase, simulator, help } = ecuView(input)
+  return { step, exit, leave, devices, pairing: pairing !== null, phase, simulator, help }
 }
 const nothing = { exit: null, leave: [], devices: false, pairing: false, phase: false, simulator: null, help: false }
 const both = ['disconnect', 'forget']
 
 describe('ecuView', () => {
   it.each([
-    ['off',          base,                                  { title: 'Desconectado', exit: 'connect', simulator: 'offer', help: true }],
-    ['bridge',       { ...base, link: 'connecting' },       { title: 'Conectando à ponte', exit: 'cancelBridge', simulator: 'offer', help: true }],
-    ['replaced',     { ...base, link: 'replaced' },         { title: 'Outro aparelho assumiu a ponte', exit: 'reconnect', simulator: 'offer' }],
-    ['incompatible', { ...base, link: 'incompatible' },     { title: 'Versões incompatíveis', simulator: 'offer' }],
-    ['idle',         open('idle'),                          { title: 'Nenhuma Master conectada', devices: true, simulator: 'offer' }],
-    ['scanning',     open('scanning'),                      { title: 'Buscando dispositivos', devices: true }],
-    ['connecting',   open('connecting'),                    { title: 'Conectando a Master', exit: 'cancelMaster' }],
-    ['pairing',      open('pairing', { pairing: request }), { title: 'Pareando com Master', pairing: true }],
-    ['reconnecting', open('reconnecting'),                  { title: 'Reconectando a Master', leave: both }],
-    ['connected',    open('connected'),                     { title: null, leave: both, phase: true }],
+    ['off',          base,                                  { exit: 'connect', simulator: 'offer', help: true }],
+    ['bridge',       { ...base, link: 'connecting' },       { exit: 'cancelBridge', simulator: 'offer', help: true }],
+    ['replaced',     { ...base, link: 'replaced' },         { exit: 'reconnect', simulator: 'offer' }],
+    ['incompatible', { ...base, link: 'incompatible' },     { simulator: 'offer' }],
+    ['idle',         open('idle'),                          { devices: true, simulator: 'offer' }],
+    ['scanning',     open('scanning'),                      { devices: true }],
+    ['connecting',   open('connecting'),                    { exit: 'cancelMaster' }],
+    ['pairing',      open('pairing', { pairing: request }), { pairing: true }],
+    ['reconnecting', open('reconnecting'),                  { leave: both }],
+    ['connected',    open('connected'),                     { leave: both, phase: true }],
   ] as [string, EcuInput, object][])('passo %s', (step, input, expected) => {
     expect(summary(input)).toEqual({ ...nothing, step, ...expected })
   })

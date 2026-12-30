@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { bytesPerSecond, connectionState, statusLabel } from '@/live/status'
+import { bytesPerSecond, connectionState, linkRows, statusLabel } from '@/live/status'
 import { useLiveStore } from '@/store/liveStore'
 import { useTelemetryStore } from '@/store/telemetryStore'
 
@@ -15,7 +15,8 @@ export function useConnectionStatus() {
   const connected = link === 'open' && bridge?.state === 'connected'
   return {
     state:     connectionState(label),
-    text:      label?.text ?? 'Desconectado',
+    text:      label?.text ?? 'Sem ponte',
+    rows:      linkRows({ link, bridge }, { phase, noData, ecu }),
     connected,
     device:    connected ? bridge.device?.name || bridge.device?.address : undefined,
   }

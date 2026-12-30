@@ -24,7 +24,7 @@ export default function EcuPage() {
 
   return (
     <div className="mx-auto flex max-w-md flex-col gap-4 p-4">
-      <StateCard step={view.step} title={view.title} exit={view.exit} leave={view.leave} />
+      <StateCard step={view.step} exit={view.exit} leave={view.leave} />
       {view.devices && <DeviceSearch scanning={view.step === 'scanning'} />}
       {view.pairing && request && (
         <PairingPanel key={`${request.kind}-${request.address}-${request.code ?? ''}`}
