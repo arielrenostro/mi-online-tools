@@ -32,7 +32,7 @@ Master  <-- Bluetooth SPP -->  ESP32  <-- WiFi / wss -->  app (PWA)
 
 1. Abra o app com internet e instale-o no aparelho; depois disso ele funciona offline
 2. Entre na rede WiFi `Master Injection WiFi Bridge`
-3. Instale o certificado da ponte, uma vez só (a própria tela mostra o passo a passo para iPhone e Android)
+3. Instale o certificado da ponte, uma vez só (a própria tela mostra o passo a passo para iPhone, Android e computador)
 4. Na tela "ECU", busque a Master, conecte e faça o pareamento
 
 ## Stack
