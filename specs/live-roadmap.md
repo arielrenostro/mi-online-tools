@@ -3,7 +3,8 @@
 Levantamento geral feito em 2026-12-29. Cada entrega passa pela própria análise antes de ser
 implementada. O E1 (spec `live-connection`), o E2 (spec `live-telemetry`), o E3, o E4 (spec `live-dashboard`,
 que substituiu o painel do E3), o E5 (spec `live-recording`), o E6 (spec `live-dashboard-editing`) e o
-E8 (spec `live-phase`) estão implementados e validados; o E7 não começou.
+E8 (spec `live-phase`) estão implementados e validados; o E7 (spec `live-alarms`) está implementado e
+falta validar no celular.
 
 ## Objetivo
 
@@ -103,6 +104,10 @@ gravados no aparelho. Sem arrastar widgets; limite de alerta em branco fica sem 
 
 Não estava no pedido original. Entrou porque o painel do Android usa os alarmes para desenhar as
 faixas de limite.
+
+Implementado como no Android (spec `live-alarms`): condições combinadas, severidade, som, duração
+mínima e silêncio, na tela Alarmes em Telemetria. Falta validar no celular o som, o modo silencioso e
+a mistura com música. Não há som com o app em segundo plano ou com a tela bloqueada.
 
 ### E8 — Fase do motor
 
