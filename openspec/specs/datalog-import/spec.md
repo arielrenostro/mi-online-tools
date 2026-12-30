@@ -83,17 +83,17 @@ The Logs tab and Datalog screen SHALL be reachable and usable without any map ev
 - **THEN** the user can still import logs, and the Logs tab reflects them normally
 
 ### Requirement: Logs tab sections
-The Logs tab SHALL contain only the log import area and the list of imported logs. It SHALL NOT host
-the filter (see `datalog-filter`), the correction generation action (see `correction-runs`) or the
-engine constants (see `app-settings`).
+The Logs tab SHALL contain only the log import area, the list of imported logs and the list of
+recordings (see `datalog-recordings`). It SHALL NOT host the filter (see `datalog-filter`), the
+correction generation action (see `correction-runs`) or the engine constants (see `app-settings`).
 
 #### Scenario: Logs tab with logs loaded
 - **WHEN** the user opens the Logs tab with one or more logs imported
 - **THEN** the import area and the log list are shown, with no filter panel and no Constantes section
 
 #### Scenario: Logs tab with nothing loaded
-- **WHEN** the user opens the Logs tab before importing anything
-- **THEN** the import area and an empty-state message are shown
+- **WHEN** the user opens the Logs tab before importing or recording anything
+- **THEN** the import area and an empty-state message are shown, with no recordings block
 
 ### Requirement: Gear signal from the trailing "0" column
 Importing a datalog CSV SHALL read the gear (Marcha) from the last column whose header is named `0`
