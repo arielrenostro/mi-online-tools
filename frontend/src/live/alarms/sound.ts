@@ -9,6 +9,15 @@ const GAP_S = 0.08
 const PAUSE_S = 1
 const VOLUME = 0.8
 
+/** No toque, `pointerdown` não conta como gesto do usuário: o navegador só libera no fim do toque. */
+const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']
+
+/** Libera o áudio em qualquer gesto, antes de a tela tratá-lo. Devolve a limpeza. */
+export function bindUnlock(target: EventTarget, unlock: () => void): () => void {
+  GESTURES.forEach(type => target.addEventListener(type, unlock, { capture: true }))
+  return () => GESTURES.forEach(type => target.removeEventListener(type, unlock, { capture: true }))
+}
+
 export interface AlarmSound {
   /** `null` cala. A mesma chave não reinicia o ciclo; outra corta e começa já. */
   play(next: { key: string; severity: Severity } | null): void

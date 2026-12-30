@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Icon } from '@/components/ui/Icon'
 import { createAlarmController } from '@/live/alarms/controller'
-import { createAlarmSound } from '@/live/alarms/sound'
+import { bindUnlock, createAlarmSound } from '@/live/alarms/sound'
 import { alarmTitle } from '@/live/alarms/summary'
 import { now } from '@/live/dashboard/clock'
 import { liveFeed } from '@/live/dashboard/liveFeed'
@@ -34,16 +34,15 @@ export function AlarmHost() {
   useEffect(() => {
     const stop = controller.start()
     // O navegador só libera o áudio dentro de um toque, e o iOS o suspende ao sair do app.
-    const unlock = () => sound.unlock()
+    const offUnlock = bindUnlock(document, () => sound.unlock())
     const onVisible = () => {
       if (document.visibilityState !== 'visible') return
       sound.unlock()
       controller.tick()
     }
-    document.addEventListener('pointerdown', unlock, true)
     document.addEventListener('visibilitychange', onVisible)
     return () => {
-      document.removeEventListener('pointerdown', unlock, true)
+      offUnlock()
       document.removeEventListener('visibilitychange', onVisible)
       stop()
     }

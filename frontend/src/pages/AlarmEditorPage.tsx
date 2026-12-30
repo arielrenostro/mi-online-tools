@@ -59,7 +59,8 @@ function ConditionFields({ condition, onChange, onRemove }: {
             {OPERATORS.map(o => <option key={o} value={o}>{o}</option>)}
           </Select>
         </div>
-        <TextField aria-label="Valor" inputMode="decimal" placeholder="valor" value={condition.value}
+        {/* `text`: o teclado decimal do iPhone não tem o sinal de menos, e há sinais negativos. */}
+        <TextField aria-label="Valor" inputMode="text" placeholder="valor" value={condition.value}
                    onChange={e => onChange({ ...condition, value: e.target.value })} />
         {unit && <span className="flex-shrink-0 text-sm text-ink-label">{unit}</span>}
       </div>

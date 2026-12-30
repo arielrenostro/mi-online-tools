@@ -200,7 +200,7 @@ export function createAlarmController(deps: {
 
 **Produces:** `export function SeverityIcon({ severity, className }: { severity: Severity; className?: string })` — `WARN` âmbar (`text-warning`) com `warning`, `CRITICAL` (`text-danger`) com `alert`.
 
-- [ ] 6.1 `AlarmHost`: instancia o controlador uma vez e o inicia em `useEffect`; `pointerdown` (captura, no `document`) chama `sound.unlock()`; `visibilitychange` para visível chama `unlock` e `tick`. Cartões com `role="alert"`, texto grande (`text-lg`), descrição senão `alarmTitle`, fundo na cor da severidade, "Silenciar" com alvo de 48 px, e "Toque para ativar o som" quando `soundBlocked` e o alarme tem som. Sem ativos, renderiza `null`.
+- [ ] 6.1 `AlarmHost`: instancia o controlador uma vez e o inicia em `useEffect`; qualquer gesto (`bindUnlock`, captura no `document`) chama `sound.unlock()`; `visibilitychange` para visível chama `unlock` e `tick`. Cartões com `role="alert"`, texto grande (`text-lg`), descrição senão `alarmTitle`, fundo na cor da severidade, "Silenciar" com alvo de 48 px, e "Toque para ativar o som" quando `soundBlocked` e o alarme tem som. Sem ativos, renderiza `null`.
 - [ ] 6.2 `AppShell`: `<AlarmHost />` logo após a barra de título (ou o enchimento da tela cheia), dentro de um `div` `relative z-[80] h-0`; a pilha é `absolute inset-x-0 top-0 max-h-[75dvh] overflow-auto`, sem bloquear toques fora dos cartões (`pointer-events-none` na pilha, `auto` no cartão). z-80 fica acima de diálogos (50) e toasts (60) e abaixo da atualização (90).
 - [ ] 6.3 `npm test && npm run build`; commit `feat: show the triggered alarms on every screen`.
 

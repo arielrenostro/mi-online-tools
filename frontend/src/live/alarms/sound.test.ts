@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createAlarmSound } from './sound'
+import { bindUnlock, createAlarmSound } from './sound'
 
 function fakeContext(state = 'running') {
   const beeps: { start: number; frequency: number; stopped: number }[] = []
@@ -81,5 +81,19 @@ describe('createAlarmSound', () => {
     expect(() => { sound.unlock(); sound.play(warn) }).not.toThrow()
     expect(sound.blocked()).toBe(true)
     sound.play(null)
+  })
+})
+
+describe('bindUnlock', () => {
+  // No toque, `pointerdown` não conta como gesto do usuário: o navegador só libera no fim do toque.
+  it.each(['pointerup', 'touchend', 'click', 'keydown'])('%s libera o áudio, e a limpeza desliga', type => {
+    const target = new EventTarget()
+    const unlock = vi.fn()
+    const off = bindUnlock(target, unlock)
+    target.dispatchEvent(new Event(type))
+    expect(unlock).toHaveBeenCalledTimes(1)
+    off()
+    target.dispatchEvent(new Event(type))
+    expect(unlock).toHaveBeenCalledTimes(1)
   })
 })
