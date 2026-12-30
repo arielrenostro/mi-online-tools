@@ -206,12 +206,12 @@ its value and SHALL NOT be changed because such a run is selected.
 
 ### Requirement: The last open tab of Mapa and Datalog persists
 The app SHALL persist, across reloads, the tab the user last had open in the Mapa section and in the
-Datalog section, so that entering either section from the TopBar reopens it (see `navigation-guards`).
+Datalog section, so that entering either section again reopens it (see `navigation-guards`).
 A saved tab the app no longer knows SHALL be ignored in favour of the section's default.
 
 #### Scenario: Reopening a section after a reload
 - **WHEN** the user reloads after leaving Datalog on the Gráficos tab and then opens Datalog from
-  the TopBar
+  the Telemetria screen
 - **THEN** the Gráficos tab is shown
 
 #### Scenario: Saved tab is unknown
@@ -257,3 +257,16 @@ signal SHALL appear once.
 #### Scenario: XY or sparkline saved with the old name
 - **WHEN** the user reloads with the XY tab or the sparkline set to "Turbo Target"
 - **THEN** they are set to "Boost Target"
+
+### Requirement: The last Telemetria screen persists
+The app SHALL persist, across reloads, which screen the user last had open within Telemetria, so that
+the Telemetria destination reopens it.
+
+#### Scenario: Reopening after a reload
+- **WHEN** the user reloads after leaving Painéis and then activates Telemetria from another
+  destination
+- **THEN** Painéis is shown
+
+#### Scenario: Saved screen is unknown
+- **WHEN** the stored screen is missing or no longer exists
+- **THEN** the Telemetria screen opens

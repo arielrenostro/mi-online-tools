@@ -1,58 +1,43 @@
 # home Specification
 
 ## Purpose
-The Home screen is the application's entry point: it presents "Ao vivo", always available, and Mapa and Datalog as gated entry
-points and routes the user into whichever flow its prerequisites allow.
+Início is the application's first screen: it shows the state of the ECU connection, what is loaded and
+shortcuts to the areas, and accepts files. It never gates anything.
 
 ## Requirements
 
-### Requirement: Entry cards reflect prerequisite state
-The Home screen SHALL present a Mapa card and a Datalog card, each enabled only when its
-prerequisite data has been imported.
+### Requirement: Início is the first screen
+Opening the app at the site root SHALL show Início. It SHALL never block: everything on it works
+without a map, a log or a connection.
 
-#### Scenario: No map and no logs imported
-- **WHEN** the user opens the Home screen with no map imported and no logs active
-- **THEN** both the Mapa and Datalog cards are shown disabled, each displaying its unmet
-  requirement ("map imported" / "1+ logs imported")
+#### Scenario: First visit
+- **WHEN** the user opens the app with no route in the URL
+- **THEN** Início is shown
 
-#### Scenario: Map imported, no logs
-- **WHEN** a map has been imported and no logs are active
-- **THEN** the Mapa card is enabled and displays a checkmark with the map's filename; the
-  Datalog card remains disabled
+### Requirement: Connection status card
+Início SHALL show at the top a card with the state of the ECU connection that opens the ECU screen.
 
-#### Scenario: Logs imported, no map
-- **WHEN** one or more logs are active and no map has been imported
-- **THEN** the Datalog card is enabled and displays a checkmark with the log count and total
-  duration; the Mapa card remains disabled
+#### Scenario: Disconnected
+- **WHEN** there is no connection and the user taps the card
+- **THEN** the ECU screen opens
 
-#### Scenario: Both imported
-- **WHEN** a map has been imported and one or more logs are active
-- **THEN** both cards are enabled
+### Requirement: Area cards
+Below the connection card, Início SHALL show cards for Telemetria, Mapas and Ajustes, in this order.
+The Mapas card SHALL name the loaded map or say there is none; the Telemetria card SHALL say how many
+logs are active and loaded.
 
-### Requirement: Card navigation is gated
-Each entry card SHALL navigate to its screen only when it is enabled.
+#### Scenario: Data loaded
+- **WHEN** a map and two active logs are loaded
+- **THEN** the Mapas card shows the map name and the Telemetria card shows two active logs
 
-#### Scenario: Clicking an enabled card
-- **WHEN** the user clicks an enabled Mapa or Datalog card
-- **THEN** the app navigates to `/mapa` or `/datalog` respectively
+#### Scenario: Nothing loaded
+- **WHEN** there is no map and no log
+- **THEN** every card can still be opened
 
-#### Scenario: Clicking a disabled card
-- **WHEN** the user clicks a disabled card
-- **THEN** the app does not navigate, and the unmet requirement remains visible
+### Requirement: Opening files from Início
+Início SHALL let the user import datalog CSVs and, while no map is loaded, a map CSV, by file picker
+or drag and drop, without leaving the screen. A loaded map is replaced only from the Arquivo tab.
 
-### Requirement: Reload always returns to Home
-Reloading the browser SHALL always render the Home screen, regardless of which screen was active
-before the reload, while the underlying session state (imported map/logs) is restored
-independently.
-
-#### Scenario: Reload while on Mapa or Datalog
-- **WHEN** the user reloads the browser while on `/mapa` or `/datalog`
-- **THEN** the app renders the Home screen, and the entry cards reflect the restored map/logs
-  once session restore completes
-
-### Requirement: Live entry card
-The Home screen SHALL present an "Ao vivo" card that is always enabled, whatever data was imported.
-
-#### Scenario: Nothing imported
-- **WHEN** the user opens the Home screen with no map and no logs
-- **THEN** the "Ao vivo" card is enabled and clicking it navigates to `/live`
+#### Scenario: Importing a map
+- **WHEN** the user imports a map from Início
+- **THEN** the app stays on Início and the Mapas card shows the map name

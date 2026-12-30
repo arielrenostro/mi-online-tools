@@ -7,23 +7,6 @@ not depend on any map or log being loaded.
 
 ## Requirements
 
-### Requirement: Configurações destination in the TopBar
-The TopBar SHALL show a "Configurações" item next to "Mapa" and "Datalog" that opens the
-Configurações screen, with the same active-item indication used by the other items. The screen SHALL
-be addressed by its own route in the URL fragment and SHALL NOT require a map or any log.
-
-#### Scenario: Opening from the TopBar
-- **WHEN** the user activates "Configurações" in the TopBar
-- **THEN** the app shows the Configurações screen and the item is marked as the active one
-
-#### Scenario: No prerequisites
-- **WHEN** no map and no log have been imported
-- **THEN** the Configurações screen is reachable and fully usable
-
-#### Scenario: Opening the route directly
-- **WHEN** the user opens the Configurações URL directly or reloads while on it
-- **THEN** the screen renders after the session is restored, subject to no guard
-
 ### Requirement: Constants live on the Configurações screen
 The Configurações screen SHALL hold the "Constantes" section defined by `datalog-constants`
 (displacement, air-fuel ratio, BSFC and VE calibration, the calibration factor and the
@@ -147,3 +130,19 @@ SHALL have its single-signal restore control unavailable.
 #### Scenario: Signal already at its default
 - **WHEN** a signal's range equals its default
 - **THEN** its restore control is unavailable
+
+### Requirement: Configurações destination
+The "Ajustes" destination SHALL open the screen titled "Configurações", at its own route in the URL
+fragment, and SHALL NOT require a map or any log.
+
+#### Scenario: Opening from the navigation
+- **WHEN** the user activates "Ajustes"
+- **THEN** the Configurações screen is shown and "Ajustes" is marked as the current destination
+
+#### Scenario: No prerequisites
+- **WHEN** no map and no log have been imported
+- **THEN** the Configurações screen is reachable and fully usable
+
+#### Scenario: Opening the route directly
+- **WHEN** the user opens the Configurações URL directly or reloads while on it
+- **THEN** the screen renders after the session is restored, subject to no guard

@@ -68,7 +68,7 @@ SHALL be shown as "—" until all of them have arrived.
 - **THEN** Potência and Torque show "—"
 
 ### Requirement: Live signal list
-While there is a connection to the Master, or values already received, the live section SHALL list
+While there is a connection to the Master, or values already received, Painéis SHALL list
 every signal by name and value, in the shared signal order and with the shared formatting.
 
 #### Scenario: Connected and streaming
@@ -86,38 +86,11 @@ off.
 
 #### Scenario: Link drops
 - **WHEN** the connection is lost after values were received
-- **THEN** the values stay and the status bar reports the loss
+- **THEN** the values stay and the ECU indicator and Painéis report the loss
 
 #### Scenario: Voluntary disconnect
 - **WHEN** the user taps "Desconectar"
 - **THEN** the values are cleared
-
-### Requirement: Live status bar
-While the live connection is active, every section SHALL show a compact, non-interactive bar below
-the top bar with the connection state and, when streaming, the ECU model. While the Master is
-connected it SHALL also show the device name, the amount of data received and the receive rate per
-second, measured every second.
-
-#### Scenario: Receive rate
-- **WHEN** data is arriving from the Master
-- **THEN** the bar shows the total received followed by the rate of the last second, such as
-  `12.3 KB · 1.2 KB/s`
-
-#### Scenario: Rate without data
-- **WHEN** the Master stays connected and nothing arrives for a second
-- **THEN** the rate shows `0 B/s` and the total stays
-
-#### Scenario: Data stops
-- **WHEN** no valid frame arrives for 3 seconds
-- **THEN** the bar reports that there is no data
-
-#### Scenario: Another section
-- **WHEN** the user is in Mapa or Datalog with the live connection active
-- **THEN** the bar is shown and values keep being received
-
-#### Scenario: Live never used
-- **WHEN** the live connection was not started or was cancelled
-- **THEN** no bar is shown
 
 ### Requirement: Stop command on disconnect
 When the user disconnects or forgets the Master while connected, the app SHALL send `#D00` before
@@ -139,3 +112,21 @@ actions are offered, and SHALL do nothing until the user confirms.
 #### Scenario: Dismissed
 - **WHEN** the user closes the confirmation
 - **THEN** nothing is sent and the values keep updating
+
+### Requirement: Connection details on the ECU screen
+The ECU screen SHALL show the connection state and, when streaming, the ECU model. While the Master is
+connected it SHALL also show the device name, the amount of data received and the receive rate per
+second, measured every second, and SHALL mark the simulator when active.
+
+#### Scenario: Receive rate
+- **WHEN** data is arriving from the Master
+- **THEN** the screen shows the total followed by the rate of the last second, such as
+  `12.3 KB · 1.2 KB/s`
+
+#### Scenario: Rate without data
+- **WHEN** the Master stays connected and nothing arrives for a second
+- **THEN** the rate shows `0 B/s` and the total stays
+
+#### Scenario: Data stops
+- **WHEN** no valid frame arrives for 3 seconds
+- **THEN** the screen reports that there is no data

@@ -2,14 +2,15 @@
 
 ## Purpose
 Defines the app's route structure, the prerequisite guards that protect routes needing a map or
-active logs, and the locked-tab pattern used for features not yet available in v1.
+active logs, and the locked-tab pattern used for features not yet available in v1. The navigation
+chrome itself is `app-shell`.
 
 ## Requirements
 
 ### Requirement: Route structure and index redirects
 The Mapa and Datalog sections SHALL each redirect their index route to the tab the user was last on
-in that section (or to a default sub-route when there is none), and the global TopBar SHALL remain
-visible across every route.
+in that section (or to a default sub-route when there is none), and the primary navigation SHALL remain
+visible across every route, except in immersive mode (see `app-shell`).
 
 #### Scenario: Visiting the Mapa index
 - **WHEN** the user navigates to `/mapa` and has not opened any Mapa tab before
@@ -20,9 +21,9 @@ visible across every route.
 - **THEN** the app redirects to `/datalog/logs`
 
 #### Scenario: Returning to a section reopens the tab last used there
-- **WHEN** the user was on a Datalog tab (for example XY), moved to Mapa or Home, and activates the
-  TopBar's Datalog entry
-- **THEN** the app opens `/datalog/xy`, and likewise the TopBar's Mapa entry reopens the Mapa tab
+- **WHEN** the user was on a Datalog tab (for example XY), moved to Mapas or Início, and opens
+  Datalog from the Telemetria screen
+- **THEN** the app opens `/datalog/xy`, and likewise the Mapas destination reopens the Mapa tab
   last used
 
 #### Scenario: Legacy Tuning URLs
@@ -102,20 +103,8 @@ The app SHALL never change the current route on its own, except for the index re
 above.
 
 #### Scenario: Importing a map does not navigate
-- **WHEN** the user imports a map while on the Home screen
-- **THEN** the app stays on the Home screen; navigating to Mapa requires an explicit action
-
-### Requirement: Global navigation affordances
-The TopBar SHALL provide a way back to Home from any screen. The TopBar SHALL NOT display the
-imported map's file name or any other map indicator; the map is shown in the Arquivo tab of Mapa.
-
-#### Scenario: Returning to Home
-- **WHEN** the user activates the TopBar logo/name from any screen
-- **THEN** the app navigates to the Home screen
-
-#### Scenario: Map badge
-- **WHEN** a map is currently imported, or none is
-- **THEN** the TopBar shows no map file name or map badge in either case
+- **WHEN** the user imports a map while on Início
+- **THEN** the app stays on Início; navigating to Mapas requires an explicit action
 
 ### Requirement: Routes are addressed in the URL fragment
 Every route of the app SHALL be addressed by the URL fragment (the part after `#`), so that the
@@ -134,13 +123,13 @@ whether the route was reached by in-app navigation, by opening its URL directly,
 - **THEN** the app loads again on the same route and the usual session restore and guards apply
 
 #### Scenario: In-app navigation updates the fragment
-- **WHEN** the user navigates from Home to Datalog using the TopBar
+- **WHEN** the user navigates from Telemetria to Datalog
 - **THEN** the address bar shows `#/datalog/logs` after the index redirect, with the path part of
   the URL unchanged
 
 #### Scenario: Site root without a fragment
 - **WHEN** the user opens `https://<host>/` with no fragment
-- **THEN** the Home screen is shown
+- **THEN** Início is shown
 
 #### Scenario: Index redirects still apply
 - **WHEN** the user opens `https://<host>/#/mapa` or `https://<host>/#/datalog`
@@ -155,17 +144,15 @@ routes and guards of each tab are unaffected by it.
 - **WHEN** the user opens any Datalog tab
 - **THEN** the tab bar shows Logs, Dados, Dashboard, Gráficos, XY and Dinamômetro in that order
 
-### Requirement: Live route is not guarded
-The app SHALL offer the `/live` route from the TopBar, with no prerequisite.
+### Requirement: Screen routes
+Início SHALL be at `/`, Telemetria at `/telemetria`, Painéis at `/telemetria/paineis`, ECU at `/ecu`
+and Ajustes at `/settings`; Mapas and Datalog keep `/mapa` and `/datalog`. Telemetria, Painéis, ECU
+and Ajustes SHALL have no prerequisite.
 
-#### Scenario: Opening with no data
-- **WHEN** the user activates "Ao vivo" with no map and no logs
-- **THEN** the live section opens
+#### Scenario: Opening Painéis with no data
+- **WHEN** the user opens `/telemetria/paineis` with no map, no logs and no connection
+- **THEN** the screen opens
 
-### Requirement: TopBar fits a phone screen
-The TopBar SHALL keep every entry reachable on a screen 360 px wide, without horizontal scrolling of
-the page.
-
-#### Scenario: Narrow screen
-- **WHEN** the app is shown on a 360 px wide screen
-- **THEN** all TopBar entries are visible and tappable and the page does not scroll sideways
+#### Scenario: Former live URL
+- **WHEN** the user opens `#/live`
+- **THEN** the app redirects to `#/telemetria/paineis`

@@ -3,8 +3,8 @@
 ## Purpose
 Parses MasterInjection datalog CSVs into signal rows the rest of the app consumes, and lets the
 user manage the set of logs active in the current session (add, remove, reorder, enable/disable)
-from both the Logs tab and the global TopBar. The Logs tab holds only the log inventory; the filter
-(see `datalog-filter`) and the constants (see `app-settings`) live elsewhere.
+on the Logs tab. The Logs tab holds only the log inventory; the filter (see `datalog-filter`) and the
+constants (see `app-settings`) live elsewhere.
 
 ## Requirements
 
@@ -81,25 +81,6 @@ The Logs tab and Datalog screen SHALL be reachable and usable without any map ev
 #### Scenario: Importing logs with no map loaded
 - **WHEN** the user has not imported a map
 - **THEN** the user can still import logs, and the Logs tab reflects them normally
-
-### Requirement: TopBar logs control
-The global TopBar SHALL let the user import logs when none are loaded, and manage active logs
-through a dropdown panel once one or more are loaded.
-
-#### Scenario: No logs loaded
-- **WHEN** no logs have been imported
-- **THEN** the TopBar shows an "Import Log" control accepting multiple `.csv` files at once
-
-#### Scenario: Logs loaded
-- **WHEN** one or more logs are active
-- **THEN** the TopBar shows a control labeled with the log count, which opens a dropdown listing
-  every log with a checkbox for inclusion, a drag handle for reordering, a remove control, and the
-  total selected duration
-
-#### Scenario: Changing logs from the TopBar panel
-- **WHEN** the user checks/unchecks, reorders, or removes a log from the TopBar dropdown
-- **THEN** every component that consumes log data (timeline, charts, dashboard, table) updates
-  automatically without a page reload
 
 ### Requirement: Logs tab sections
 The Logs tab SHALL contain only the log import area and the list of imported logs. It SHALL NOT host

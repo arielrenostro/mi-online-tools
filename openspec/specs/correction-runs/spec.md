@@ -191,17 +191,17 @@ in full. Reordering or deactivating logs afterwards SHALL NOT change what a reco
 
 ### Requirement: Feedback after generating, without navigation
 After a run is generated the app SHALL show a confirmation toast, always in the top-right corner of the
-screen (below the TopBar) whatever the route, with a "Ver em Eficiência Volumétrica" action, and SHALL mark the "Mapa"
-item of the TopBar with an indicator until the user opens the Eficiência Volumétrica tab. It SHALL NOT navigate on its own.
+screen (below the title bar) whatever the route, with a "Ver em Eficiência Volumétrica" action, and SHALL mark the "Mapas"
+destination with an indicator until the user opens the Eficiência Volumétrica tab. It SHALL NOT navigate on its own.
 
 #### Scenario: Generating from the Gráficos tab
 - **WHEN** the user generates a run while on the Gráficos tab
-- **THEN** a toast confirms the run, the user stays on the Gráficos tab, and the TopBar's Mapa item
+- **THEN** a toast confirms the run, the user stays on the Gráficos tab, and the Mapas destination
   shows the indicator
 
 #### Scenario: Toast position
 - **WHEN** any toast is shown, on any route
-- **THEN** it appears in the top-right corner, below the TopBar, and never at the bottom
+- **THEN** it appears in the top-right corner, below the title bar, and never at the bottom
 
 #### Scenario: Following the toast action
 - **WHEN** the user activates "Ver em Eficiência Volumétrica" in the toast
@@ -209,7 +209,7 @@ item of the TopBar with an indicator until the user opens the Eficiência Volum�
 
 #### Scenario: Opening the Eficiência Volumétrica tab clears the indicator
 - **WHEN** the user opens the Eficiência Volumétrica tab by any means
-- **THEN** the TopBar indicator disappears
+- **THEN** the Mapas indicator disappears
 
 ### Requirement: History of up to 10 runs
 The app SHALL keep a history of at most 10 runs. Generating an 11th run SHALL discard the oldest one.

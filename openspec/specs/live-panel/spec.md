@@ -8,14 +8,13 @@ inside the vehicle, together with the extremes each one reached.
 ## Requirements
 
 ### Requirement: Fixed panel at the top of the live section
-While there is a connection to the Master, or values already received, the live section SHALL show
-a panel above everything else in the section, including the signal list. The user SHALL NOT be
-able to configure it.
+While there is a connection to the Master, or values already received, Painéis SHALL show a panel
+above everything else on the screen, including the signal list. The user SHALL NOT be able to
+configure it.
 
 #### Scenario: Connected
 - **WHEN** the Master is connected
-- **THEN** the panel comes first, followed by the full signal list, the engine phase and the
-  "Conexão" section, reachable by scrolling
+- **THEN** the panel comes first, followed by the full signal list, reachable by scrolling
 
 #### Scenario: Never connected
 - **WHEN** there is no connection to the Master and no value was received
@@ -35,7 +34,7 @@ as the signal list.
 - **THEN** its cell shows "—" and no minimum or maximum
 
 ### Requirement: Panel layout fits the screen
-The whole panel SHALL fit the visible area of the live section without scrolling, in two columns by
+The whole panel SHALL fit the visible area of Painéis without scrolling, in two columns by
 six rows in portrait and four columns by three rows in landscape, with RPM spanning two columns.
 
 #### Scenario: Portrait phone
@@ -76,3 +75,23 @@ While values are on screen but no new data is arriving, the panel SHALL dim its 
 #### Scenario: Data resumes
 - **WHEN** valid frames arrive again
 - **THEN** the values return to their normal appearance
+
+### Requirement: Painéis without a connection
+While there is no connection to the Master and no value was received, Painéis SHALL show an empty
+state with the connection state and a button that opens the ECU screen.
+
+#### Scenario: Opening disconnected
+- **WHEN** the user opens Painéis with no connection
+- **THEN** no panel is shown and "Conectar na ECU" opens the ECU screen
+
+### Requirement: Full screen panel
+Painéis SHALL offer immersive mode (see `app-shell`) showing only the panel, which fills the screen.
+While data is not arriving, a notice in text SHALL stay visible over it.
+
+#### Scenario: Entering full screen
+- **WHEN** the user activates full screen on Painéis
+- **THEN** the eleven signals fill the screen and the signal list is not shown
+
+#### Scenario: Connection lost in full screen
+- **WHEN** the connection is lost in full screen
+- **THEN** the values are dimmed and a notice says the ECU is disconnected

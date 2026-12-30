@@ -1,22 +1,10 @@
 # live-connection Specification
 
 ## Purpose
-Connects the app to the ESP32 Bluetooth-to-WiFi bridge from the "Ao vivo" section, so the Master ECU
-can be reached from a phone inside the vehicle.
+Connects the app to the ESP32 Bluetooth-to-WiFi bridge from the ECU screen, so the Master ECU can be
+reached from a phone inside the vehicle.
 
 ## Requirements
-
-### Requirement: Bridge connection opens only from the live section
-The app SHALL open the bridge WebSocket (`wss://192.168.4.1/ws`) only when the user enters the "Ao
-vivo" section, and SHALL keep it open while the user visits other sections.
-
-#### Scenario: Using the app without entering the section
-- **WHEN** the user opens the app and works only with Mapa or Datalog
-- **THEN** no connection to the bridge is attempted
-
-#### Scenario: Leaving the section
-- **WHEN** the user moves to another section while connected
-- **THEN** the connection stays open and no `disconnect` command is sent
 
 ### Requirement: Automatic WebSocket reconnection
 The app SHALL reconnect automatically after the WebSocket fails or closes, except when the bridge
@@ -37,27 +25,6 @@ The app SHALL treat an open socket that stops answering as lost and reconnect.
 - **WHEN** the bridge stops answering for more than 8 seconds
 - **THEN** the app drops the socket and starts reconnecting
 
-### Requirement: Connecting overlay
-The live section SHALL be blocked by a "connecting" overlay while the bridge has not yet answered and
-while the bridge reports `connecting` or `reconnecting`, unless live values were already received. The overlay SHALL always offer a way out.
-
-#### Scenario: Entering the section
-- **WHEN** the user enters the section and the bridge has not answered
-- **THEN** the content is blocked, a connecting indication is shown and "Cancelar" is available
-
-#### Scenario: Bridge reconnecting to the Master
-- **WHEN** the bridge reports `reconnecting`
-- **THEN** the overlay shows that it is reconnecting, the retry time when given, and "Desconectar"
-
-#### Scenario: Cancelling
-- **WHEN** the user cancels
-- **THEN** attempts stop, the overlay closes and a "Conectar" action is offered
-
-#### Scenario: Drop with values on screen
-- **WHEN** the connection is lost or the bridge reports `reconnecting` after values were received
-- **THEN** no overlay covers the section, the values stay visible and "Cancelar" or "Desconectar" is
-  offered on the page
-
 ### Requirement: Master device selection
 The app SHALL let the user search for Bluetooth devices, connect to one, disconnect and forget it,
 following the states reported by the bridge.
@@ -69,8 +36,8 @@ following the states reported by the bridge.
 
 #### Scenario: Connected
 - **WHEN** the bridge reports `connected`
-- **THEN** the status bar shows the device name, the amount of data received and the receive rate, and the section
-  offers the disconnect and forget actions in the "Conexão" section
+- **THEN** the ECU screen shows the device name, the amount of data received and the receive rate, and
+  offers the disconnect and forget actions
 
 ### Requirement: Device search
 The app SHALL search only when the user asks, and SHALL list each device found once, as results
@@ -129,7 +96,7 @@ The app SHALL offer a simulator that stands in for the bridge and the Master ECU
 active and usable offline.
 
 #### Scenario: Starting the simulator
-- **WHEN** the user chooses the simulator from the live section, including from the overlay
+- **WHEN** the user chooses the simulator from the ECU screen
 - **THEN** search, pairing and connection work without any hardware
 
 #### Scenario: Replaying a log
@@ -138,12 +105,12 @@ active and usable offline.
   100 ms when the log has no `Timestamp` column
 
 ### Requirement: Connection help while disconnected
-While there is no connection to the bridge, the live section SHALL show a help card telling the user
+While there is no connection to the bridge, the ECU screen SHALL show a help card telling the user
 to join the WiFi network "Master Injection WiFi Bridge" and to install the certificate, with a
-download link, both inside the connecting overlay and on the section itself.
+download link.
 
 #### Scenario: No connection
-- **WHEN** the user is in the section and the bridge is not connected
+- **WHEN** the user is on the ECU screen and the bridge is not connected
 - **THEN** the card is shown, titled "Como conectar"
 
 #### Scenario: Bridge connected
@@ -160,16 +127,40 @@ download link, both inside the connecting overlay and on the section itself.
   iPhone steps (including enabling full trust), the Android steps, and a link to
   `https://192.168.4.1/` to verify
 
-### Requirement: Page buttons come last
-The live section SHALL group its connection content under "Conexão", after the panel, the signal
-list and the engine phase when those are shown, with the connection buttons at the end of the page.
-The live status bar SHALL stay at the top.
+### Requirement: Bridge connection opens from ECU or Painéis
+The app SHALL open the bridge WebSocket (`wss://192.168.4.1/ws`) only when the user enters the ECU
+screen or Painéis, and SHALL keep it open while the user visits other screens. An attempt the user
+cancelled SHALL NOT restart just by entering those screens again.
 
-#### Scenario: Disconnected
-- **WHEN** there is no connection to the Master
-- **THEN** the page shows "Conexão" with its messages, followed by the buttons
+#### Scenario: Using only files
+- **WHEN** the user works only with Início, Mapas, Datalog or Ajustes
+- **THEN** no connection to the bridge is attempted
+
+#### Scenario: Leaving the screen
+- **WHEN** the user moves to another screen while connected
+- **THEN** the connection stays open and no `disconnect` command is sent
+
+### Requirement: Connection progress on the ECU screen
+While the bridge has not yet answered, or reports `connecting` or `reconnecting`, the ECU screen SHALL
+show the progress inline, with a way out, without blocking navigation.
+
+#### Scenario: Entering the screen
+- **WHEN** the user enters the ECU screen and the bridge has not answered
+- **THEN** a connecting indication and "Cancelar" are shown
+
+#### Scenario: Bridge reconnecting to the Master
+- **WHEN** the bridge reports `reconnecting`
+- **THEN** the screen says it is reconnecting, the retry time when given, and offers "Desconectar"
+
+#### Scenario: Cancelling
+- **WHEN** the user cancels
+- **THEN** attempts stop and a "Conectar" action is offered
+
+### Requirement: ECU screen content
+The ECU screen SHALL show, in this order: connection state and details, messages, the device search or
+pairing when applicable, the connection help, the engine phase when connected, and the connection
+buttons last.
 
 #### Scenario: Connected
 - **WHEN** the Master is connected
-- **THEN** the order is panel, signals, "Fase" with its button, "Conexão" and then "Desconectar"
-  and "Esquecer"
+- **THEN** the screen shows the details, then "Fase", then "Desconectar" and "Esquecer"

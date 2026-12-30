@@ -1,15 +1,14 @@
 # live-phase Specification
 
 ## Purpose
-
-Lets the user see and invert the engine phase of the Master ECU from the live section, without
-saving the change to the ECU memory and without altering any other parameter.
+Lets the user see and invert the engine phase of the Master ECU from the ECU screen, without saving
+the change to the ECU memory and without altering any other parameter.
 
 ## Requirements
 
 ### Requirement: Phase display
-While the Master is connected, the live section SHALL show the engine phase reported by the ECU,
-in a "Fase" section after the signal list and before the "Conexão" section: `Negativa`, `Positiva` or `—`
+While the Master is connected, the ECU screen SHALL show the engine phase reported by the ECU,
+in a "Fase" section: `Negativa`, `Positiva` or `—`
 when unknown.
 
 #### Scenario: Known phase
