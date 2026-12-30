@@ -42,8 +42,6 @@ const wakeLock = createScreenWakeLock(
   typeof document === 'undefined' ? { visibilityState: 'hidden', addEventListener: () => {} } : document,
 )
 
-const CONNECT_TIMEOUT_MS = 10_000
-
 // O cliente vive fora do React: a conexão sobrevive à troca de seção.
 let client: BridgeClient
 
@@ -125,33 +123,6 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
   const switchToBridge = () => use(webSocketTransport(BRIDGE_URL), false)
   switchToBridge()
 
-  /** Abre a conexão se preciso e espera a transmissão; falha quando falta uma ação na tela ECU. */
-  function waitForStreaming(): Promise<void> {
-    const ready = () => useTelemetryStore.getState().phase === 'streaming' && !useTelemetryStore.getState().noData
-    if (ready()) return Promise.resolve()
-    if (get().link === 'off') get().start()
-    return new Promise((resolve, reject) => {
-      const offs: (() => void)[] = []
-      const finish = (error?: string) => {
-        clearTimeout(timer)
-        offs.forEach(off => off())
-        if (error) reject(new Error(error))
-        else resolve()
-      }
-      const timer = setTimeout(() => finish('Sem resposta da ECU. Confira a conexão na tela ECU.'), CONNECT_TIMEOUT_MS)
-      const check = () => {
-        const { link, bridge } = get()
-        if (ready()) finish()
-        else if (link === 'replaced' || link === 'incompatible') finish('A ponte não está disponível. Confira a tela ECU.')
-        else if (bridge && ['idle', 'scanning', 'pairing'].includes(bridge.state)) {
-          finish('Nenhuma Master conectada. Conecte na tela ECU e tente de novo.')
-        }
-      }
-      offs.push(useLiveStore.subscribe(check), useTelemetryStore.subscribe(check))
-      check()
-    })
-  }
-
   return {
     ...INITIAL_SNAPSHOT,
     simulating: false,
@@ -198,10 +169,7 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
       set({ pairReply: accept ? 'accepted' : 'refused' })
     },
     readPhase:    () => master.readPhase(),
-    async readMap(tables, onProgress) {
-      await waitForStreaming()
-      return master.exchange(ask => readMap(ask, tables, onProgress))
-    },
+    readMap: (tables, onProgress) => master.exchange(ask => readMap(ask, tables, onProgress)),
     invertPhase:  (target) => master.invertPhase(target),
   }
 })

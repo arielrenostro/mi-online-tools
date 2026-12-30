@@ -22,10 +22,22 @@ any axis or table.
 - **WHEN** the user taps "Ler tudo"
 - **THEN** the app reads the two axes and the three tables in a single pause of the streaming
 
-#### Scenario: Not connected
-- **WHEN** the user asks to read with no connection to the Master
-- **THEN** the app opens the connection, reads once streaming starts, and otherwise explains what is
-  missing with a link to the ECU screen
+### Requirement: Reading needs a connected ECU
+The read actions SHALL be enabled only while the Master is streaming. The Mapa screens SHALL show the
+connection state, with "Conectar" when there is no connection and a link to the ECU screen while the
+connection is not ready. Opening a Mapa screen SHALL NOT open the connection by itself.
+
+#### Scenario: No connection
+- **WHEN** the user opens a Mapa screen without a connection
+- **THEN** the read actions are disabled and the screen shows the ECU as disconnected with "Conectar"
+
+#### Scenario: Connecting from the Mapa screen
+- **WHEN** the user taps "Conectar" and the Master starts streaming
+- **THEN** the screen shows the ECU connected and the read actions are enabled
+
+#### Scenario: No data
+- **WHEN** the frames stop arriving or the connection is lost
+- **THEN** the read actions are disabled
 
 ### Requirement: Only complete data is applied
 A table SHALL be applied only when all of its lines were answered with 16 integers, and nothing

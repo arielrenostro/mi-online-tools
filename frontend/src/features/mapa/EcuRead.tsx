@@ -1,18 +1,34 @@
 import { Link } from 'react-router-dom'
 import { Button, type ButtonVariant } from '@/components/ui/Button'
+import { useConnectionStatus } from '@/hooks/useConnectionStatus'
+import { useLiveStore } from '@/store/liveStore'
 import { useEcuReadStore } from '@/store/ecuReadStore'
 import { useMapStore } from '@/store/mapStore'
 import { ImportTablesDialog } from './arquivo/ImportTablesDialog'
 import type { TableId } from '@/types/map'
 
-/** Pede a leitura dos eixos e das tabelas dadas; durante a leitura mostra o progresso. */
+/** Estado da conexão nas abas de Mapas, com o caminho para conectar. */
+export function EcuConnectionLine() {
+  const { state, text } = useConnectionStatus()
+  const start = useLiveStore(s => s.start)
+  return (
+    <p className="flex flex-wrap items-center justify-end gap-x-3 px-4 pt-2 text-xs text-ink-secondary">
+      <span>ECU: {state === 'off' ? 'desconectada' : text}</span>
+      {state === 'off' && <Button variant="text" className="!px-0 !text-xs" onClick={start}>Conectar</Button>}
+      {state !== 'off' && state !== 'connected' && <Link to="/ecu" className="underline">Abrir a tela ECU</Link>}
+    </p>
+  )
+}
+
+/** Pede a leitura dos eixos e das tabelas dadas; só com a ECU transmitindo. */
 export function EcuReadButton({ tables, label = 'Ler da ECU', variant = 'secondary' }: {
   tables: TableId[]; label?: string; variant?: ButtonVariant
 }) {
   const progress = useEcuReadStore(s => s.progress)
   const read = useEcuReadStore(s => s.read)
+  const connected = useConnectionStatus().state === 'connected'
   return (
-    <Button variant={variant} disabled={progress !== null} onClick={() => void read(tables)}>
+    <Button variant={variant} disabled={progress !== null || !connected} onClick={() => void read(tables)}>
       {progress ? `Lendo… ${progress.done}/${progress.total}` : label}
     </Button>
   )
