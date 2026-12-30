@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useLiveStore } from './liveStore'
 import { PING_INTERVAL_MS } from '@/live/bridgeClient'
 import { useTelemetryStore } from './telemetryStore'
+import { useRecordingStore } from './recordingStore'
 import { liveFeed } from '@/live/dashboard/liveFeed'
 import { SIM_MASTER, SIM_PIN, SIM_STEP_MS } from '@/live/simulator/simulatorTransport'
 
@@ -50,6 +51,18 @@ describe('liveStore', () => {
   })
 
   const t = () => useTelemetryStore.getState()
+
+  it('uma conexão pedida pelo usuário libera o automático depois de "Parar"', async () => {
+    const allow = vi.spyOn(useRecordingStore.getState(), 'allowAuto')
+    useRecordingStore.setState({ allowAuto: allow as never })
+    await s().startSimulator()
+    vi.advanceTimersByTime(100)
+    allow.mockClear()
+    s().connect(SIM_MASTER.address)
+    expect(allow).toHaveBeenCalledTimes(1)
+    s().start()
+    expect(allow).toHaveBeenCalledTimes(2)
+  })
 
   async function connectSimulator() {
     await s().startSimulator()

@@ -20,6 +20,12 @@ async function setup() {
 }
 
 describe('recuperação de gravações interrompidas', () => {
+  it('diz quais ficaram sem dono, mesmo sem conseguir fechar', async () => {
+    const t = await setup()
+    t.storage.save = async () => { throw new Error('cheio') }
+    expect(await closeOrphans(t.storage, locks(['miot:recording:b']), new Set())).toEqual(['a'])
+  })
+
   it('não fecha a que outra aba está fazendo', async () => {
     const t = await setup()
     await closeOrphans(t.storage, locks(['miot:recording:b']), new Set())

@@ -37,6 +37,12 @@ describe('shareFile', () => {
     expect(t.download).not.toHaveBeenCalled()
   })
 
+  it('baixa se o compartilhar é recusado de novo com o arquivo já pronto', async () => {
+    const t = env({ reject: 'NotAllowedError' })
+    expect(await shareFile(file, t.env, true)).toBe('downloaded')
+    expect(t.download).toHaveBeenCalledWith(file)
+  })
+
   it('baixa em outros erros', async () => {
     const t = env({ reject: 'DataError' })
     expect(await shareFile(file, t.env)).toBe('downloaded')

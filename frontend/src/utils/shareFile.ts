@@ -14,6 +14,8 @@ export function downloadFile(file: File) {
 export async function shareFile(
   file: File,
   env: { navigator: Pick<Navigator, 'share' | 'canShare'>; download(file: File): void } = { navigator, download: downloadFile },
+  /** O arquivo já estava pronto neste toque: uma recusa não é demora. */
+  prepared = false,
 ): Promise<ShareOutcome> {
   const data = { files: [file] }
   if (env.navigator.share && env.navigator.canShare?.(data)) {
@@ -24,7 +26,7 @@ export async function shareFile(
       const name = (err as Error).name
       if (name === 'AbortError') return 'cancelled'
       // O toque "venceu" enquanto o arquivo era montado: com ele pronto, o próximo funciona.
-      if (name === 'NotAllowedError') return 'retry'
+      if (name === 'NotAllowedError' && !prepared) return 'retry'
     }
   }
   env.download(file)

@@ -63,6 +63,10 @@ export async function getDB() {
   if (_db) return _db
   _db = await openDB(DB_NAME, DB_VERSION, {
     upgrade(db, oldVersion) { upgradeDb(db, oldVersion) },
+    // Uma versão mais nova do app (outra aba) precisa do banco: cede em vez de travá-la.
+    blocking() { _db?.close(); _db = null },
+    // O navegador encerrou a conexão (ex.: memória, em segundo plano): a próxima chamada reabre.
+    terminated() { _db = null },
   })
   return _db
 }

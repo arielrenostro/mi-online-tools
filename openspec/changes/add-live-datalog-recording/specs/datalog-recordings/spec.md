@@ -25,6 +25,10 @@ download it.
 - **WHEN** the user exports on a browser that shares files
 - **THEN** the share sheet opens with the CSV
 
+#### Scenario: Share refused again
+- **WHEN** the browser refuses the share of an already prepared file
+- **THEN** the file is downloaded
+
 #### Scenario: Desktop without sharing
 - **WHEN** the browser cannot share files
 - **THEN** the file is downloaded

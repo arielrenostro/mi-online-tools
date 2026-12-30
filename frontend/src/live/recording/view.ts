@@ -19,10 +19,11 @@ export function recordingView({ state, ready, auto, error }: {
   /** A Master está transmitindo. */
   ready: boolean
   auto: boolean
-  error: 'save' | null
+  error: 'save' | 'stuck' | null
 }): { actions: RecordingAction[]; message: string | null } {
-  if (state === 'recording') return { actions: ['pause', 'stop'], message: null }
-  if (state === 'paused') return { actions: ['resume', 'stop'], message: null }
+  const stuck = error === 'stuck' ? 'A gravação não está sendo salva: feche outras abas ou janelas do app.' : null
+  if (state === 'recording') return { actions: ['pause', 'stop'], message: stuck }
+  if (state === 'paused') return { actions: ['resume', 'stop'], message: stuck }
   const waiting = auto ? 'A gravação começa sozinha quando a ECU conectar.' : 'Conecte na ECU para gravar.'
   return {
     actions: ready ? ['start'] : [],

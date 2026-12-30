@@ -16,6 +16,13 @@ describe('recordingView', () => {
       .toBe('A gravação começa sozinha quando a ECU conectar.')
   })
 
+  it('avisa quando a escrita está presa, mantendo os controles', () => {
+    expect(recordingView({ ...base, state: 'recording', error: 'stuck' })).toEqual({
+      actions: ['pause', 'stop'],
+      message: 'A gravação não está sendo salva: feche outras abas ou janelas do app.',
+    })
+  })
+
   it('avisa da falha ao salvar', () => {
     const view = recordingView({ ...base, error: 'save' })
     expect(view.message).toBe('Não foi possível salvar a gravação: verifique o espaço do aparelho.')

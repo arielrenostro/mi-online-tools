@@ -60,27 +60,33 @@ export const recordingStorage: RecordingStorage = {
     ])
     release(id)
   },
+  release,
 }
 
 /** Todos os blocos de uma gravação, em ordem de `seq`. */
 const chunksOf = (id: string) => IDBKeyRange.bound([id, 0], [id, Number.MAX_SAFE_INTEGER])
 
-/** Fecha as gravações abertas que nenhuma aba está fazendo. */
+/** Fecha as gravações abertas que nenhuma aba está fazendo e devolve os ids delas. */
 export async function closeOrphans(
   storage: Pick<RecordingStorage, 'list' | 'save'>,
   locks: LockManager | undefined,
   own: { has(id: string): boolean },
-): Promise<void> {
+): Promise<string[]> {
+  const orphans: string[] = []
   for (const { id, closed } of await storage.list()) {
     if (closed || own.has(id)) continue
     // Relê já com o lock: a outra aba pode ter acabado de fechar a gravação com mais linhas.
     const close = async () => {
       const meta: RecordingMeta | undefined = (await storage.list()).find(m => m.id === id)
-      if (meta && !meta.closed) await storage.save({ ...meta, closed: true })
+      if (!meta || meta.closed) return
+      orphans.push(id)
+      // Sem espaço para fechar o registro, ela ainda assim está parada e pode ser exportada.
+      await storage.save({ ...meta, closed: true }).catch(() => {})
     }
     if (!locks) await close()
     else await locks.request(lockName(id), { ifAvailable: true }, async lock => { if (lock) await close() })
   }
+  return orphans
 }
 
 export const recoverRecordings = () => closeOrphans(recordingStorage, lockManager(), held)

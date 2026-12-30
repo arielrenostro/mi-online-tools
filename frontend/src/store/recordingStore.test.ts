@@ -7,7 +7,9 @@ vi.mock('@/persistence/localStorage', () => ({
   lsSet: (k: string, v: unknown) => { ls.set(k, v) },
 }))
 let storage = memoryStorage()
+let orphans: string[] = []
 vi.mock('@/persistence/recordingPersistence', () => ({
+  recoverRecordings: async () => orphans,
   get recordingStorage() { return storage },
 }))
 
@@ -23,7 +25,7 @@ async function setup() {
 }
 const settle = () => new Promise(resolve => setTimeout(resolve, 0))
 
-beforeEach(() => { ls.clear(); storage = memoryStorage() })
+beforeEach(() => { ls.clear(); storage = memoryStorage(); orphans = [] })
 
 describe('automático', () => {
   it('desligado por padrão: quadros não iniciam gravação', async () => {
@@ -50,6 +52,19 @@ describe('automático', () => {
     expect(t.s().state).toBe('idle')
     t.s().onVoluntaryEnd()
     t.pair()
+    expect(t.s().state).toBe('recording')
+  })
+
+  it('avisa que está suspenso, e uma conexão pedida libera sem fechar a gravação', async () => {
+    const t = await setup()
+    t.s().setAuto(true)
+    t.pair()
+    t.s().stop()
+    expect(t.s().suppressed).toBe(true)
+    t.s().allowAuto()
+    expect(t.s().suppressed).toBe(false)
+    t.pair()
+    t.s().allowAuto()
     expect(t.s().state).toBe('recording')
   })
 
@@ -83,6 +98,16 @@ describe('fim e lista', () => {
     await settle()
     expect(t.s().state).toBe('idle')
     expect(t.s().list).toMatchObject([{ closed: true, rows: 1 }])
+  })
+
+  it('gravação sem dono aparece finalizada, mesmo que o registro não tenha sido fechado', async () => {
+    await storage.save({ id: 'o', filename: 'o.csv', startedAt: 1, durationMs: 0, bytes: 1, rows: 1, chunks: 1, closed: false })
+    orphans = ['o']
+    const t = await setup()
+    await t.s().recover()
+    expect(t.s().list[0].closed).toBe(true)
+    await t.s().refresh()
+    expect(t.s().list[0].closed).toBe(true)
   })
 
   it('lista da mais recente para a mais antiga, e remove', async () => {

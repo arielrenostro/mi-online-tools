@@ -9,7 +9,7 @@ export function useRecording() {
   const state      = useRecordingStore(s => s.state)
   const durationMs = useRecordingStore(s => s.durationMs)
   const bytes      = useRecordingStore(s => s.bytes)
-  const auto       = useRecordingStore(s => s.auto)
+  const auto       = useRecordingStore(s => s.auto && !s.suppressed)
   const error      = useRecordingStore(s => s.error)
   const ready      = useTelemetryStore(s => s.phase === 'streaming' && !s.noData)
   return { state, durationMs, bytes, ready, ...recordingView({ state, ready, auto, error }) }

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { Button } from '@/components/ui/Button'
 import { CSV_HEADER } from '@/live/recording/csv'
@@ -28,6 +28,9 @@ export function RecordingList() {
   /** Arquivo já montado, esperando um novo toque para compartilhar. */
   const ready = useRef<{ id: string; file: File } | null>(null)
 
+  // Uma gravação feita (ou abandonada) em outra aba não avisa esta.
+  useEffect(() => { void useRecordingStore.getState().recover() }, [])
+
   if (list.length === 0) return null
 
   async function run(id: string, task: () => Promise<void>) {
@@ -44,8 +47,9 @@ export function RecordingList() {
   })
 
   const exportFile = (meta: RecordingMeta) => run(meta.id, async () => {
-    const file = ready.current?.id === meta.id ? ready.current.file : await buildFile(meta)
-    const outcome = await shareFile(file)
+    const prepared = ready.current?.id === meta.id ? ready.current.file : null
+    const file = prepared ?? await buildFile(meta)
+    const outcome = await shareFile(file, undefined, prepared !== null)
     ready.current = outcome === 'retry' ? { id: meta.id, file } : null
     if (outcome === 'retry') toast('Toque em Exportar de novo.')
   })

@@ -22,7 +22,8 @@ SHALL only be possible while the Master is streaming. Stopping SHALL close the r
 
 ### Requirement: Automatic recording
 A setting, off by default, SHALL start a recording when the Master starts streaming. After the user
-stops a recording, another one SHALL NOT start by itself until a new voluntary connection.
+stops a recording, another one SHALL NOT start by itself until a new voluntary connection, and the
+screens SHALL NOT say it will.
 
 #### Scenario: Setting on
 - **WHEN** the setting is on and the Master starts streaming with no recording open
@@ -67,6 +68,10 @@ name exists.
 ### Requirement: Durability
 Rows SHALL be saved at most every 1 second and when the app goes to the background. A failure to save
 SHALL stop the recording and say so, keeping what was saved.
+
+#### Scenario: Saving hangs
+- **WHEN** a save does not finish within 5 seconds (another tab holding the database)
+- **THEN** the app says the recording is not being saved and keeps the rows until it can
 
 #### Scenario: No space left
 - **WHEN** saving fails

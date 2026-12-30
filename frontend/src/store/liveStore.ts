@@ -131,6 +131,7 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
       if (get().link === 'off' && !get().cancelled) client.start()
     },
     start() {
+      useRecordingStore.getState().allowAuto()
       set({ cancelled: false })
       client.start()
     },
@@ -152,7 +153,11 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
       set({ cancelled: false })
     },
     scan:         () => { refused = false; client.scan() },
-    connect:      (address) => { refused = false; client.connect(address) },
+    connect:      (address) => {
+      refused = false
+      useRecordingStore.getState().allowAuto()
+      client.connect(address)
+    },
     disconnect:   () => leaveMaster(() => client.disconnect()),
     forget:       () => leaveMaster(() => client.forget()),
     replyPairing(accept, pin) {

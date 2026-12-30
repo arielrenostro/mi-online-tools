@@ -165,10 +165,8 @@ async function restoreDyno(): Promise<void> {
 
 /** Fecha as gravações que o app não chegou a fechar e carrega a lista (sem ler as linhas). */
 async function restoreRecordings(): Promise<void> {
-  const { recoverRecordings } = await import('./recordingPersistence')
   const { useRecordingStore } = await import('@/store/recordingStore')
-  try { await recoverRecordings() } catch { /* tenta de novo na próxima abertura */ }
-  await useRecordingStore.getState().refresh()
+  await useRecordingStore.getState().recover()
 }
 
 async function restoreXY(): Promise<void> {

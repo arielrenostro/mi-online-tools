@@ -25,7 +25,7 @@ vi.mock('./logPersistence', () => ({
 }))
 
 vi.mock('./recordingPersistence', () => ({
-  recoverRecordings: vi.fn(async () => {}),
+  recoverRecordings: vi.fn(async () => []),
   recordingStorage:  { list: vi.fn(async () => []) },
 }))
 

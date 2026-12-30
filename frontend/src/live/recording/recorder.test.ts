@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CSV_HEADER } from './csv'
-import { createRecorder, FLUSH_MS, type RecorderSnapshot } from './recorder'
+import { createRecorder, FLUSH_MS, STUCK_MS, type RecorderSnapshot } from './recorder'
 import { memoryStorage } from './memoryStorage'
 
 const d01 = '#D01;1161;40;104;32;26;973;169;3;513;14;0;0010;1000;1101;00;175'
@@ -118,5 +118,35 @@ describe('gravador', () => {
     expect(await t.only()).toMatchObject({ rows: 1, closed: true })
     t.recorder.start(start)
     expect(t.snapshot().error).toBeNull()
+  })
+
+  it('avisa quando a escrita não termina, sem parar, e limpa o aviso quando ela volta', async () => {
+    const t = setup()
+    let unblock!: () => void
+    const blocked = new Promise<void>(resolve => { unblock = resolve })
+    const append = t.storage.append
+    t.storage.append = async (meta, chunk) => { await blocked; return append(meta, chunk) }
+    t.recorder.start(start)
+    t.pair(AT)
+    await vi.advanceTimersByTimeAsync(FLUSH_MS + STUCK_MS)
+    expect(t.snapshot()).toMatchObject({ state: 'recording', error: 'stuck' })
+    t.pair(AT + 100)
+    unblock()
+    await t.recorder.stop()
+    expect(t.snapshot().error).toBeNull()
+    expect(await t.only()).toMatchObject({ rows: 2, closed: true })
+  })
+
+  it('solta a gravação quando não consegue fechá-la', async () => {
+    const t = setup()
+    const release = vi.fn()
+    t.storage.release = release
+    t.recorder.start(start)
+    t.pair(AT)
+    await vi.advanceTimersByTimeAsync(FLUSH_MS)
+    const { id } = await t.only()
+    t.storage.save = async () => { throw new Error('cheio') }
+    await t.recorder.stop()
+    expect(release).toHaveBeenCalledWith(id)
   })
 })

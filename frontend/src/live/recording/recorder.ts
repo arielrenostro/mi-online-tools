@@ -20,6 +20,8 @@ export interface RecordingStorage {
   save(meta: RecordingMeta): Promise<void>
   readChunks(id: string): Promise<string[]>
   remove(id: string): Promise<void>
+  /** A gravação não está mais sendo feita aqui, mesmo sem ter sido fechada. */
+  release?(id: string): void
 }
 
 export type RecorderState = 'idle' | 'recording' | 'paused'
@@ -28,13 +30,16 @@ export interface RecorderSnapshot {
   activeId: string | null
   durationMs: number
   bytes: number
-  error: 'save' | null
+  /** `save`: falhou e a gravação parou. `stuck`: a escrita não termina; as linhas seguem na memória. */
+  error: 'save' | 'stuck' | null
 }
 
 export const IDLE_SNAPSHOT: RecorderSnapshot = { state: 'idle', activeId: null, durationMs: 0, bytes: 0, error: null }
 export const FLUSH_MS = 1000
 /** Intervalo entre linhas acima disto é buraco no log, não tempo gravado. */
 export const MAX_ROW_GAP_MS = 3000
+/** Escrita que passa disto está presa (ex.: outra aba segurando o banco). */
+export const STUCK_MS = 5000
 
 interface Session {
   meta: RecordingMeta
@@ -87,6 +92,11 @@ export function createRecorder({ storage, onChange, onStored }: {
     const chunk = s.pending.join('')
     s.pending = []
     const { meta } = s
+    const watchdog = setTimeout(() => {
+      if (session !== s) return
+      error = 'stuck'
+      emit()
+    }, STUCK_MS)
     try {
       if (meta.chunks === 0) {
         meta.filename = recordingFileName(meta.startedAt, s.simulated, (await storage.list()).map(m => m.filename))
@@ -95,15 +105,24 @@ export function createRecorder({ storage, onChange, onStored }: {
       const next = { ...meta }
       await storage.append(next, chunk)
       s.saved = next
+      if (error === 'stuck') { error = null; emit() }
       onStored()
     } catch {
       s.failed = true
       if (session === s) end()
       error = 'save'
       emit()
-      if (s.saved) await storage.save({ ...s.saved, closed: true }).catch(() => { /* a recuperação fecha depois */ })
+      await close(s)
       onStored()
+    } finally {
+      clearTimeout(watchdog)
     }
+  }
+
+  async function close(s: Session) {
+    if (!s.saved) return storage.release?.(s.meta.id)
+    // Sem conseguir fechar o registro, solta a gravação: a recuperação a fecha depois.
+    await storage.save({ ...s.saved, closed: true }).catch(() => storage.release?.(s.meta.id))
   }
 
   function enqueue(task: () => Promise<void>) {
@@ -152,7 +171,7 @@ export function createRecorder({ storage, onChange, onStored }: {
       return enqueue(async () => {
         await write(s)
         if (s.failed || !s.saved) return
-        await storage.save({ ...s.saved, closed: true })
+        await close(s)
         onStored()
       })
     },
