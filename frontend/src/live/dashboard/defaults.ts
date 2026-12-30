@@ -32,7 +32,8 @@ export const DEFAULT_DASHBOARDS: DashboardDoc[] = [
   dashboard('graficos-l', 'Gráficos', 'LANDSCAPE', 3, 1, GRAPHS),
 ]
 
-export const dashboardsFor = (orientation: Orientation) => DEFAULT_DASHBOARDS.filter(d => d.orientation === orientation)
+export const dashboardsFor = (orientation: Orientation, docs: DashboardDoc[] = DEFAULT_DASHBOARDS) =>
+  docs.filter(d => d.orientation === orientation)
 
 export function activeIndex(docs: DashboardDoc[], id: string | undefined): number {
   return Math.max(0, docs.findIndex(d => d.id === id))

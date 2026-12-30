@@ -166,13 +166,13 @@ export function lsSet<T>(key: string, value: T): boolean
 export function dashboardsFor(orientation: Orientation, docs: DashboardDoc[] = DEFAULT_DASHBOARDS): DashboardDoc[]
 ```
 
-- [ ] 3.1 Testes novos (o mock de `lsSet` passa a devolver `true`; o `beforeEach` zera `dashboards: null`):
+- [x] 3.1 Testes novos (o mock de `lsSet` passa a devolver `true`; o `beforeEach` zera `dashboards: null`):
   - sem mudança, `selectDashboards` devolve os padrões e o que é gravado não tem a chave `dashboards` (o teste atual continua passando);
   - `create('', 'PORTRAIT')` grava os 6 padrões + 1 e torna o novo ativo;
   - `remove` em todos deixa `[]`, e `hydrate({ dashboards: [] })` mantém `[]` (os padrões não voltam);
   - `hydrate({ dashboards: 'x' })` e `hydrate({})` deixam `null`;
   - com `lsSet` devolvendo `false`, `save(doc)` devolve `false` e `dashboards` não muda.
-- [ ] 3.2 Falha, implementar, `npm test && npm run build`; commit.
+- [x] 3.2 Falha, implementar, `npm test && npm run build`; commit.
 
 ## 4. Rotas, títulos e demonstração da prévia
 
