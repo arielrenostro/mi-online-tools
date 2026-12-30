@@ -23,17 +23,16 @@ any axis or table.
 - **THEN** the app reads the two axes and the three tables in a single pause of the streaming
 
 ### Requirement: Reading needs a connected ECU
-The read actions SHALL be enabled only while the Master is streaming. The Mapa screens SHALL show the
-connection state, with "Conectar" when there is no connection and a link to the ECU screen while the
-connection is not ready. Opening a Mapa screen SHALL NOT open the connection by itself.
+The read actions SHALL be enabled only while the Master is streaming. Not being connected is a normal
+state: the Mapa screens SHALL NOT show the connection state, a notice about it or a way to connect.
 
 #### Scenario: No connection
 - **WHEN** the user opens a Mapa screen without a connection
-- **THEN** the read actions are disabled and the screen shows the ECU as disconnected with "Conectar"
+- **THEN** the read actions are disabled and nothing else about the connection is shown
 
-#### Scenario: Connecting from the Mapa screen
-- **WHEN** the user taps "Conectar" and the Master starts streaming
-- **THEN** the screen shows the ECU connected and the read actions are enabled
+#### Scenario: Connected on the ECU screen
+- **WHEN** the Master is streaming and the user opens a Mapa screen
+- **THEN** the read actions are enabled
 
 #### Scenario: No data
 - **WHEN** the frames stop arriving or the connection is lost

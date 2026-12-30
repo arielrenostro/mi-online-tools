@@ -1,24 +1,9 @@
-import { Link } from 'react-router-dom'
 import { Button, type ButtonVariant } from '@/components/ui/Button'
 import { useConnectionStatus } from '@/hooks/useConnectionStatus'
-import { useLiveStore } from '@/store/liveStore'
 import { useEcuReadStore } from '@/store/ecuReadStore'
 import { useMapStore } from '@/store/mapStore'
 import { ImportTablesDialog } from './arquivo/ImportTablesDialog'
 import type { TableId } from '@/types/map'
-
-/** Estado da conexão nas abas de Mapas, com o caminho para conectar. */
-export function EcuConnectionLine() {
-  const { state, text } = useConnectionStatus()
-  const start = useLiveStore(s => s.start)
-  return (
-    <p className="flex flex-wrap items-center justify-end gap-x-3 px-4 pt-2 text-xs text-ink-secondary">
-      <span>ECU: {state === 'off' ? 'desconectada' : text}</span>
-      {state === 'off' && <Button variant="text" className="!px-0 !text-xs" onClick={start}>Conectar</Button>}
-      {state !== 'off' && state !== 'connected' && <Link to="/ecu" className="underline">Abrir a tela ECU</Link>}
-    </p>
-  )
-}
 
 /** Pede a leitura dos eixos e das tabelas dadas; só com a ECU transmitindo. */
 export function EcuReadButton({ tables, label = 'Ler da ECU', variant = 'secondary' }: {
@@ -49,7 +34,7 @@ export function EcuReadFeedback() {
     <>
       {error && (
         <p role="alert" className="mx-4 mt-3 rounded-control bg-danger/10 p-3 text-sm text-ink">
-          {error} <Link to="/ecu" className="underline">Abrir a tela ECU</Link>
+          {error}
         </p>
       )}
       {pending && (
