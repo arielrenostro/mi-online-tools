@@ -37,7 +37,7 @@ para o conteúdo completo. Veja também o índice geral no `CLAUDE.md` da raiz.
 | `navigation-guards` | Rotas, guards (`RequireMap`/`RequireLog`), padrão de aba bloqueada |
 | `live-connection` | Tela ECU: conexão com a ponte ESP32, busca e pareamento da Master, ajuda de conexão, tela ligada, simulador |
 | `live-telemetry` | Handshake `#D50`/`#D01`/`#D00`, quadros da Master, lista de sinais ao vivo, detalhes da conexão |
-| `live-panel` | Painéis: painel fixo de 11 sinais com mínimo e máximo da sessão, tela cheia |
+| `live-dashboard` | Painéis: grades de widgets (valor, gauge, barra, gráfico, indicador), painéis padrão, deslizar, sem dados, showcase |
 | `live-phase` | Tela ECU: leitura e inversão da fase do motor (única escrita na ECU, sem gravar na memória) |
 | `session-persistence` | O que sobrevive a um reload, ordem de restauração, migração do snapshot antigo, runs nunca invalidados |
 | `pwa` | App instalável (manifest), service worker offline, atualização automática, cache dos arquivos de update |
@@ -66,9 +66,9 @@ com `vi.mock` nos testes de store, para o teste continuar puro e determinístico
 src/
 ├── api/          client.ts (só computeHash — dedupe de logs por SHA-1)
 ├── components/   shell/ (AppShell · NavBar · TitleBar) · ui/ (componentes do design system) · HeatmapTable.tsx · SyncedChart.tsx · TimeRail.tsx · DynoChart.tsx · XYChart.tsx · DraftNumberField.tsx · Switch.tsx · ToastHost.tsx
-├── features/     mapa/ (arquivo/ArquivoTab.tsx · ve/ · ignition/ · lambda/ · CorrectionSection.tsx · RunSelector.tsx) · datalog/ (inclui FilterModal.tsx · FilterButton.tsx · GenerateCorrectionButton.tsx · GenerateCorrectionDialog.tsx · DynoTab.tsx · XYTab.tsx) · settings/ (ConstantsPanel.tsx · WeightingPanel.tsx · SignalRangesPanel.tsx) · live/ (DeviceSearch · PairingPanel · ConnectionProgress · ConnectionHelp · LivePanel · EnginePhaseRow · SignalList)
+├── features/     mapa/ (arquivo/ArquivoTab.tsx · ve/ · ignition/ · lambda/ · CorrectionSection.tsx · RunSelector.tsx) · datalog/ (inclui FilterModal.tsx · FilterButton.tsx · GenerateCorrectionButton.tsx · GenerateCorrectionDialog.tsx · DynoTab.tsx · XYTab.tsx) · settings/ (ConstantsPanel.tsx · WeightingPanel.tsx · SignalRangesPanel.tsx) · live/ (DeviceSearch · PairingPanel · ConnectionProgress · ConnectionHelp · EnginePhaseRow · SignalList · dashboard/ (grade, paginação, um componente por widget, `useFeed`))
 ├── pages/        MapaPage.tsx · DatalogPage.tsx · SettingsPage.tsx · HomePage.tsx (Início) · TelemetryPage.tsx · PaineisPage.tsx · EcuPage.tsx
-├── live/         ponte ESP32 (telas ECU e Painéis), sem React: protocol.ts · transport.ts · bridgeClient.ts · wakeLock.ts · messages.ts · status.ts (rótulo e indicador da conexão) · panel.ts (sinais e posições do painel) · phaseView.ts (textos da linha da fase) · master/ (linhas, quadros `#D01`/`#D02`, derivados, extremos da sessão, sessão com a ECU, fase do motor `#X02`) · simulator/ (ponte + Master reproduzindo demoLog.csv)
+├── live/         ponte ESP32 (telas ECU e Painéis), sem React: protocol.ts · transport.ts · bridgeClient.ts · wakeLock.ts · messages.ts · status.ts (rótulo e indicador da conexão) · dashboard/ (modelo do Android, escala, fonte dos widgets `TelemetryFeed`, lógica do gráfico, painéis padrão, recolhimento, demonstração e showcase; os widgets escrevem direto no DOM/canvas, sem re-renderizar o React a cada quadro) · phaseView.ts (textos da linha da fase) · master/ (linhas, quadros `#D01`/`#D02`, derivados, extremos da sessão, sessão com a ECU, fase do motor `#X02`) · simulator/ (ponte + Master reproduzindo demoLog.csv)
 ├── parsers/      mapParser.ts · datalogParser.ts
 ├── persistence/  db.ts · *Persistence.ts · runPersistence.ts · legacySnapshotPersistence.ts · legacyMigration.ts · localStorage.ts · sessionRestorer.ts
 ├── signals/      signalRegistry.ts (sinais crus + derivados) · veLambdaFormula.ts · injectionEffective.ts · enginePower.ts · runtimeSignals.ts · signalOrigin.ts · displayRows.ts

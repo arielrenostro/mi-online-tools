@@ -1,8 +1,9 @@
 # Roadmap — módulo "Ao vivo"
 
 Levantamento geral feito em 2026-12-29. Cada entrega passa pela própria análise antes de ser
-implementada. O E1 (spec `live-connection`), o E2 (spec `live-telemetry`) e o E3 (spec `live-panel`) estão
-implementados e validados; as demais entregas não.
+implementada. O E1 (spec `live-connection`), o E2 (spec `live-telemetry`) e o E3 estão implementados e
+validados. O E4 (spec `live-dashboard`, que substituiu o painel do E3) está implementado e falta
+validar no carro; as demais entregas não começaram.
 
 ## Objetivo
 
@@ -67,12 +68,15 @@ Tamanho relativo: P, M, G.
 - Objetivo: ter algo utilizável antes do painel completo.
 - Sinais: RPM, MAP, Boost, Lambda 1, Lambda Target, Lambda Corr, Ign. Adv., CLT, IAT, Batt Volt. e
   Pressão Óleo, cada um com mínimo e máximo da sessão. A lista completa continua abaixo do painel.
-- Implementado e validado (spec `live-panel`).
+- Implementado e validado; substituído pelos painéis do E4.
 
 ### E4 — Painel de instrumentos
 
 - Referência: capability `dashboard` do `mi-dashboard-android`.
-- O layout do E3 pode virar o painel padrão.
+- O layout do E3 virou o painel padrão "Valores".
+- Três painéis fixos por orientação e uma tela de showcase (Ajustes). Criar e editar é o E6.
+- As zonas de limite já são desenhadas; os limites chegam com o E6 (widget) e o E7 (alarme).
+- Implementado; falta validar leitura e consumo de bateria no carro (spec `live-dashboard`).
 
 ### E5 — Gravação de datalog
 

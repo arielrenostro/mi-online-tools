@@ -23,7 +23,7 @@ Master  <-- Bluetooth SPP -->  ESP32  <-- WiFi / wss -->  app (PWA)
 ```
 
 - **ECU** — busca e pareamento da Master, reconexão automática, indicador de estado na navegação e tela do aparelho ligada
-- **Painéis** — 11 sinais em posições fixas, grandes, com o mínimo e o máximo da sessão, e tela cheia
+- **Painéis** — instrumentos (valor, gauge, barra, gráfico e indicador) em três painéis, trocados deslizando o dedo, com mínimo e máximo e tela cheia
 - **Sinais** — todos os sinais, com as mesmas conversões e cálculos do Datalog
 - **Fase do motor** — mostra e inverte a fase, com confirmação; não grava na memória da ECU, então ao desligá-la a fase anterior volta. É a única escrita que o app faz na ECU
 - **Simulador** — reproduz um log gravado, para usar sem o carro e sem o ESP32 (PIN `1234`)
