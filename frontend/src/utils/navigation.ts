@@ -14,6 +14,9 @@ export const DESTINATIONS: readonly { id: Destination; label: string; icon: Icon
 export const PAINEIS_PATH = '/telemetria/paineis'
 export const RECORDINGS_PATH = '/telemetria/gravacoes'
 export const SHOWCASE_PATH = '/settings/showcase'
+export const MANAGE_PATH = '/telemetria/paineis/gerenciar'
+const EDIT_ROOT = '/telemetria/paineis/editar'
+export const editPath = (id: string) => `${EDIT_ROOT}/${id}`
 
 const TELEMETRY_PATHS: Record<TelemetryScreen, string> = { hub: '/telemetria', paineis: PAINEIS_PATH, gravacoes: RECORDINGS_PATH, datalog: '/datalog' }
 export const TELEMETRY_SCREENS = Object.keys(TELEMETRY_PATHS) as TelemetryScreen[]
@@ -27,7 +30,8 @@ export function destinationFor(pathname: string): Destination {
 
 export function telemetryScreenFor(pathname: string): TelemetryScreen | null {
   if (under(pathname, '/datalog')) return 'datalog'
-  if (pathname === PAINEIS_PATH) return 'paineis'
+  // A lista e o editor são telas dos Painéis: voltar a Telemetria reabre os Painéis.
+  if (under(pathname, PAINEIS_PATH)) return 'paineis'
   if (pathname === RECORDINGS_PATH) return 'gravacoes'
   return pathname === '/telemetria' ? 'hub' : null
 }
@@ -41,6 +45,9 @@ export function navTarget(id: Destination, pathname: string, lastTelemetry: Tele
 export interface ScreenInfo { title: string; back?: string }
 
 export function screenInfo(pathname: string): ScreenInfo {
+  if (pathname === MANAGE_PATH) return { title: 'Editar painéis', back: PAINEIS_PATH }
+  // Sem título: o editor escreve o nome do painel na barra.
+  if (under(pathname, EDIT_ROOT)) return { title: '', back: MANAGE_PATH }
   const telemetry = telemetryScreenFor(pathname)
   if (telemetry === 'datalog') return { title: 'Datalog', back: '/telemetria' }
   if (telemetry === 'gravacoes') return { title: 'Gravações', back: '/telemetria' }

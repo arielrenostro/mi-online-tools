@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { destinationFor, navTarget, screenInfo, telemetryScreenFor } from './navigation'
+import { destinationFor, editPath, MANAGE_PATH, navTarget, screenInfo, telemetryScreenFor } from './navigation'
 
 describe('destinationFor', () => {
   it.each([
@@ -44,5 +44,17 @@ describe('telas', () => {
   })
   it('fora de Telemetria não há tela a lembrar', () => {
     expect(telemetryScreenFor('/mapa/ve')).toBeNull()
+  })
+})
+
+describe('edição de painéis', () => {
+  it('é de Telemetria e reabre em Painéis', () => {
+    expect(destinationFor(MANAGE_PATH)).toBe('telemetria')
+    expect(telemetryScreenFor(MANAGE_PATH)).toBe('paineis')
+    expect(telemetryScreenFor(editPath('a'))).toBe('paineis')
+  })
+  it('a lista volta aos Painéis e o editor à lista', () => {
+    expect(screenInfo(MANAGE_PATH)).toEqual({ title: 'Editar painéis', back: '/telemetria/paineis' })
+    expect(screenInfo(editPath('a'))).toEqual({ title: '', back: MANAGE_PATH })
   })
 })

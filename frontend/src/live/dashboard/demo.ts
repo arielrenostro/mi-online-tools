@@ -1,3 +1,4 @@
+import { DISPLAY_SIGNAL_DEFS } from '@/signals/signalRegistry'
 import type { DatalogRow } from '@/types/datalog'
 import { createFeed, type TelemetryFeed } from './feed'
 
@@ -40,4 +41,19 @@ export function createDemoFeeds(now: number): { live: TelemetryFeed; alert: Tele
   }
   alert.setFlags(['CLT', 'Lambda Loop'])
   return { live, alert, empty: createFeed(row => row) }
+}
+
+/** A demonstração mais uma onda para cada sinal que ela não tem: a prévia do editor oferece todos. */
+export function previewFrame(t: number): DatalogRow {
+  const row = demoFrame(t)
+  DISPLAY_SIGNAL_DEFS.forEach((def, i) => {
+    if (row[def.name] === undefined) row[def.name] = wave(t, def.min, def.max, 7 + (i % 5) * 2, i)
+  })
+  return row
+}
+
+export function createPreviewFeed(now: number): TelemetryFeed {
+  const feed = createFeed(row => row)
+  for (let age = HISTORY_MS; age >= 0; age -= DEMO_STEP_MS) feed.push(previewFrame(now - age), now - age)
+  return feed
 }

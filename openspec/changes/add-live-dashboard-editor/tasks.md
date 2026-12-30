@@ -188,7 +188,7 @@ export function previewFrame(t: number): DatalogRow     // demoFrame + onda entr
 export function createPreviewFeed(now: number): TelemetryFeed   // createFeed(row => row) com 30 s de histórico
 ```
 
-- [ ] 4.1 Testes:
+- [x] 4.1 Testes:
 
 ```ts
 expect(destinationFor(MANAGE_PATH)).toBe('telemetria')
@@ -199,7 +199,7 @@ expect(screenInfo(editPath('a'))).toEqual({ title: '', back: MANAGE_PATH })   //
 for (const def of DISPLAY_SIGNAL_DEFS) expect(Number.isFinite(previewFrame(1234)[def.name])).toBe(true)
 ```
 
-- [ ] 4.2 Falha, implementar, `npm test && npm run build`; commit.
+- [x] 4.2 Falha, implementar, `npm test && npm run build`; commit.
 
 ## 5. Lista de painéis e entrada
 
