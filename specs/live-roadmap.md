@@ -1,9 +1,8 @@
 # Roadmap — módulo "Ao vivo"
 
 Levantamento geral feito em 2026-12-29. Cada entrega passa pela própria análise antes de ser
-implementada. O E1 (spec `live-connection`), o E2 (spec `live-telemetry`) e o E3 estão implementados e
-validados. O E4 (spec `live-dashboard`, que substituiu o painel do E3) está implementado e falta
-validar no carro; as demais entregas não começaram.
+implementada. O E1 (spec `live-connection`), o E2 (spec `live-telemetry`), o E3 e o E4 (spec `live-dashboard`,
+que substituiu o painel do E3) estão implementados e validados; as demais entregas não começaram.
 
 ## Objetivo
 
@@ -76,7 +75,7 @@ Tamanho relativo: P, M, G.
 - O layout do E3 virou o painel padrão "Valores".
 - Três painéis fixos por orientação e uma tela de showcase (Ajustes). Criar e editar é o E6.
 - As zonas de limite já são desenhadas; os limites chegam com o E6 (widget) e o E7 (alarme).
-- Implementado; falta validar leitura e consumo de bateria no carro (spec `live-dashboard`).
+- Implementado e validado (spec `live-dashboard`).
 
 ### E5 — Gravação de datalog
 

@@ -269,4 +269,4 @@ export function createAutoHide(onChange: (hidden: boolean) => void, ms?: number)
 
 - [x] 10.1 Atualizar os documentos; E4 marcada como implementada, pendente de validação no carro.
 - [x] 10.2 `openspec validate add-live-instrument-panel`, `npm test`, `npm run build`; commit.
-- [ ] 10.3 Pedir ao usuário a validação no carro (leitura e consumo de bateria). Só depois arquivar a change; no arquivamento, remover `openspec/specs/live-panel/`, que fica sem requisitos.
+- [x] 10.3 Pedir ao usuário a validação no carro (leitura e consumo de bateria). Só depois arquivar a change; no arquivamento, remover `openspec/specs/live-panel/`, que fica sem requisitos.

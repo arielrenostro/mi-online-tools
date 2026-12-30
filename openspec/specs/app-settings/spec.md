@@ -67,7 +67,7 @@ grouped display order used by the Dashboard and the Gráficos signal sidebar. Ea
 "mínimo" field and a "máximo" field, labeled with the signal's name and unit, initially holding the
 signal's default range. The section SHALL be available without a map or any log, and edits SHALL take
 effect immediately, with no separate apply step. The section SHALL say that the range only frames the
-chart axes and does not change data, filters or the correction.
+chart axes and the live widgets and does not change data, filters or the correction.
 
 #### Scenario: Opening with no prior configuration
 - **WHEN** the user opens the Configurações screen for the first time
@@ -145,3 +145,18 @@ fragment, and SHALL NOT require a map or any log.
 #### Scenario: Opening the route directly
 - **WHEN** the user opens the Configurações URL directly or reloads while on it
 - **THEN** the screen renders after the session is restored, subject to no guard
+
+### Requirement: Graph window setting
+Configurações SHALL offer the time window of the live graphs, in seconds, 30 by default, limited to
+10–120; a value outside the limits SHALL be brought to the nearest one.
+
+#### Scenario: Out of range
+- **WHEN** the user enters 500
+- **THEN** the window becomes 120
+
+### Requirement: Showcase entry
+Configurações SHALL have an item that opens the widget showcase (see `live-dashboard`).
+
+#### Scenario: Opening
+- **WHEN** the user taps the item
+- **THEN** the showcase opens, with a control back to Configurações

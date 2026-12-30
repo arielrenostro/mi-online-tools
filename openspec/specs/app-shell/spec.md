@@ -103,3 +103,16 @@ seconds. The system back action and, on a keyboard, Escape SHALL leave immersive
 #### Scenario: Browser without full screen support
 - **WHEN** the browser cannot take the whole screen
 - **THEN** the app still hides its own navigation and title bar
+
+### Requirement: Navigation hides on Painéis
+On Painéis, the navigation, the title bar and the dashboard position indicator SHALL be shown on
+entering, on changing dashboard and on any tap, and SHALL hide after 4 seconds without interaction.
+Hidden, they SHALL NOT cover any widget. Leaving Painéis SHALL show them.
+
+#### Scenario: Idle
+- **WHEN** Painéis stays 4 seconds without a touch
+- **THEN** navigation, title bar and indicator disappear and the grid takes their space
+
+#### Scenario: Tap
+- **WHEN** the user taps the screen while they are hidden
+- **THEN** they reappear and the 4 seconds restart
