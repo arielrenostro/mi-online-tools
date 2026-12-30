@@ -23,7 +23,7 @@ export const IDLE_STATUS: MasterStatus = { phase: 'idle', noData: false, ecu: nu
 
 interface MasterSessionHandlers {
   send(data: Uint8Array): void
-  onFrame(values: DatalogRow): void
+  onFrame(values: DatalogRow, line: string): void
   onStatus(status: MasterStatus): void
   onPhase(state: EnginePhaseState): void
 }
@@ -86,7 +86,7 @@ export function createMasterSession(handlers: MasterSessionHandlers) {
     // Quadros valem também durante a identificação: após uma reconexão a ECU já pode estar transmitindo.
     const values = decodeFrame(line)
     if (!values) return
-    handlers.onFrame(values)
+    handlers.onFrame(values, line)
     set({ noData: false })
     if (status.phase === 'streaming') watchStall()
   })

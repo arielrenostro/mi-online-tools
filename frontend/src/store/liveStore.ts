@@ -8,6 +8,7 @@ import { createMasterSession, STOP_SETTLE_MS } from '@/live/master/session'
 import { BRIDGE_URL, type PairRequestEvent } from '@/live/protocol'
 import { webSocketTransport, type TransportFactory } from '@/live/transport'
 import { createScreenWakeLock } from '@/live/wakeLock'
+import { useRecordingStore } from '@/store/recordingStore'
 import { useTelemetryStore } from '@/store/telemetryStore'
 
 interface LiveState extends BridgeSnapshot {
@@ -43,14 +44,17 @@ let client: BridgeClient
 
 const master = createMasterSession({
   send:     data => client.send(data),
-  onFrame:  frame => {
+  onFrame:  (frame, line) => {
     useTelemetryStore.setState(t => ({ values: { ...t.values, ...frame } }))
     // Durante o handshake os widgets não mostram nada.
-    if (useTelemetryStore.getState().phase === 'streaming') liveFeed.push(frame, now())
+    if (useTelemetryStore.getState().phase !== 'streaming') return
+    liveFeed.push(frame, now())
+    useRecordingStore.getState().onFrame(line, useLiveStore.getState().simulating)
   },
   onStatus: status => {
     useTelemetryStore.setState(status)
     if (status.phase !== 'streaming') liveFeed.clear()
+    if (status.phase !== 'streaming' || status.noData) useRecordingStore.getState().onGap()
   },
   onPhase:  engine => useTelemetryStore.setState({ engine }),
 })
@@ -79,6 +83,7 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
 
   /** Com a Master conectada, manda parar a transmissão antes de a ponte soltar o Bluetooth. */
   function leaveMaster(leave: () => void) {
+    useRecordingStore.getState().onVoluntaryEnd()
     clearValues()
     if (!connected) return leave()
     master.halt()
@@ -99,6 +104,7 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
   }
 
   function use(factory: TransportFactory, simulating: boolean) {
+    useRecordingStore.getState().onVoluntaryEnd()
     unsubscribe()
     client?.cancel()
     client = createBridgeClient(factory)
@@ -129,6 +135,7 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
       client.start()
     },
     cancel() {
+      useRecordingStore.getState().onVoluntaryEnd()
       set({ cancelled: true })
       client.cancel()
     },

@@ -80,17 +80,26 @@ describe('createMasterSession', () => {
   function setup() {
     const sent: string[] = []
     const frames: DatalogRow[] = []
+    const lines: string[] = []
     let status!: MasterStatus
     let engine!: EnginePhaseState
     const session = createMasterSession({
       send:     data => sent.push(new TextDecoder().decode(data).trim()),
-      onFrame:  frame => frames.push(frame),
+      onFrame:  (frame, line) => { frames.push(frame); lines.push(line) },
       onStatus: next => { status = next },
       onPhase:  next => { engine = next },
     })
     const receive = (line: string) => session.feed(bytes(`${line}\n`))
-    return { session, sent, frames, receive, status: () => status, engine: () => engine }
+    return { session, sent, frames, lines, receive, status: () => status, engine: () => engine }
   }
+
+  it('entrega junto a linha crua de cada quadro válido', () => {
+    const t = setup()
+    t.session.start()
+    t.receive(D01)
+    t.receive(`${D01};9`)
+    expect(t.lines).toEqual([D01])
+  })
 
   it('pede a transmissão assim que a ECU se identifica', () => {
     const t = setup()

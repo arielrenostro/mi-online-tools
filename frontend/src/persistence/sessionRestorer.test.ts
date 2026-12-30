@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 
-const ls = new Map<string, unknown>()
+// `hoisted`: o store de gravações lê o localStorage já ao ser importado.
+const ls = vi.hoisted(() => new Map<string, unknown>())
 vi.mock('./localStorage', () => ({
   lsGet:   vi.fn((k: string) => (ls.has(k) ? ls.get(k) : null)),
   lsSet:   vi.fn((k: string, v: unknown) => { ls.set(k, v) }),
@@ -23,6 +24,13 @@ vi.mock('./logPersistence', () => ({
   saveLog:     vi.fn(async () => {}),
 }))
 
+vi.mock('./recordingPersistence', () => ({
+  recoverRecordings: vi.fn(async () => {}),
+  recordingStorage:  { list: vi.fn(async () => []) },
+}))
+
+import * as recordingPersistence from './recordingPersistence'
+import { useRecordingStore } from '@/store/recordingStore'
 import { restoreCorrection, restoreSession } from './sessionRestorer'
 import * as runPersistence from './runPersistence'
 import * as legacy from './legacySnapshotPersistence'
@@ -333,5 +341,25 @@ describe('restoreSession — nome antigo "Turbo Target" vira "Boost Target"', ()
     ls.set('miot:ui', { columnVisibility: { 'Turbo Target': false, 'Boost Target': true } })
     await restoreSession()
     expect(useUIStore.getState().columnVisibility).toEqual({ 'Boost Target': true })
+  })
+})
+
+describe('gravações', () => {
+  const meta = { id: 'a', filename: 'a.csv', startedAt: 1, durationMs: 0, bytes: 1, rows: 1, chunks: 1, closed: true }
+
+  it('fecha as interrompidas e carrega a lista', async () => {
+    vi.mocked(recordingPersistence.recordingStorage.list).mockResolvedValue([meta])
+    await restoreSession()
+    expect(recordingPersistence.recoverRecordings).toHaveBeenCalled()
+    expect(useRecordingStore.getState().list).toEqual([meta])
+  })
+
+  it('falha nas gravações não impede o resto da restauração', async () => {
+    vi.mocked(recordingPersistence.recoverRecordings).mockRejectedValueOnce(new Error('x'))
+    vi.mocked(recordingPersistence.recordingStorage.list).mockRejectedValueOnce(new Error('x'))
+    const { useSessionStore } = await import('@/store/sessionStore')
+    useSessionStore.setState({ isRestoring: true })
+    await restoreSession()
+    expect(useSessionStore.getState().isRestoring).toBe(false)
   })
 })

@@ -20,11 +20,11 @@ export interface LogDBEntry {
 }
 
 export const DB_NAME    = 'miot-db'
-export const DB_VERSION = 4
+export const DB_VERSION = 5
 
 /** O mínimo do `IDBPDatabase` que o upgrade usa — permite testar sem um IndexedDB. */
 export interface UpgradableDB {
-  createObjectStore(name: string, options?: { keyPath?: string }): { createIndex(name: string, keyPath: string): unknown }
+  createObjectStore(name: string, options?: { keyPath?: string | string[] }): { createIndex(name: string, keyPath: string): unknown }
 }
 
 export function upgradeDb(db: UpgradableDB, oldVersion: number): void {
@@ -49,6 +49,10 @@ export function upgradeDb(db: UpgradableDB, oldVersion: number): void {
   }
   if (oldVersion < 4) {
     db.createObjectStore('correction-runs', { keyPath: 'id' })
+  }
+  if (oldVersion < 5) {
+    db.createObjectStore('recordings', { keyPath: 'id' })
+    db.createObjectStore('recording-chunks', { keyPath: ['recordingId', 'seq'] })
   }
 }
 

@@ -23,6 +23,7 @@ export async function restoreSession(): Promise<void> {
     restoreCorrectionSettings(),
     restoreDyno(),
     restoreXY(),
+    restoreRecordings(),
   ])
   const { useSessionStore } = await import('@/store/sessionStore')
   useSessionStore.getState().setRestoringDone()
@@ -160,6 +161,14 @@ async function restoreDyno(): Promise<void> {
   const { useDynoStore } = await import('@/store/dynoStore')
   const saved = lsGet<unknown>('miot:dyno')
   if (saved) useDynoStore.getState().hydrate(saved)
+}
+
+/** Fecha as gravações que o app não chegou a fechar e carrega a lista (sem ler as linhas). */
+async function restoreRecordings(): Promise<void> {
+  const { recoverRecordings } = await import('./recordingPersistence')
+  const { useRecordingStore } = await import('@/store/recordingStore')
+  try { await recoverRecordings() } catch { /* tenta de novo na próxima abertura */ }
+  await useRecordingStore.getState().refresh()
 }
 
 async function restoreXY(): Promise<void> {
