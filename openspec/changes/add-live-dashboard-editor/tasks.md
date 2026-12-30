@@ -125,7 +125,7 @@ export function saveDashboard(docs: DashboardDoc[], doc: DashboardDoc): Dashboar
 export function sanitizeDashboards(saved: unknown): DashboardDoc[] | null   // null = não é uma lista
 ```
 
-- [ ] 2.1 `collection.test.ts`, com `docs = DEFAULT_DASHBOARDS` e `ids = (list, o) => list.filter(d => d.orientation === o).map(d => d.id)`:
+- [x] 2.1 `collection.test.ts`, com `docs = DEFAULT_DASHBOARDS` e `ids = (list, o) => list.filter(d => d.orientation === o).map(d => d.id)`:
 
 ```ts
 expect(createDashboard(docs, 'n', '  ', 'PORTRAIT').at(-1)).toMatchObject({ id: 'n', name: 'Painel 1', columns: 2, rows: 3, widgets: [] })
@@ -140,8 +140,8 @@ expect(deleteDashboard(docs, { PORTRAIT: 'graficos-p' }, 'graficos-p').active.PO
 // apagar o único da orientação deixa active sem a chave; apagar um não ativo não muda o ativo
 ```
 
-- [ ] 2.2 `sanitize.test.ts`: `sanitizeDashboards(null)`, `({})`, `('x')` → `null`; `[]` → `[]`; `DEFAULT_DASHBOARDS` passa sem mudar (`toEqual`). Um caso por regra, cada um mantendo o resto: painel sem `id`/`name`/`orientation` válidos, `columns` 0 ou 9, `rows` 13 ou `id` repetido é descartado; widget de tipo desconhecido, coordenada não inteira, fora da grade, sobreposto (fica o primeiro), sem sinais ou com `id` repetido é descartado; valor com 2 sinais fica com 1; gráfico com 9 fica com 7; `'Turbo Target'` vira `'Boost Target'` (também na chave de `signalRanges`); sinal desconhecido permanece; opção que não é número finito (ou `showPeak` não booleano, `color` não string) some.
-- [ ] 2.3 Falha, implementar, `npm test && npm run build`; commit.
+- [x] 2.2 `sanitize.test.ts`: `sanitizeDashboards(null)`, `({})`, `('x')` → `null`; `[]` → `[]`; `DEFAULT_DASHBOARDS` passa sem mudar (`toEqual`). Um caso por regra, cada um mantendo o resto: painel sem `id`/`name`/`orientation` válidos, `columns` 0 ou 9, `rows` 13 ou `id` repetido é descartado; widget de tipo desconhecido, coordenada não inteira, fora da grade, sobreposto (fica o primeiro), sem sinais ou com `id` repetido é descartado; valor com 2 sinais fica com 1; gráfico com 9 fica com 7; `'Turbo Target'` vira `'Boost Target'` (também na chave de `signalRanges`); sinal desconhecido permanece; opção que não é número finito (ou `showPeak` não booleano, `color` não string) some.
+- [x] 2.3 Falha, implementar, `npm test && npm run build`; commit.
 
 ## 3. Store
 
