@@ -54,7 +54,7 @@ export function atLimit(value: number, min?: number, max?: number): boolean
 export function valueText(signal: string, value: number | undefined, decimals?: number): string
 ```
 
-- [ ] 1.1 Escrever `scale.test.ts`:
+- [x] 1.1 Escrever `scale.test.ts`:
 
 ```ts
 expect(widgetRange('RPM', { max: 8000 }, { RPM: { min: 500, max: 6000 } })).toEqual({ min: 500, max: 8000 })
@@ -76,9 +76,9 @@ expect(valueText('Nada', 3)).toBe('--')
 expect(valueText('RPM', undefined)).toBe('--')
 ```
 
-- [ ] 1.2 Rodar `npm test -- scale` e ver falhar.
-- [ ] 1.3 Implementar. `valueText` usa o `format` do registro sem o sufixo de unidade (a regra de `panelValue` em `live/panel.ts`); com `decimals`, usa `toFixed`. `widgetRange` resolve `min` e `max` separadamente sobre `resolveRange`.
-- [ ] 1.4 `npm test && npm run build`; commit.
+- [x] 1.2 Rodar `npm test -- scale` e ver falhar.
+- [x] 1.3 Implementar. `valueText` usa o `format` do registro sem o sufixo de unidade (a regra de `panelValue` em `live/panel.ts`); com `decimals`, usa `toFixed`. `widgetRange` resolve `min` e `max` separadamente sobre `resolveRange`.
+- [x] 1.4 `npm test && npm run build`; commit.
 
 ## 2. Fonte de dados dos widgets
 
@@ -107,7 +107,7 @@ export const liveFeed: TelemetryFeed   // liveFeed.ts, deriva com as constantes 
 
 `push` junta o quadro aos recebidos desde o último `clear`, deriva, guarda a linha completa e descarta linhas mais velhas que `HISTORY_MS` em relação à nova. `clear` numa fonte já vazia não avisa ninguém.
 
-- [ ] 2.1 Testes em `feed.test.ts` (com `derive = r => r`):
+- [x] 2.1 Testes em `feed.test.ts` (com `derive = r => r`):
 
 ```ts
 feed.push({ timestamp_ms: 0, RPM: 1000 }, 0); feed.push({ timestamp_ms: 0, CLT: 90 }, 100)
@@ -121,9 +121,9 @@ feed.clear()
 expect([feed.values(), feed.extremes(), feed.history()]).toEqual([null, {}, []])
 ```
 
-- [ ] 2.2 Em `liveStore.test.ts`, acrescentar: conectado ao simulador, `liveFeed.values()` tem `RPM`; depois de `s().cancel()`, `liveFeed.values()` é `null` e `t().values` continua preenchido.
-- [ ] 2.3 Ver falhar; implementar. Na `liveStore`: `onFrame` faz `liveFeed.push` só com a fase `streaming`; `onStatus` com fase diferente de `streaming` e `clearValues` chamam `liveFeed.clear()`.
-- [ ] 2.4 `npm test && npm run build`; commit.
+- [x] 2.2 Em `liveStore.test.ts`, acrescentar: conectado ao simulador, `liveFeed.values()` tem `RPM`; depois de `s().cancel()`, `liveFeed.values()` é `null` e `t().values` continua preenchido.
+- [x] 2.3 Ver falhar; implementar. Na `liveStore`: `onFrame` faz `liveFeed.push` só com a fase `streaming`; `onStatus` com fase diferente de `streaming` e `clearValues` chamam `liveFeed.clear()`.
+- [x] 2.4 `npm test && npm run build`; commit.
 
 ## 3. Lógica do gráfico
 
@@ -142,7 +142,7 @@ export function scaleText(v: number, decimals?: number): string        // padrã
 export function seriesColors(signals: readonly string[], overrides?: Record<string, GraphSignalRange>): string[]
 ```
 
-- [ ] 3.1 Testes:
+- [x] 3.1 Testes:
 
 ```ts
 const at = (...ts: number[]) => ts.map(t => ({ t, v: 1 }))
@@ -159,8 +159,8 @@ expect(c[0]).toBe('#FFD740'); expect(c[1]).not.toBe('#FFD740')
 
 `seriesPoints`: linhas sem o sinal são puladas e nada anterior a `from` entra (testar os dois).
 
-- [ ] 3.2 Ver falhar; implementar. A cor base é `SERIES_COLORS[i % 7]`; repetida, pega a próxima não usada.
-- [ ] 3.3 `npm test && npm run build`; commit.
+- [x] 3.2 Ver falhar; implementar. A cor base é `SERIES_COLORS[i % 7]`; repetida, pega a próxima não usada.
+- [x] 3.3 `npm test && npm run build`; commit.
 
 ## 4. Preferências e Ajustes
 
@@ -174,10 +174,10 @@ export const useDashboardStore  // { graphWindowSeconds: number; active: Partial
                                 //   setGraphWindowSeconds(n): void; setActive(o, id): void; hydrate(saved: unknown): void }
 ```
 
-- [ ] 4.1 Testes: padrão 30; `set(500)` → 120; `set(3)` → 10; `set(45.6)` → 46; `hydrate` com `null`, `'x'`, `{ graphWindowSeconds: 'a', active: 7 }` mantém 30 e `{}`; `setActive('PORTRAIT','graficos')` grava em `localStorage` (usar o stub dos testes de store existentes).
-- [ ] 4.2 Ver falhar; implementar store e restauração (mesmo padrão de `restoreSignalRanges`).
-- [ ] 4.3 `GraphWindowPanel`: seção "Gráficos ao vivo" com o campo "Janela de tempo", unidade `s`, no visual de `WeightingPanel`. Não usar `DraftNumberField`: ele grava a cada tecla e o limite de 10 estragaria a digitação. O campo tem texto local, grava ao sair dele ou no Enter e passa a mostrar o valor limitado.
-- [ ] 4.4 `npm test && npm run build`; commit.
+- [x] 4.1 Testes: padrão 30; `set(500)` → 120; `set(3)` → 10; `set(45.6)` → 46; `hydrate` com `null`, `'x'`, `{ graphWindowSeconds: 'a', active: 7 }` mantém 30 e `{}`; `setActive('PORTRAIT','graficos')` grava em `localStorage` (usar o stub dos testes de store existentes).
+- [x] 4.2 Ver falhar; implementar store e restauração (mesmo padrão de `restoreSignalRanges`).
+- [x] 4.3 `GraphWindowPanel`: seção "Gráficos ao vivo" com o campo "Janela de tempo", unidade `s`, no visual de `WeightingPanel`. Não usar `DraftNumberField`: ele grava a cada tecla e o limite de 10 estragaria a digitação. O campo tem texto local, grava ao sair dele ou no Enter e passa a mostrar o valor limitado.
+- [x] 4.4 `npm test && npm run build`; commit.
 
 ## 5. Widgets de valor e grade
 
@@ -195,8 +195,8 @@ export function DashboardGrid(props: { doc: DashboardDoc; feed: TelemetryFeed; a
 
 `useFeed` desenha ao montar, ao ficar ativo, a cada aviso da fonte, quando as faixas de Ajustes mudam e quando o documento volta a ficar visível; com `active` falso ou documento escondido, não desenha. `DashboardGrid` usa CSS grid com `gridColumn`/`gridRow` a partir de `col/row/colSpan/rowSpan`, cortados na grade; sem widgets, mostra "sem widgets". Tipo `GRAPH` fica vazio até a tarefa 6.
 
-- [ ] 5.1 Implementar os quatro widgets conforme `specs/live-dashboard` e os arquivos `*WidgetView.kt`: gauge de 270° começando em 135°, traço de 11% do lado menor; barra com metade da altura, linha da posição e marcas recortadas pelo trilho; valor com mínimo e máximo em texto quando `showPeak`. Só escrever no DOM quando o texto, o atributo ou a classe mudar. Alarme: `atLimit(...) || feed.flags().has(sinal)`; o indicador só olha a marca.
-- [ ] 5.2 `npm test && npm run build`; commit. A conferência visual é na tarefa 7.
+- [x] 5.1 Implementar os quatro widgets conforme `specs/live-dashboard` e os arquivos `*WidgetView.kt`: gauge de 270° começando em 135°, traço de 11% do lado menor; barra com metade da altura, linha da posição e marcas recortadas pelo trilho; valor com mínimo e máximo em texto quando `showPeak`. Só escrever no DOM quando o texto, o atributo ou a classe mudar. Alarme: `atLimit(...) || feed.flags().has(sinal)`; o indicador só olha a marca.
+- [x] 5.2 `npm test && npm run build`; commit. A conferência visual é na tarefa 7.
 
 ## 6. Widget de gráfico
 
@@ -204,9 +204,9 @@ export function DashboardGrid(props: { doc: DashboardDoc; feed: TelemetryFeed; a
 
 **Consumes:** `graph.ts`, `useDashboardStore.graphWindowSeconds`, `useFeed`.
 
-- [ ] 6.1 Canvas 2D dimensionado por `ResizeObserver` e `devicePixelRatio`. Ordem: cinco linhas, colunas de valores por sinal (da direita para a esquerda; o rótulo de cima fica abaixo da linha), traços por `segments`, leitura por sinal no canto superior esquerdo. Eixo X: `[agora − janela, agora]`, com `performance.now()`.
-- [ ] 6.2 Redesenhar a cada aviso da fonte; sem aviso há 100 ms e com histórico, avançar por `setTimeout` de 100 ms. Nenhum temporizador com `active` falso, documento escondido ou histórico vazio.
-- [ ] 6.3 `npm test && npm run build`; commit.
+- [x] 6.1 Canvas 2D dimensionado por `ResizeObserver` e `devicePixelRatio`. Ordem: cinco linhas, colunas de valores por sinal (da direita para a esquerda; o rótulo de cima fica abaixo da linha), traços por `segments`, leitura por sinal no canto superior esquerdo. Eixo X: `[agora − janela, agora]`, com `performance.now()`.
+- [x] 6.2 Redesenhar a cada aviso da fonte; sem aviso há 100 ms e com histórico, avançar por `setTimeout` de 100 ms. Nenhum temporizador com `active` falso, documento escondido ou histórico vazio.
+- [x] 6.3 `npm test && npm run build`; commit.
 
 ## 7. Showcase
 
@@ -223,10 +223,10 @@ export const SHOWCASE_SECTIONS: { title: string; docs: { label: string; feed: 'l
 
 `live` já nasce com 30 s de histórico com uma lacuna de 3 s; `alert` tem valores fixos e a marca de alarme ligada em um sinal; `empty` nunca recebe nada.
 
-- [ ] 7.1 Testes: cada uma das cinco seções cobre os cinco tamanhos; nenhum widget ultrapassa as 4 colunas; todos os sinais citados existem em `SIGNAL_MAP`; `demoFrame(0)` e `demoFrame(5000)` diferem e têm os sinais citados; `createDemoFeeds(60_000).live.history()` tem uma lacuna maior que 2000 ms; `empty.values()` é `null`. Em `navigation.test.ts`: `screenInfo('/settings/showcase')` é `{ title: 'Showcase', back: '/settings' }` e `destinationFor` é `'ajustes'`.
-- [ ] 7.2 Ver falhar; implementar os dados e a página (rolagem vertical; altura da célula = altura visível ÷ 6 em retrato, ÷ 3 em paisagem). A página empurra um quadro de demonstração a cada 100 ms enquanto visível e para ao sair.
-- [ ] 7.3 `npm run dev`; conferir no navegador, em 390×844 e 844×390: os cinco tipos nos cinco tamanhos sem texto cortado; zonas baixa e alta; `"--"`; lacuna no gráfico; sinais de cor diferente. Corrigir o que falhar.
-- [ ] 7.4 `npm test && npm run build`; commit.
+- [x] 7.1 Testes: cada uma das cinco seções cobre os cinco tamanhos; nenhum widget ultrapassa as 4 colunas; todos os sinais citados existem em `SIGNAL_MAP`; `demoFrame(0)` e `demoFrame(5000)` diferem e têm os sinais citados; `createDemoFeeds(60_000).live.history()` tem uma lacuna maior que 2000 ms; `empty.values()` é `null`. Em `navigation.test.ts`: `screenInfo('/settings/showcase')` é `{ title: 'Showcase', back: '/settings' }` e `destinationFor` é `'ajustes'`.
+- [x] 7.2 Ver falhar; implementar os dados e a página (rolagem vertical; altura da célula = altura visível ÷ 6 em retrato, ÷ 3 em paisagem). A página empurra um quadro de demonstração a cada 100 ms enquanto visível e para ao sair.
+- [x] 7.3 `npm run dev`; conferir no navegador, em 390×844 e 844×390: os cinco tipos nos cinco tamanhos sem texto cortado; zonas baixa e alta; `"--"`; lacuna no gráfico; sinais de cor diferente. Corrigir o que falhar.
+- [x] 7.4 `npm test && npm run build`; commit.
 
 ## 8. Painéis
 
@@ -241,11 +241,11 @@ export function activeIndex(docs: DashboardDoc[], id: string | undefined): numbe
 export function DashboardPager(props: { docs; feed; index: number; onIndex(i: number): void; dotsVisible: boolean }): JSX.Element
 ```
 
-- [ ] 8.1 Testes: três painéis por orientação, nesta ordem, com as grades e sinais de `specs/live-dashboard` ("Default dashboards"); todos 1×1, `showPeak`, sem limites, sem sobreposição; `activeIndex(docs, 'x')` é 0.
-- [ ] 8.2 Ver falhar; implementar. Pager com `scroll-snap` horizontal (sem dar a volta), pontos tocáveis, `IntersectionObserver` definindo quais páginas estão `active`. Trocar de orientação (`matchMedia('(orientation: portrait)')`) reposiciona no painel ativo dela.
-- [ ] 8.3 `PaineisPage`: grade sempre presente, ocupando `100cqh`; aviso no topo quando não há dados, com link "Conectar na ECU" quando desconectado; `SignalList` abaixo (com `content-visibility: auto`) só com `connected || hasValues` e fora da tela cheia; o `EmptyState` sai.
-- [ ] 8.4 Conferir no navegador com o simulador: deslizar, pontos, rotação, recarregar mantém o painel, desconectar mostra `"--"` e a lista mantém os valores.
-- [ ] 8.5 `npm test && npm run build`; commit.
+- [x] 8.1 Testes: três painéis por orientação, nesta ordem, com as grades e sinais de `specs/live-dashboard` ("Default dashboards"); todos 1×1, `showPeak`, sem limites, sem sobreposição; `activeIndex(docs, 'x')` é 0.
+- [x] 8.2 Ver falhar; implementar. Pager com `scroll-snap` horizontal (sem dar a volta), pontos tocáveis, `IntersectionObserver` definindo quais páginas estão `active`. Trocar de orientação (`matchMedia('(orientation: portrait)')`) reposiciona no painel ativo dela.
+- [x] 8.3 `PaineisPage`: grade sempre presente, ocupando `100cqh`; aviso no topo quando não há dados, com link "Conectar na ECU" quando desconectado; `SignalList` abaixo (com `content-visibility: auto`) só com `connected || hasValues` e fora da tela cheia; o `EmptyState` sai.
+- [x] 8.4 Conferir no navegador com o simulador: deslizar, pontos, rotação, recarregar mantém o painel, desconectar mostra `"--"` e a lista mantém os valores.
+- [x] 8.5 `npm test && npm run build`; commit.
 
 ## 9. Recolhimento
 
@@ -259,14 +259,14 @@ export function createAutoHide(onChange: (hidden: boolean) => void, ms?: number)
 // ShellContext ganha: chromeHidden: boolean; revealChrome(): void
 ```
 
-- [ ] 9.1 Testes com fake timers: após `reveal()` e 3999 ms nada muda; aos 4000 `onChange(true)`; um `reveal()` no meio reinicia; `stop()` chama `onChange(false)` e não agenda mais.
-- [ ] 9.2 Ver falhar; implementar. Só em `PAINEIS_PATH`: revela ao entrar, ao trocar de painel e em `pointerdown`; escondidos, `NavBar`, `TitleBar` e os pontos saem do layout. Aviso e marca do simulador continuam visíveis.
-- [ ] 9.3 Conferir no navegador; `npm test && npm run build`; commit.
+- [x] 9.1 Testes com fake timers: após `reveal()` e 3999 ms nada muda; aos 4000 `onChange(true)`; um `reveal()` no meio reinicia; `stop()` chama `onChange(false)` e não agenda mais.
+- [x] 9.2 Ver falhar; implementar. Só em `PAINEIS_PATH`: revela ao entrar, ao trocar de painel e em `pointerdown`; escondidos, `NavBar`, `TitleBar` e os pontos saem do layout. Aviso e marca do simulador continuam visíveis.
+- [x] 9.3 Conferir no navegador; `npm test && npm run build`; commit.
 
 ## 10. Documentação e conferência final
 
 **Files:** Modify `specs/live-roadmap.md`, `CLAUDE.md` (índice: `live-dashboard` no lugar de `live-panel`), `frontend/CLAUDE.md`, `specs/architecture/overview.md` (se citar o painel).
 
-- [ ] 10.1 Atualizar os documentos; E4 marcada como implementada, pendente de validação no carro.
-- [ ] 10.2 `openspec validate add-live-instrument-panel`, `npm test`, `npm run build`; commit.
+- [x] 10.1 Atualizar os documentos; E4 marcada como implementada, pendente de validação no carro.
+- [x] 10.2 `openspec validate add-live-instrument-panel`, `npm test`, `npm run build`; commit.
 - [ ] 10.3 Pedir ao usuário a validação no carro (leitura e consumo de bateria). Só depois arquivar a change; no arquivamento, remover `openspec/specs/live-panel/`, que fica sem requisitos.
