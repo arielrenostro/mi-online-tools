@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useLiveStore } from '@/store/liveStore'
 import { BRIDGE_CA_URL, BRIDGE_HTTPS_CHECK_URL, BRIDGE_WIFI_NAME } from '@/live/protocol'
 
-const linkClass = 'text-blue-400 underline hover:text-blue-300'
+const linkClass = 'text-accent underline hover:text-accent-hover'
 
 /**
  * Só aparece sem conexão com a ponte. O navegador não informa por que o WebSocket falhou: a ajuda cobre a rede e
@@ -23,7 +23,7 @@ export function ConnectionHelp() {
         <li>
           Instale o certificado, uma vez só:
           <a href={BRIDGE_CA_URL} target="_blank" rel="noopener"
-             className="mt-2 block rounded-lg bg-blue-600 py-2 text-center font-medium text-white hover:bg-blue-500">
+             className="mt-2 block rounded-lg bg-accent py-2 text-center font-medium text-surface hover:bg-accent-hover">
             Baixar certificado
           </a>
           <div className="mt-2 flex items-center gap-2 text-xs text-gray-400">

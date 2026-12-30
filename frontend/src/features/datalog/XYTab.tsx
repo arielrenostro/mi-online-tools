@@ -9,7 +9,7 @@ import { buildXYSeries, cursorPoints } from '@/utils/xySeries'
 import { sigColor } from '@/utils/signalColor'
 
 const SELECT_CLASS =
-  'h-6 rounded border border-gray-700 bg-gray-900 text-xs text-gray-300 px-1.5 hover:border-gray-500 focus:outline-none focus:border-blue-500'
+  'h-6 rounded border border-gray-700 bg-gray-900 text-xs text-gray-300 px-1.5 hover:border-gray-500 focus:outline-none focus:border-accent'
 
 export function XYTab() {
   const rows      = useDisplayRows()
@@ -112,7 +112,7 @@ export function XYTab() {
               type="checkbox"
               checked={checked}
               onChange={e => set(e.target.checked)}
-              className="accent-blue-500"
+              className="accent-accent"
             />
             {label}
           </label>

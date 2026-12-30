@@ -16,7 +16,7 @@ export function Switch({ checked, onChange, disabled = false, label }: Props) {
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={`w-9 h-5 rounded-full flex-shrink-0 transition-colors relative disabled:opacity-40 disabled:cursor-not-allowed ${
-        checked ? 'bg-blue-600' : 'bg-gray-600'
+        checked ? 'bg-accent' : 'bg-gray-600'
       }`}
     >
       <span

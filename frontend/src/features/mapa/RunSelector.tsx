@@ -73,7 +73,7 @@ export function RunSelector() {
             if (e.key === 'Enter') commitRename()
             if (e.key === 'Escape') setEditing(false)
           }}
-          className="bg-gray-900 border border-blue-600 rounded px-2 py-1 text-xs text-gray-100 w-48"
+          className="bg-gray-900 border border-accent rounded px-2 py-1 text-xs text-gray-100 w-48"
         />
       ) : (
         <button onClick={startRename} className="px-2 py-1 rounded bg-gray-800 hover:bg-gray-700 text-xs text-gray-300 transition-colors">

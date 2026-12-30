@@ -135,7 +135,7 @@ function ColsDropdown({ visibility, onChange }: {
                   type="checkbox"
                   checked={checked}
                   onChange={e => onChange(col.id, e.target.checked)}
-                  className="accent-blue-500"
+                  className="accent-accent"
                 />
                 <span className="text-xs text-gray-300">{col.label}</span>
               </label>
@@ -216,11 +216,11 @@ function VirtualTable({ rows, dimmed, cols, cursorIndex, onRowClick }: {
               key={row.timestamp_ms}
               style={{ position: 'absolute', top: absIdx * ROW_H, height: ROW_H, width: '100%' }}
               className={`flex items-center cursor-pointer select-none text-xs font-mono
-                ${isCursor ? 'bg-blue-900/30 text-gray-100' : 'text-gray-400 hover:bg-gray-800'}
+                ${isCursor ? 'bg-accent/15 text-gray-100' : 'text-gray-400 hover:bg-gray-800'}
                 ${dimmed[absIdx] ? 'opacity-40' : ''}`}
               onClick={() => onRowClick(row)}
             >
-              <div className="w-6 flex-shrink-0 text-center text-blue-400">
+              <div className="w-6 flex-shrink-0 text-center text-accent">
                 {isCursor ? '▶' : ''}
               </div>
               {cols.map(col => (

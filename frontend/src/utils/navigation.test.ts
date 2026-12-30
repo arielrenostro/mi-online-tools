@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest'
+import { destinationFor, navTarget, screenInfo, telemetryScreenFor } from './navigation'
+
+describe('destinationFor', () => {
+  it.each([
+    ['/', 'inicio'], ['/telemetria', 'telemetria'], ['/telemetria/paineis', 'telemetria'],
+    ['/datalog/xy', 'telemetria'], ['/mapa/ve', 'mapas'], ['/ecu', 'ecu'], ['/settings', 'ajustes'],
+  ])('%s pertence a %s', (path, id) => expect(destinationFor(path)).toBe(id))
+})
+
+describe('navTarget', () => {
+  it('reabre a última tela de Telemetria', () => {
+    expect(navTarget('telemetria', '/mapa/ve', 'paineis')).toBe('/telemetria/paineis')
+    expect(navTarget('telemetria', '/', 'datalog')).toBe('/datalog')
+  })
+  it('tocar no destino atual volta à primeira tela', () => {
+    expect(navTarget('telemetria', '/telemetria/paineis', 'paineis')).toBe('/telemetria')
+    expect(navTarget('telemetria', '/datalog/data', 'datalog')).toBe('/telemetria')
+  })
+  it('os demais destinos levam à própria raiz', () => {
+    expect(navTarget('mapas', '/', 'hub')).toBe('/mapa')
+    expect(navTarget('inicio', '/ecu', 'hub')).toBe('/')
+  })
+})
+
+describe('telas', () => {
+  it('só as internas têm voltar', () => {
+    expect(screenInfo('/telemetria/paineis').back).toBe('/telemetria')
+    expect(screenInfo('/datalog/logs').back).toBe('/telemetria')
+    for (const path of ['/', '/telemetria', '/mapa/ve', '/ecu', '/settings']) expect(screenInfo(path).back).toBeUndefined()
+  })
+  it('fora de Telemetria não há tela a lembrar', () => {
+    expect(telemetryScreenFor('/mapa/ve')).toBeNull()
+  })
+})

@@ -25,7 +25,7 @@ export function GenerateCorrectionButton() {
         onClick={() => setOpen(true)}
         disabled={reason !== null}
         title={reason ? GENERATE_BLOCK_MESSAGES[reason] : 'Gera um run de correção com os pontos que passam no filtro'}
-        className="px-3 h-6 flex items-center rounded-full bg-blue-700 hover:bg-blue-600 text-xs font-medium text-white transition-colors disabled:opacity-40 disabled:hover:bg-blue-700 disabled:cursor-not-allowed"
+        className="px-3 h-6 flex items-center rounded-full bg-accent hover:bg-accent-hover text-xs font-medium text-surface transition-colors disabled:opacity-40 disabled:hover:bg-accent disabled:cursor-not-allowed"
       >
         Gerar Correção
       </button>

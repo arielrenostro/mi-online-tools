@@ -16,7 +16,7 @@ function NoMapNotice() {
       </div>
       <Link
         to="/mapa/arquivo"
-        className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-colors"
+        className="px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-surface text-sm font-medium transition-colors"
       >
         Ir para Arquivo
       </Link>

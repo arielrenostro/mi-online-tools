@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
-import type { UIState, MapaAnalysisMode, DatalogTab, MapaTab, ChartLayout, ChartPanel, ChartSplit } from '@/types/ui'
+import type { UIState, MapaAnalysisMode, DatalogTab, MapaTab, TelemetryScreen, ChartLayout, ChartPanel, ChartSplit } from '@/types/ui'
 import { lsSet } from '@/persistence/localStorage'
 import { buildDefaultChartLayout, findPanel, resizePanelHeight, resizePanelWidth } from '@/utils/chartLayoutSize'
 import { migrateChartLayout } from '@/utils/chartLayoutMigration'
@@ -11,6 +11,7 @@ const initialState: UIState = {
   mapaAnalysisMode:     've_lambda',
   datalogTab:           'logs',
   mapaTab:              've',
+  telemetryScreen:      'hub',
   columnVisibility:     {},
   chartLayout:          buildDefaultChartLayout(),
   chartSidebarOpen:     true,
@@ -21,6 +22,7 @@ interface UIActions {
   setMapaAnalysisMode(mode: MapaAnalysisMode): void
   setDatalogTab(tab: DatalogTab): void
   setMapaTab(tab: MapaTab): void
+  setTelemetryScreen(screen: TelemetryScreen): void
   setColumnVisibility(signal: string, visible: boolean): void
   setChartLayout(layout: ChartLayout): void
   addChartPanel(parentId: string, direction: 'horizontal' | 'vertical'): void
@@ -43,6 +45,8 @@ export const useUIStore = create<UIState & UIActions>()(
     setMapaAnalysisMode(mode) { set({ mapaAnalysisMode: mode }); persist() },
     setDatalogTab(tab) { if (get().datalogTab !== tab) { set({ datalogTab: tab }); persist() } },
     setMapaTab(tab) { if (get().mapaTab !== tab) { set({ mapaTab: tab }); persist() } },
+
+    setTelemetryScreen(screen) { if (get().telemetryScreen !== screen) { set({ telemetryScreen: screen }); persist() } },
 
     setColumnVisibility(signal, visible) {
       set({ columnVisibility: { ...get().columnVisibility, [signal]: visible } })
@@ -117,6 +121,7 @@ function persist() {
     mapaAnalysisMode:     s.mapaAnalysisMode,
     datalogTab:           s.datalogTab,
     mapaTab:              s.mapaTab,
+    telemetryScreen:      s.telemetryScreen,
     columnVisibility:     s.columnVisibility,
     chartLayout:          s.chartLayout,
     chartSidebarOpen:     s.chartSidebarOpen,

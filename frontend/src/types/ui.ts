@@ -8,6 +8,8 @@ export type MapaAnalysisMode = 've_lambda' | 'coverage' | 'confidence'
 export type MapaTab = 'arquivo' | 've' | 'ignition' | 'lambda'
 export type DatalogTab = 'logs' | 'dashboard' | 'charts' | 'data' | 'dyno' | 'xy'
 
+export type TelemetryScreen = 'hub' | 'paineis' | 'datalog'
+
 export interface ChartPanel {
   type:    'panel'
   panelId: string
@@ -41,8 +43,10 @@ export interface UIState {
   originalMapCollapsed: boolean
   mapaAnalysisMode:     MapaAnalysisMode
   datalogTab:           DatalogTab
-  /** Última aba aberta em Mapa (a TopBar reabre nela). */
+  /** Última aba aberta em Mapa (o destino "Mapas" reabre nela). */
   mapaTab:              MapaTab
+  /** Última tela aberta dentro de Telemetria. */
+  telemetryScreen:      TelemetryScreen
   columnVisibility:     Record<string, boolean>
   chartLayout:          ChartLayout
   chartSidebarOpen:     boolean

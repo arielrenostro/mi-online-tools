@@ -1,0 +1,48 @@
+import type { TelemetryScreen } from '@/types/ui'
+import type { IconName } from '@/components/ui/Icon'
+
+export type Destination = 'inicio' | 'telemetria' | 'mapas' | 'ecu' | 'ajustes'
+
+export const DESTINATIONS: readonly { id: Destination; label: string; icon: IconName; root: string }[] = [
+  { id: 'inicio',     label: 'Início',     icon: 'home',      root: '/' },
+  { id: 'telemetria', label: 'Telemetria', icon: 'telemetry', root: '/telemetria' },
+  { id: 'mapas',      label: 'Mapas',      icon: 'maps',      root: '/mapa' },
+  { id: 'ecu',        label: 'ECU',        icon: 'ecu',       root: '/ecu' },
+  { id: 'ajustes',    label: 'Ajustes',    icon: 'settings',  root: '/settings' },
+]
+
+export const PAINEIS_PATH = '/telemetria/paineis'
+
+const TELEMETRY_PATHS: Record<TelemetryScreen, string> = { hub: '/telemetria', paineis: PAINEIS_PATH, datalog: '/datalog' }
+export const TELEMETRY_SCREENS = Object.keys(TELEMETRY_PATHS) as TelemetryScreen[]
+
+const under = (pathname: string, root: string) => pathname === root || pathname.startsWith(`${root}/`)
+
+export function destinationFor(pathname: string): Destination {
+  if (under(pathname, '/datalog')) return 'telemetria'
+  return DESTINATIONS.find(d => d.root !== '/' && under(pathname, d.root))?.id ?? 'inicio'
+}
+
+export function telemetryScreenFor(pathname: string): TelemetryScreen | null {
+  if (under(pathname, '/datalog')) return 'datalog'
+  if (pathname === PAINEIS_PATH) return 'paineis'
+  return pathname === '/telemetria' ? 'hub' : null
+}
+
+/** Para onde o item da navegação leva: a última tela do destino; tocar no atual volta à primeira. */
+export function navTarget(id: Destination, pathname: string, lastTelemetry: TelemetryScreen): string {
+  if (id === 'telemetria' && destinationFor(pathname) !== 'telemetria') return TELEMETRY_PATHS[lastTelemetry]
+  return DESTINATIONS.find(d => d.id === id)!.root
+}
+
+export interface ScreenInfo { title: string; back?: string }
+
+export function screenInfo(pathname: string): ScreenInfo {
+  const telemetry = telemetryScreenFor(pathname)
+  if (telemetry === 'datalog') return { title: 'Datalog', back: '/telemetria' }
+  if (telemetry === 'paineis') return { title: 'Painéis', back: '/telemetria' }
+  const titles: Record<Destination, string> = {
+    inicio: 'Início', telemetria: 'Telemetria', mapas: 'Mapas', ecu: 'ECU', ajustes: 'Configurações',
+  }
+  return { title: titles[destinationFor(pathname)] }
+}

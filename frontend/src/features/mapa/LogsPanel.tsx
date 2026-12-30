@@ -41,7 +41,7 @@ export default function LogsPanel({ open, onClose }: Props) {
 
         {/* Drop zone */}
         <div
-          className="mx-4 mt-4 border-2 border-dashed border-gray-600 rounded-lg p-5 text-center cursor-pointer hover:border-blue-500 transition-colors"
+          className="mx-4 mt-4 border-2 border-dashed border-gray-600 rounded-lg p-5 text-center cursor-pointer hover:border-accent transition-colors"
           onClick={() => fileRef.current?.click()}
           onDragOver={e => e.preventDefault()}
           onDrop={e => { e.preventDefault(); handleFiles(e.dataTransfer.files) }}
@@ -55,7 +55,7 @@ export default function LogsPanel({ open, onClose }: Props) {
             onChange={e => handleFiles(e.target.files)}
           />
           {isUpload ? (
-            <span className="text-sm text-blue-400 animate-pulse">Carregando…</span>
+            <span className="text-sm text-accent animate-pulse">Carregando…</span>
           ) : (
             <>
               <p className="text-sm text-gray-300">Arraste CSVs de datalog aqui</p>
@@ -84,7 +84,7 @@ export default function LogsPanel({ open, onClose }: Props) {
               <button
                 onClick={() => toggleLog(log.hash)}
                 className={`w-9 h-5 rounded-full flex-shrink-0 transition-colors relative ${
-                  log.enabled ? 'bg-blue-600' : 'bg-gray-600'
+                  log.enabled ? 'bg-accent' : 'bg-gray-600'
                 }`}
                 title={log.enabled ? 'Desativar' : 'Ativar'}
               >

@@ -1,3 +1,4 @@
+import { ValueCell } from '@/components/ui/ValueCell'
 import { PANEL_SIGNALS, panelValue } from '@/live/panel'
 import { useLiveStore } from '@/store/liveStore'
 import { useTelemetryStore } from '@/store/telemetryStore'
@@ -19,25 +20,15 @@ export function LivePanel() {
         const value = values?.[def.name]
         const range = extremes[def.name]
         return (
-          <div
+          <ValueCell
             key={def.name}
-            className={`flex min-h-0 flex-col overflow-hidden rounded-lg border border-gray-800 bg-gray-900 px-2 py-0.5 [container-type:size] ${wide ? 'col-span-2' : ''}`}
-          >
-            <div className="truncate text-center text-[clamp(10px,18cqh,14px)] leading-tight text-gray-400">
-              {def.name}{def.unit && def.unit !== def.name && ` · ${def.unit}`}
-            </div>
-            <div className={`flex min-h-0 flex-1 items-center justify-center text-[min(48cqh,22cqw)] font-semibold leading-none tabular-nums ${stale ? 'text-gray-600' : 'text-gray-50'}`}>
-              {value === undefined ? '—' : panelValue(def, value)}
-            </div>
-            <div className={`flex h-[1.2em] justify-between gap-2 text-[clamp(11px,19cqh,15px)] leading-tight tabular-nums ${stale ? 'text-gray-600' : 'text-gray-400'}`}>
-              {range && (
-                <>
-                  <span>mín {panelValue(def, range.min)}</span>
-                  <span>máx {panelValue(def, range.max)}</span>
-                </>
-              )}
-            </div>
-          </div>
+            label={def.unit && def.unit !== def.name ? `${def.name} · ${def.unit}` : def.name}
+            value={value === undefined ? '—' : panelValue(def, value)}
+            min={range && panelValue(def, range.min)}
+            max={range && panelValue(def, range.max)}
+            stale={stale}
+            className={wide ? 'col-span-2' : ''}
+          />
         )
       })}
     </section>

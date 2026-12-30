@@ -44,7 +44,7 @@ export function BusyHost() {
       className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 cursor-wait"
     >
       <div className="flex items-center gap-3 rounded-lg border border-gray-600 bg-gray-800 px-6 py-4 text-sm text-gray-100 shadow-2xl">
-        <span className="w-5 h-5 rounded-full border-2 border-gray-500 border-t-blue-400 animate-spin" />
+        <span className="w-5 h-5 rounded-full border-2 border-gray-500 border-t-accent animate-spin" />
         {busyMessage(items)}
       </div>
     </div>

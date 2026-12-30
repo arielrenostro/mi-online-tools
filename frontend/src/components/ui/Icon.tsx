@@ -1,0 +1,24 @@
+const PATHS = {
+  home:       'M3 11l9-8 9 8M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5',
+  telemetry:  'M3 12h4l3-8 4 16 3-8h4',
+  maps:       'M4 4h16v16H4zM4 10h16M4 16h16M10 4v16M16 4v16',
+  ecu:        'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
+  settings:   'M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0M16 4v4M8 10v4M18 16v4',
+  back:       'M15 5l-7 7 7 7',
+  chevron:    'M9 5l7 7-7 7',
+  fullscreen: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+  gauge:      'M4 18a9 9 0 1116 0M12 15l4-5',
+  chart:      'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  check:      'M5 13l4 4L19 7',
+  alert:      'M12 5v9M12 18h.01',
+}
+
+export type IconName = keyof typeof PATHS
+
+export function Icon({ name, className = 'h-5 w-5' }: { name: IconName; className?: string }) {
+  return (
+    <svg aria-hidden="true" className={`flex-shrink-0 ${className}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d={PATHS[name]} />
+    </svg>
+  )
+}

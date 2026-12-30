@@ -10,10 +10,12 @@ import { useTelemetryStore } from '@/store/telemetryStore'
 
 interface LiveState extends BridgeSnapshot {
   simulating: boolean
+  /** O usuário cancelou as tentativas: entrar de novo numa tela não as recomeça. */
+  cancelled: boolean
   wakeLockSupported: boolean
 }
 interface LiveActions {
-  /** Entrada na seção "Ao vivo": é o único lugar que abre a conexão sozinho. */
+  /** Entrada na tela ECU ou nos Painéis: só elas abrem a conexão sozinhas. */
   enter(): void
   start(): void
   cancel(): void
@@ -94,21 +96,30 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
   return {
     ...INITIAL_SNAPSHOT,
     simulating: false,
+    cancelled: false,
     wakeLockSupported: wakeLock.supported,
 
     enter() {
-      if (get().link === 'off') client.start()
+      if (get().link === 'off' && !get().cancelled) client.start()
     },
-    start:  () => client.start(),
-    cancel: () => client.cancel(),
+    start() {
+      set({ cancelled: false })
+      client.start()
+    },
+    cancel() {
+      set({ cancelled: true })
+      client.cancel()
+    },
     async startSimulator() {
       // Carregado só quando pedido: o log de demonstração pesa no pacote (entra no precache).
       const { simulatorTransport } = await import('@/live/simulator/simulatorTransport')
       use(simulatorTransport(), true)
+      set({ cancelled: false })
       client.start()
     },
     stopSimulator() {
       switchToBridge()
+      set({ cancelled: false })
       client.start()
     },
     scan:         () => client.scan(),

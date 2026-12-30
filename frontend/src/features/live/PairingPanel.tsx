@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Button } from '@/components/ui/Button'
+import { TextField } from '@/components/ui/TextField'
 import { useLiveStore } from '@/store/liveStore'
 import type { PairRequestEvent } from '@/live/protocol'
 
@@ -16,7 +18,7 @@ export function PairingPanel({ request }: { request: PairRequestEvent }) {
 
   return (
     <form
-      className="rounded-xl border border-blue-700/60 bg-gray-900 p-4"
+      className="rounded-xl border border-accent/60 bg-gray-900 p-4"
       onSubmit={(e) => {
         e.preventDefault()
         if (!needsInput) replyPairing(true)
@@ -27,27 +29,25 @@ export function PairingPanel({ request }: { request: PairRequestEvent }) {
       <p className="mt-1 text-sm text-gray-400">{text}</p>
       {request.code && <p className="mt-2 text-center text-3xl tracking-widest text-gray-100">{request.code}</p>}
       {needsInput && (
-        <input
+        <TextField
           autoFocus
           value={value}
           onChange={(e) => setValue(e.target.value)}
           inputMode={request.kind === 'passkey_entry' ? 'numeric' : 'text'}
           maxLength={request.kind === 'passkey_entry' ? 6 : 16}
           aria-label="PIN"
-          className="mt-3 w-full rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-center text-lg text-gray-100"
+          className="mt-3 text-center text-lg"
         />
       )}
       <div className="mt-3 flex gap-2">
         {request.kind !== 'passkey_display' && (
-          <button type="submit" disabled={needsInput && !value}
-                  className="flex-1 rounded-lg bg-blue-600 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-40">
+          <Button type="submit" disabled={needsInput && !value} className="flex-1">
             {request.kind === 'confirm' ? 'É o mesmo' : 'Parear'}
-          </button>
+          </Button>
         )}
-        <button type="button" onClick={() => replyPairing(false)}
-                className="flex-1 rounded-lg border border-gray-600 py-2 text-sm text-gray-300 hover:border-gray-400">
+        <Button variant="secondary" onClick={() => replyPairing(false)} className="flex-1">
           {request.kind === 'confirm' ? 'Recusar' : 'Cancelar'}
-        </button>
+        </Button>
       </div>
     </form>
   )

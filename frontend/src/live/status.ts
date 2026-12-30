@@ -39,3 +39,12 @@ export function statusLabel(bridge: Pick<BridgeSnapshot, 'link' | 'bridge'>, mas
   if (master.phase !== 'streaming') return busy('Identificando a ECU')
   return { text: master.ecu ? `Conectado · ${master.ecu}` : 'Conectado', tone: 'ok' }
 }
+
+export type ConnectionState = 'off' | 'busy' | 'connected' | 'attention'
+
+const STATE: Record<StatusTone, ConnectionState> = { ok: 'connected', busy: 'busy', warn: 'attention' }
+
+/** Estado da conexão para o indicador da navegação; `off` = nunca iniciada ou cancelada. */
+export function connectionState(label: StatusLabel | null): ConnectionState {
+  return label ? STATE[label.tone] : 'off'
+}

@@ -532,7 +532,7 @@ export default function HeatmapTable({
       <div
         ref={wrapRef}
         tabIndex={0}
-        className={`${cellWidth != null ? 'overflow-x-auto overflow-y-hidden' : 'overflow-auto'} rounded border border-gray-700 outline-none focus-visible:ring-1 focus-visible:ring-blue-500`}
+        className={`${cellWidth != null ? 'overflow-x-auto overflow-y-hidden' : 'overflow-auto'} rounded border border-gray-700 outline-none focus-visible:ring-1 focus-visible:ring-accent`}
         onKeyDown={handleContainerKey}
       >
         <table
@@ -593,7 +593,7 @@ export default function HeatmapTable({
                           onChange={e => setEditVal(e.target.value)}
                           onBlur={() => commitEdit(ri, ci)}
                           onKeyDown={handleInputKey}
-                          className="text-center bg-gray-900 outline outline-2 outline-blue-400 text-gray-100 font-bold"
+                          className="text-center bg-gray-900 outline outline-2 outline-accent text-gray-100 font-bold"
                           style={{ width: cw }}
                         />
                       ) : (

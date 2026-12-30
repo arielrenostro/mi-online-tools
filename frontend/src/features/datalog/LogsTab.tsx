@@ -55,14 +55,14 @@ function LogItem({
       onDragEnd={onDragEnd}
       className={`flex items-center gap-3 p-3 rounded-lg border transition-colors select-none ${
         log.enabled ? 'bg-gray-800 border-gray-600' : 'bg-gray-900 border-gray-700 opacity-60'
-      } ${isDraggingOver ? 'border-t-2 border-t-blue-500' : ''}`}
+      } ${isDraggingOver ? 'border-t-2 border-t-accent' : ''}`}
     >
       <DragHandle />
 
       <button
         onClick={() => onToggle(log.hash)}
         className={`w-9 h-5 rounded-full flex-shrink-0 transition-colors relative ${
-          log.enabled ? 'bg-blue-600' : 'bg-gray-600'
+          log.enabled ? 'bg-accent' : 'bg-gray-600'
         }`}
         title={log.enabled ? 'Desativar' : 'Ativar'}
       >
@@ -142,7 +142,7 @@ export function LogsTab() {
     <div className="max-w-2xl mx-auto px-6 py-6 flex flex-col gap-4">
       {/* Drop zone */}
       <div
-        className="border-2 border-dashed border-gray-600 rounded-lg p-8 text-center cursor-pointer hover:border-blue-500 transition-colors"
+        className="border-2 border-dashed border-gray-600 rounded-lg p-8 text-center cursor-pointer hover:border-accent transition-colors"
         onClick={() => fileRef.current?.click()}
         onDragOver={e => e.preventDefault()}
         onDrop={e => { e.preventDefault(); handleFiles(e.dataTransfer.files) }}
@@ -156,7 +156,7 @@ export function LogsTab() {
           onChange={e => handleFiles(e.target.files)}
         />
         {isUpload ? (
-          <span className="text-sm text-blue-400 animate-pulse">Carregando…</span>
+          <span className="text-sm text-accent animate-pulse">Carregando…</span>
         ) : (
           <>
             <p className="text-sm text-gray-300">Arraste arquivos CSV de datalog aqui</p>

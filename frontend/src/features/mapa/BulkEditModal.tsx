@@ -58,7 +58,7 @@ export default function BulkEditModal({
               placeholder="+5 ou -10"
               value={pct}
               onChange={e => { setPct(e.target.value); setAdd(''); setFixed('') }}
-              className="w-full bg-gray-800 border border-gray-600 rounded px-3 py-1.5 text-sm text-gray-100 focus:outline-none focus:border-blue-500"
+              className="w-full bg-gray-800 border border-gray-600 rounded px-3 py-1.5 text-sm text-gray-100 focus:outline-none focus:border-accent"
             />
             <p className="text-xs text-gray-600 mt-0.5">Ajusta cada célula pelo percentual indicado</p>
           </div>
@@ -76,7 +76,7 @@ export default function BulkEditModal({
               placeholder="+5 ou -3"
               value={add}
               onChange={e => { setAdd(e.target.value); setPct(''); setFixed('') }}
-              className="w-full bg-gray-800 border border-gray-600 rounded px-3 py-1.5 text-sm text-gray-100 focus:outline-none focus:border-blue-500"
+              className="w-full bg-gray-800 border border-gray-600 rounded px-3 py-1.5 text-sm text-gray-100 focus:outline-none focus:border-accent"
             />
             <p className="text-xs text-gray-600 mt-0.5">Soma ou subtrai o valor de cada célula</p>
           </div>
@@ -94,7 +94,7 @@ export default function BulkEditModal({
               placeholder="ex: 1000"
               value={fixed}
               onChange={e => { setFixed(e.target.value); setPct(''); setAdd('') }}
-              className="w-full bg-gray-800 border border-gray-600 rounded px-3 py-1.5 text-sm text-gray-100 focus:outline-none focus:border-blue-500"
+              className="w-full bg-gray-800 border border-gray-600 rounded px-3 py-1.5 text-sm text-gray-100 focus:outline-none focus:border-accent"
             />
             <p className="text-xs text-gray-600 mt-0.5">Define todas as células para este valor</p>
           </div>
@@ -138,7 +138,7 @@ export default function BulkEditModal({
           </button>
           <button
             onClick={apply}
-            className="px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-sm text-white font-medium transition-colors"
+            className="px-3 py-1.5 rounded bg-accent hover:bg-accent-hover text-sm text-surface font-medium transition-colors"
           >
             Aplicar
           </button>

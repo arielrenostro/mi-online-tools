@@ -19,7 +19,7 @@ export function VETab() {
   const canUndo         = useMapStore(s => s.history.length > 0)
   const canRedo         = useMapStore(s => s.future.length > 0)
 
-  // Abrir a aba VE por qualquer caminho apaga o indicador de run novo da TopBar.
+  // Abrir a aba VE por qualquer caminho apaga o indicador de run novo em "Mapas".
   const markSeen = useCorrectionStore(s => s.markSeen)
   useEffect(() => { markSeen() }, [markSeen])
 

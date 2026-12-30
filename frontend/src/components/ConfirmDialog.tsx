@@ -34,7 +34,7 @@ export default function ConfirmDialog({
 
   const confirmCls = variant === 'danger'
     ? 'bg-red-700 hover:bg-red-600 text-white'
-    : 'bg-blue-600 hover:bg-blue-500 text-white'
+    : 'bg-accent hover:bg-accent-hover text-surface'
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4">

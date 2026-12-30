@@ -168,7 +168,7 @@ export default function MapWithChart({
         className="w-3 self-stretch cursor-col-resize flex-shrink-0 flex items-center justify-center group"
         onMouseDown={handleDragStart}
       >
-        <div className="w-px h-10 rounded-full bg-gray-600 group-hover:bg-blue-400 transition-colors" />
+        <div className="w-px h-10 rounded-full bg-gray-600 group-hover:bg-accent transition-colors" />
       </div>
 
       <div

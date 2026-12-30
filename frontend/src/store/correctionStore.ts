@@ -18,7 +18,7 @@ interface CorrectionState {
   /** Histórico, do mais novo para o mais antigo (no máximo `MAX_RUNS`). */
   runs:          CorrectionRun[]
   selectedRunId: string | null
-  /** Há um run gerado que o usuário ainda não viu na aba VE (acende o indicador do Mapa na TopBar). */
+  /** Há um run gerado que o usuário ainda não viu na aba VE (acende o indicador no destino Mapas). */
   hasUnseenRun:  boolean
 }
 interface CorrectionActions {

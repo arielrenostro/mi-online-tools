@@ -29,7 +29,7 @@ function ToggleGroup<T extends string>({ value, options, onChange }: {
           disabled={opt.disabled}
           title={opt.title}
           className={`px-2 py-1 transition-colors ${
-            value === opt.value ? 'bg-blue-700 text-white'
+            value === opt.value ? 'bg-accent text-surface'
             : opt.disabled      ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
             : 'bg-gray-800 text-gray-400 hover:text-gray-200'
           }`}
@@ -108,7 +108,7 @@ export default function CorrectionSection({ selection, onSelectionChange, onKeyD
         <div className="rounded-lg border border-dashed border-gray-700 px-4 py-5 text-sm text-gray-400">
           <p>
             Nenhuma correção gerada ainda. As correções são geradas a partir dos datalogs: na tela{' '}
-            <Link to="/datalog" className="text-blue-400 hover:text-blue-300 underline">Datalog</Link>,
+            <Link to="/datalog" className="text-accent hover:text-accent-hover underline">Datalog</Link>,
             ajuste o filtro e use o botão <strong className="text-gray-200">Gerar Correção</strong> no cabeçalho — o run
             gerado aparece aqui, ao lado do mapa.
           </p>
@@ -250,7 +250,7 @@ export default function CorrectionSection({ selection, onSelectionChange, onKeyD
                   </h3>
                   <button
                     onClick={() => setConfirmMode(mode)}
-                    className="px-2.5 py-1 rounded bg-blue-700 hover:bg-blue-600 text-xs text-white transition-colors"
+                    className="px-2.5 py-1 rounded bg-accent hover:bg-accent-hover text-xs text-surface transition-colors"
                   >
                     Aplicar correções no mapa
                   </button>

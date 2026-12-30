@@ -22,7 +22,7 @@ function Segmented<T extends string>({ value, options, onChange }: {
           aria-pressed={value === o.value}
           className={
             value === o.value
-              ? 'px-3 py-1 bg-blue-700 text-white'
+              ? 'px-3 py-1 bg-accent text-surface'
               : 'px-3 py-1 bg-gray-900 text-gray-400 hover:text-gray-200'
           }
         >

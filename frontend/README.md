@@ -54,7 +54,7 @@ frontend/
 │   │   ├── sessionRestorer.ts       Hidrata stores de IndexedDB/localStorage na startup
 │   │   └── *Persistence.ts          Um módulo por domínio (map, log, correction)
 │   ├── features/
-│   │   ├── home/              Tela Home (/)
+│   │   ├── home/              Tela Início (/)
 │   │   ├── datalog/           Tela Datalog (/datalog)
 │   │   │   ├── components/
 │   │   │   ├── TimeRail.tsx
@@ -66,7 +66,7 @@ frontend/
 │   │       ├── MapChart.tsx
 │   │       └── tabs/          VE, Config, Análise
 │   ├── components/
-│   │   ├── TopBar.tsx         Navegação global
+│   │   ├── shell/             AppShell, barra/trilho e barra de título
 │   │   ├── Modal.tsx
 │   │   └── ...outros
 │   ├── parsers/
@@ -87,7 +87,7 @@ frontend/
 
 ## Telas
 
-### Home (`/`)
+### Início (`/`)
 
 - Cards de entrada — Mapa, Datalogs, Auto-tuning
 - Ícones + descrições
@@ -148,7 +148,7 @@ Cada store:
 
 | Componente | Localização | Função |
 |-----------|----------|--------|
-| `TopBar` | `src/components/TopBar.tsx` | Barra global (Mapa, Logs, Exportar) |
+| `AppShell` | `src/components/shell/` | Navegação (barra ou trilho) e barra de título |
 | `TimeRail` | `src/features/datalog/TimeRail.tsx` | Timeline com cursor/seleção |
 | `SyncedChart` | `src/features/datalog/SyncedChart.tsx` | Gráficos de linha sincronizados (ECharts) |
 | `HeatmapTable` | `src/components/HeatmapTable.tsx` | Grid N×M (teclado + mouse); editável (VE) ou somente leitura (correção) |
@@ -185,7 +185,7 @@ React Router v7 com **hash router**: as rotas ficam depois do `#` (ex.: `https:/
 para que o app funcione em hospedagem estática (CloudFront/S3) sem fallback para `index.html`.
 
 ```
-/#/                    → Home
+/#/                    → Início
 /#/tuning              → redireciona para /#/tuning/ve
   /#/tuning/ve | ignition | lambda
 /#/datalog             → redireciona para /#/datalog/logs

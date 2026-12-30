@@ -132,11 +132,11 @@ function SelectionBand({ selection, total }: { selection: TimeSelection; total: 
   const w = msToPct(selection.end_ms, total) - l
   return (
     <div
-      className="absolute top-0 bottom-0 z-20 bg-blue-500/20 border-x border-blue-400/60 cursor-grab"
+      className="absolute top-0 bottom-0 z-20 bg-accent/20 border-x border-accent/60 cursor-grab"
       style={{ left: `${l}%`, width: `${w}%` }}
     >
-      <div className="absolute left-0 top-0 bottom-0 w-2 -translate-x-full cursor-ew-resize bg-blue-400/40 hover:bg-blue-400/70 transition-colors" />
-      <div className="absolute right-0 top-0 bottom-0 w-2 translate-x-full cursor-ew-resize bg-blue-400/40 hover:bg-blue-400/70 transition-colors" />
+      <div className="absolute left-0 top-0 bottom-0 w-2 -translate-x-full cursor-ew-resize bg-accent/40 hover:bg-accent/70 transition-colors" />
+      <div className="absolute right-0 top-0 bottom-0 w-2 translate-x-full cursor-ew-resize bg-accent/40 hover:bg-accent/70 transition-colors" />
     </div>
   )
 }
@@ -150,7 +150,7 @@ function ViewportBand({ zoom, total }: { zoom: import('@/types/datalog').TimeSel
     <>
       <div className="absolute top-0 bottom-0 z-10 bg-gray-950/65 pointer-events-none" style={{ left: 0, width: `${l}%` }} />
       <div className="absolute top-0 bottom-0 z-10 bg-gray-950/65 pointer-events-none" style={{ left: `${r}%`, right: 0 }} />
-      <div className="absolute top-0 bottom-0 z-11 border-x border-blue-400/50 pointer-events-none" style={{ left: `${l}%`, width: `${r - l}%` }} />
+      <div className="absolute top-0 bottom-0 z-11 border-x border-accent/50 pointer-events-none" style={{ left: `${l}%`, width: `${r - l}%` }} />
     </>
   )
 }
@@ -201,9 +201,9 @@ function StatusBar({ cursor_ms, selection, onClear, sensor, sensorValue }: {
         <>
           <span>
             <span className="text-gray-500">Seleção:</span>{' '}
-            <span className="text-blue-400">{fmtTime(selection.start_ms)}</span>
+            <span className="text-accent">{fmtTime(selection.start_ms)}</span>
             {' – '}
-            <span className="text-blue-400">{fmtTime(selection.end_ms)}</span>
+            <span className="text-accent">{fmtTime(selection.end_ms)}</span>
             {' '}
             <span className="text-gray-500">({fmtDur(selection.end_ms - selection.start_ms)})</span>
           </span>

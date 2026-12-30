@@ -4,7 +4,14 @@
 
 * { box-sizing: border-box; }
 
+@layer base {
+  :where(a, button, input, select, textarea, summary, [role='switch']):focus-visible {
+    outline: 2px solid theme('colors.accent.DEFAULT');
+    outline-offset: 2px;
+  }
+}
+
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #111827; }
-::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #4b5563; }
+::-webkit-scrollbar-track { background: theme('colors.surface.elevated'); }
+::-webkit-scrollbar-thumb { background: theme('colors.gray.700'); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: theme('colors.gray.600'); }

@@ -10,7 +10,7 @@ export default function MapaPage() {
   const location = useLocation()
   const setMapaTab = useUIStore(s => s.setMapaTab)
 
-  // Lembra a aba para a TopBar reabrir nela ao voltar para Mapa.
+  // Lembra a aba para o destino "Mapas" reabrir nela.
   useEffect(() => {
     const tab = tabFromPath('mapa', location.pathname, MAPA_TABS)
     if (tab) setMapaTab(tab)

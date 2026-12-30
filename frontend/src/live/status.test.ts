@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { IDLE_STATUS, type MasterStatus } from './master/session'
 import type { BridgeStateName } from './protocol'
-import { bytesPerSecond, formatBytes, statusLabel } from './status'
+import { connectionState, bytesPerSecond, formatBytes, statusLabel } from './status'
 
 const open = (state: BridgeStateName) => ({ link: 'open' as const, bridge: { type: 'state' as const, version: 1, state } })
 const streaming: MasterStatus = { phase: 'streaming', noData: false, ecu: 'ME7.4.4' }
@@ -34,5 +34,14 @@ describe('statusLabel', () => {
     expect(statusLabel(open('connected'), streaming)).toEqual({ text: 'Conectado · ME7.4.4', tone: 'ok' })
     expect(statusLabel(open('connected'), { ...streaming, noData: true })?.text).toBe('Sem dados')
     expect(statusLabel(open('connected'), { ...streaming, phase: 'identifying' })?.text).toBe('Identificando a ECU')
+  })
+})
+
+describe('connectionState', () => {
+  it('resume o estado para o indicador da navegação', () => {
+    expect(connectionState(null)).toBe('off')
+    expect(connectionState({ text: '', tone: 'busy' })).toBe('busy')
+    expect(connectionState({ text: '', tone: 'ok' })).toBe('connected')
+    expect(connectionState({ text: '', tone: 'warn' })).toBe('attention')
   })
 })

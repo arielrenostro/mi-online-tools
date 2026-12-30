@@ -22,7 +22,7 @@ function TabLink({ to, label }: { to: string; label: string }) {
       to={to}
       className={({ isActive }) =>
         isActive
-          ? 'px-4 py-2 text-sm border-b-2 border-blue-500 text-blue-400 font-medium'
+          ? 'px-4 py-2 text-sm border-b-2 border-accent text-accent font-medium'
           : 'px-4 py-2 text-sm text-gray-500 hover:text-gray-300'
       }
     >
@@ -32,7 +32,7 @@ function TabLink({ to, label }: { to: string; label: string }) {
 }
 
 /**
- * A seção Datalog. Fica montada pelo `RootLayout` mesmo ao ir para Mapa/Home/Configurações (`visible`
+ * A seção Datalog. Fica montada pelo `AppShell` mesmo ao ir para outras telas (`visible`
  * false: escondida, só os gráficos continuam vivos), para voltar sem reconstruir os gráficos — as
  * demais abas só existem enquanto estão abertas.
  */
@@ -45,7 +45,7 @@ export function DatalogPage({ visible }: { visible: boolean }) {
   const tab = tabFromPath('datalog', pathname, DATALOG_TABS)
   const setDatalogTab = useUIStore(s => s.setDatalogTab)
 
-  // Lembra a aba para a TopBar reabrir nela ao voltar para Datalog.
+  // Lembra a aba para "Datalog" reabrir nela.
   useEffect(() => {
     const tab = tabFromPath('datalog', pathname, DATALOG_TABS)
     if (tab) setDatalogTab(tab)

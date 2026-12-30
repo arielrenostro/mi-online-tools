@@ -134,7 +134,7 @@ export function ArquivoTab() {
           <button
             onClick={() => fileRef.current?.click()}
             disabled={isLoading}
-            className={`${btn} bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5`}
+            className={`${btn} bg-accent hover:bg-accent-hover text-surface px-5 py-2.5`}
           >
             {isLoading ? 'Importando…' : 'Importar mapa'}
           </button>
@@ -152,7 +152,7 @@ export function ArquivoTab() {
             >
               {isLoading ? 'Importando…' : 'Importar mapa'}
             </button>
-            <button onClick={handleExport} className={`${btn} bg-blue-600 hover:bg-blue-500 text-white`}>
+            <button onClick={handleExport} className={`${btn} bg-accent hover:bg-accent-hover text-surface`}>
               Exportar mapa
             </button>
             <button

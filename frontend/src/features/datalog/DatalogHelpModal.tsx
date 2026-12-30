@@ -8,7 +8,7 @@ interface Props {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h3 className="text-sm font-semibold text-blue-400 mb-2">{title}</h3>
+      <h3 className="text-sm font-semibold text-accent mb-2">{title}</h3>
       {children}
     </div>
   )

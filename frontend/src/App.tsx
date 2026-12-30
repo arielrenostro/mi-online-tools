@@ -1,5 +1,5 @@
 import { createHashRouter, RouterProvider, Navigate } from 'react-router-dom'
-import { RootLayout } from '@/pages/RootLayout'
+import { AppShell } from '@/components/shell/AppShell'
 import HomePage from '@/pages/HomePage'
 import MapaPage from '@/pages/MapaPage'
 import { RequireMap } from '@/components/guards/RequireMap'
@@ -9,7 +9,9 @@ import { IgnitionTab } from '@/features/mapa/ignition/IgnitionTab'
 import { LambdaTab } from '@/features/mapa/lambda/LambdaTab'
 import { ArquivoTab } from '@/features/mapa/arquivo/ArquivoTab'
 import SettingsPage from '@/pages/SettingsPage'
-import LivePage from '@/pages/LivePage'
+import TelemetryPage from '@/pages/TelemetryPage'
+import PaineisPage from '@/pages/PaineisPage'
+import EcuPage from '@/pages/EcuPage'
 
 /** Elemento vazio de uma rota cujo conteúdo é desenhado fora do <Outlet/> (ver `DatalogPage`). */
 function Nothing() { return null }
@@ -17,7 +19,7 @@ function Nothing() { return null }
 const router = createHashRouter([
   {
     path: '/',
-    element: <RootLayout />,
+    element: <AppShell />,
     children: [
       { index: true, element: <HomePage /> },
 
@@ -38,9 +40,14 @@ const router = createHashRouter([
 
       { path: 'settings', element: <SettingsPage /> },
 
-      { path: 'live', element: <LivePage /> },
+      { path: 'telemetria',         element: <TelemetryPage /> },
+      { path: 'telemetria/paineis', element: <PaineisPage /> },
+      { path: 'ecu',                element: <EcuPage /> },
 
-      // A seção Datalog é renderizada pelo `RootLayout` (`DatalogPage`), que a mantém montada ao sair
+      // Endereço antigo da seção "Ao vivo".
+      { path: 'live', element: <Navigate to="/telemetria/paineis" replace /> },
+
+      // A seção Datalog é renderizada pelo `AppShell` (`DatalogPage`), que a mantém montada ao sair
       // dela e resolve a aba pela rota; aqui ficam só os caminhos e o índice que reabre a última aba.
       {
         path: 'datalog',

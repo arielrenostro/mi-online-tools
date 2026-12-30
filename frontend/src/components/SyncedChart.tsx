@@ -851,7 +851,7 @@ export function SyncedChart({ active = true }: { active?: boolean }) {
         >
           {selectionRect && (
             <div
-              className="absolute top-0 bottom-0 bg-blue-500/15 border-x border-blue-400/50 pointer-events-none"
+              className="absolute top-0 bottom-0 bg-accent/15 border-x border-accent/50 pointer-events-none"
               style={{ left: selectionRect.left, width: selectionRect.width }}
             />
           )}
