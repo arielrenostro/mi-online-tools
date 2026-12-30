@@ -1,5 +1,6 @@
 import { createHashRouter, RouterProvider, Navigate } from 'react-router-dom'
 import { AppShell } from '@/components/shell/AppShell'
+import { UpdateDialog } from '@/components/UpdateDialog'
 import HomePage from '@/pages/HomePage'
 import MapaPage from '@/pages/MapaPage'
 import { RequireMap } from '@/components/guards/RequireMap'
@@ -69,5 +70,10 @@ const router = createHashRouter([
 ])
 
 export default function App() {
-  return <RouterProvider router={router} />
+  return (
+    <>
+      <RouterProvider router={router} />
+      <UpdateDialog />
+    </>
+  )
 }

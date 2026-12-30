@@ -18,6 +18,8 @@ interface Actions {
   pause(): void
   resume(): void
   stop(): void
+  /** Salva o que ainda está na memória. */
+  flush(): Promise<void>
   refresh(): Promise<void>
   /** Fecha as gravações que ninguém está fazendo e atualiza a lista. */
   recover(): Promise<void>
@@ -69,6 +71,7 @@ export const useRecordingStore = create<State & Actions>()((set, get) => {
     start,
     pause:  () => recorder.pause(),
     resume: () => recorder.resume(),
+    flush:  () => recorder.flush(),
     stop() {
       set({ suppressed: true })
       void recorder.stop()

@@ -9,7 +9,8 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // A versão nova espera o usuário aceitar (ver `UpdateDialog`).
+      registerType: 'prompt',
       includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'og-image.png'],
       manifest: {
         name: 'Master Injection Online Tools',
@@ -28,6 +29,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Controla já a primeira visita: sem isso a versão seguinte assumiria sem perguntar.
+        clientsClaim: true,
         // O bundle (echarts) passa do limite padrão de 2 MiB do precache.
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
       },

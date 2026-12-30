@@ -50,7 +50,7 @@ dependências e tipos TypeScript não são duplicados como spec — são derivá
 | `live-dashboard-editing` | Lista de painéis (criar, renomear, reordenar, apagar) e editor (widgets, grade, salvar/descartar) |
 | `live-recording` | Gravação do datalog ao vivo: controles, automático, continuidade, formato do CSV |
 | `live-phase` | Tela ECU: leitura e inversão da fase do motor (única escrita na ECU, sem gravar na memória) |
-| `pwa` | App instalável (manifest), service worker offline, atualização automática, cache dos arquivos de update |
+| `pwa` | App instalável (manifest), service worker offline, aviso de versão nova, cache dos arquivos de update |
 
 ### Geral
 
