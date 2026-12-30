@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useLiveStore } from './liveStore'
 import { PING_INTERVAL_MS } from '@/live/bridgeClient'
 import { useTelemetryStore } from './telemetryStore'
+import { liveFeed } from '@/live/dashboard/liveFeed'
 import { SIM_MASTER, SIM_PIN, SIM_STEP_MS } from '@/live/simulator/simulatorTransport'
 
 const sockets: string[] = []
@@ -150,5 +151,13 @@ describe('liveStore', () => {
     await connectSimulator()
     s().forget()
     expect(t()).toMatchObject({ values: null, extremes: {} })
+  })
+
+  it('a fonte dos widgets é zerada quando os dados param; a lista mantém os valores', async () => {
+    await connectSimulator()
+    expect(liveFeed.values()).toHaveProperty('RPM')
+    s().cancel()
+    expect(liveFeed.values()).toBeNull()
+    expect(t().values).not.toBeNull()
   })
 })

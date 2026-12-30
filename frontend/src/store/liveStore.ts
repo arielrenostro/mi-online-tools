@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { createBridgeClient, INITIAL_SNAPSHOT, type BridgeClient, type BridgeSnapshot } from '@/live/bridgeClient'
+import { liveFeed } from '@/live/dashboard/liveFeed'
 import type { PairReply } from '@/live/ecuView'
 import { accumulateExtremes } from '@/live/master/extremes'
 import type { EnginePhase } from '@/live/master/phase'
@@ -42,11 +43,18 @@ let client: BridgeClient
 
 const master = createMasterSession({
   send:     data => client.send(data),
-  onFrame:  frame => useTelemetryStore.setState(t => ({
-    values:   { ...t.values, ...frame },
-    extremes: accumulateExtremes(t.extremes, frame),
-  })),
-  onStatus: status => useTelemetryStore.setState(status),
+  onFrame:  frame => {
+    useTelemetryStore.setState(t => ({
+      values:   { ...t.values, ...frame },
+      extremes: accumulateExtremes(t.extremes, frame),
+    }))
+    // Durante o handshake os widgets não mostram nada.
+    if (useTelemetryStore.getState().phase === 'streaming') liveFeed.push(frame, performance.now())
+  },
+  onStatus: status => {
+    useTelemetryStore.setState(status)
+    if (status.phase !== 'streaming') liveFeed.clear()
+  },
   onPhase:  engine => useTelemetryStore.setState({ engine }),
 })
 
@@ -67,7 +75,10 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
   }
 
   // Os valores só somem por vontade do usuário: numa queda, os últimos continuam na tela.
-  const clearValues = () => useTelemetryStore.setState({ values: null, extremes: {} })
+  const clearValues = () => {
+    useTelemetryStore.setState({ values: null, extremes: {} })
+    liveFeed.clear()
+  }
 
   /** Com a Master conectada, manda parar a transmissão antes de a ponte soltar o Bluetooth. */
   function leaveMaster(leave: () => void) {
