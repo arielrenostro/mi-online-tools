@@ -82,14 +82,14 @@ Tamanho relativo: P, M, G.
 
 Referência: capability `datalog-recording` do `mi-dashboard-android`.
 
-Implementado (specs `live-recording` e `datalog-recordings`); falta validar no carro. A gravação não
+Implementado (specs `live-recording` e `datalog-recordings`, tela Gravações em Telemetria); falta validar no carro. A gravação não
 é garantida com o app em segundo plano ou com a tela bloqueada.
 
 - Iniciar, pausar, retomar e parar, com opção de gravar automaticamente ao conectar.
 - O mesmo arquivo continua após queda com reconexão e só fecha na desconexão voluntária.
 - Tempo decorrido e tamanho à vista.
 - Gravação em intervalos curtos, para não perder o log se o app fechar.
-- Mesmo cabeçalho CSV, com tokens crus, e mesmo padrão de nome de arquivo.
+- Mesmo cabeçalho CSV, com tokens crus, e nome próprio (`master_log_AAAAMMDD_HHmmss.csv`).
 - Lista dos logs gravados, com compartilhar e excluir (`datalog-management`).
 
 ### E7 — Alarmes

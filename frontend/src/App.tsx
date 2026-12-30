@@ -12,6 +12,7 @@ import SettingsPage from '@/pages/SettingsPage'
 import ShowcasePage from '@/pages/ShowcasePage'
 import TelemetryPage from '@/pages/TelemetryPage'
 import PaineisPage from '@/pages/PaineisPage'
+import RecordingsPage from '@/pages/RecordingsPage'
 import EcuPage from '@/pages/EcuPage'
 
 /** Elemento vazio de uma rota cujo conteúdo é desenhado fora do <Outlet/> (ver `DatalogPage`). */
@@ -44,6 +45,7 @@ const router = createHashRouter([
 
       { path: 'telemetria',         element: <TelemetryPage /> },
       { path: 'telemetria/paineis', element: <PaineisPage /> },
+      { path: 'telemetria/gravacoes', element: <RecordingsPage /> },
       { path: 'ecu',                element: <EcuPage /> },
 
       // Endereço antigo da seção "Ao vivo".

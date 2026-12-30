@@ -10,6 +10,8 @@ const PATHS = {
   gauge:      'M4 18a9 9 0 1116 0M12 15l4-5',
   chart:      'M4 20V10M10 20V4M16 20v-7M22 20H2',
   check:      'M5 13l4 4L19 7',
+  share:      'M12 15V4M8 8l4-4 4 4M5 13v6h14v-6',
+  trash:      'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   alert:      'M12 5v9M12 18h.01',
 }
 

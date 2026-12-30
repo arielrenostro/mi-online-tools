@@ -12,9 +12,10 @@ export const DESTINATIONS: readonly { id: Destination; label: string; icon: Icon
 ]
 
 export const PAINEIS_PATH = '/telemetria/paineis'
+export const RECORDINGS_PATH = '/telemetria/gravacoes'
 export const SHOWCASE_PATH = '/settings/showcase'
 
-const TELEMETRY_PATHS: Record<TelemetryScreen, string> = { hub: '/telemetria', paineis: PAINEIS_PATH, datalog: '/datalog' }
+const TELEMETRY_PATHS: Record<TelemetryScreen, string> = { hub: '/telemetria', paineis: PAINEIS_PATH, gravacoes: RECORDINGS_PATH, datalog: '/datalog' }
 export const TELEMETRY_SCREENS = Object.keys(TELEMETRY_PATHS) as TelemetryScreen[]
 
 const under = (pathname: string, root: string) => pathname === root || pathname.startsWith(`${root}/`)
@@ -27,6 +28,7 @@ export function destinationFor(pathname: string): Destination {
 export function telemetryScreenFor(pathname: string): TelemetryScreen | null {
   if (under(pathname, '/datalog')) return 'datalog'
   if (pathname === PAINEIS_PATH) return 'paineis'
+  if (pathname === RECORDINGS_PATH) return 'gravacoes'
   return pathname === '/telemetria' ? 'hub' : null
 }
 
@@ -41,6 +43,7 @@ export interface ScreenInfo { title: string; back?: string }
 export function screenInfo(pathname: string): ScreenInfo {
   const telemetry = telemetryScreenFor(pathname)
   if (telemetry === 'datalog') return { title: 'Datalog', back: '/telemetria' }
+  if (telemetry === 'gravacoes') return { title: 'Gravações', back: '/telemetria' }
   if (telemetry === 'paineis') return { title: 'Painéis', back: '/telemetria' }
   if (pathname === SHOWCASE_PATH) return { title: 'Showcase', back: '/settings' }
   const titles: Record<Destination, string> = {

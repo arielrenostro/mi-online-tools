@@ -3,7 +3,6 @@ import { ConnectionHelp } from '@/features/live/ConnectionHelp'
 import { DeviceSearch } from '@/features/live/DeviceSearch'
 import { EnginePhaseRow } from '@/features/live/EnginePhaseRow'
 import { PairingPanel } from '@/features/live/PairingPanel'
-import { RecordingCard } from '@/features/live/RecordingCard'
 import { SimulatorCard } from '@/features/live/SimulatorCard'
 import { StateCard } from '@/features/live/StateCard'
 import { ecuView } from '@/live/ecuView'
@@ -26,7 +25,6 @@ export default function EcuPage() {
   return (
     <div className="mx-auto flex max-w-md flex-col gap-4 p-4">
       <StateCard step={view.step} title={view.title} exit={view.exit} leave={view.leave} />
-      <RecordingCard />
       {view.devices && <DeviceSearch scanning={view.step === 'scanning'} />}
       {view.pairing && request && (
         <PairingPanel key={`${request.kind}-${request.address}-${request.code ?? ''}`}

@@ -9,7 +9,7 @@ const two = (n: number) => String(n).padStart(2, '0')
 /** Nome com a data e a hora locais do início; `taken` são os nomes já usados. */
 export function recordingFileName(startedAt: number, simulated: boolean, taken: string[]): string {
   const d = new Date(startedAt)
-  const base = `master_android_log_file_${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}` +
+  const base = `master_log_${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}` +
     `_${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}${simulated ? '_simulador' : ''}`
   let name = `${base}.csv`
   for (let i = 1; taken.includes(name); i++) name = `${base}_${i}.csv`

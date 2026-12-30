@@ -1,5 +1,4 @@
 import { useRef } from 'react'
-import { RecordingList } from '@/features/datalog/RecordingList'
 import { useLogStore } from '@/store/logStore'
 import type { LogEntry } from '@/types/datalog'
 
@@ -204,8 +203,6 @@ export function LogsTab() {
           Total ativo: <span className="text-gray-300">{fmtDuration(totalActive)}</span>
         </p>
       )}
-
-      <RecordingList />
     </div>
   )
 }

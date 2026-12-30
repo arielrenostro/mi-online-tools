@@ -62,12 +62,13 @@ also show a back control. The title bar and navigation SHALL NOT show the map's 
 - **THEN** the title bar has no back control
 
 ### Requirement: Telemetria screen
-The Telemetria screen SHALL present a card for Painéis and a card for Datalog, in this order, each
-with an icon, a title and a short description.
+The Telemetria screen SHALL present a card for Painéis, a card for Gravações and a card for Datalog,
+in this order, each with an icon, a title and a short description.
 
 #### Scenario: Opening a card
-- **WHEN** the user taps "Painéis" or "Datalog"
-- **THEN** the app opens Painéis, or Datalog on the tab last used
+- **WHEN** the user taps "Painéis", "Gravações" or "Datalog"
+- **THEN** the app opens Painéis, Gravações (see `datalog-recordings`), or Datalog on the tab last
+  used
 
 ### Requirement: Connection indicator on the ECU destination
 The ECU destination SHALL show the state of the connection on every screen: off, in progress,

@@ -24,8 +24,8 @@ dependências e tipos TypeScript não são duplicados como spec — são derivá
 | `app-shell` | Destinos de navegação, barra/trilho, barra de título, tela Telemetria, indicador de conexão, modo de tela cheia |
 | `design-system` | Tokens (cores, espaçamento, cantos, densidades) e componentes base |
 | `map-import-export` | Parsing/exportação client-side do CSV de mapa |
-| `datalog-import` | Parsing client-side do CSV de datalog; aba Logs (inventário de logs e gravações) |
-| `datalog-recordings` | Aba Logs: lista "Gravações" (abrir, exportar/compartilhar, excluir) |
+| `datalog-import` | Parsing client-side do CSV de datalog; aba Logs (só inventário de logs) |
+| `datalog-recordings` | Tela Gravações (Telemetria): gravação atual e datalogs gravados (abrir, compartilhar, apagar) |
 | `datalog-timeline` | TimeRail: cursor, seleção de intervalo, sparkline, múltiplos logs |
 | `datalog-dashboard` | Aba Dashboard |
 | `datalog-charts` | Aba Gráficos: painéis sincronizados, sidebar de sinais |

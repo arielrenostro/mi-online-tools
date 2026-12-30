@@ -23,6 +23,15 @@ describe('navTarget', () => {
   })
 })
 
+describe('tela Gravações', () => {
+  it('é uma tela interna de Telemetria, lembrada como as outras', () => {
+    expect(destinationFor('/telemetria/gravacoes')).toBe('telemetria')
+    expect(telemetryScreenFor('/telemetria/gravacoes')).toBe('gravacoes')
+    expect(screenInfo('/telemetria/gravacoes')).toEqual({ title: 'Gravações', back: '/telemetria' })
+    expect(navTarget('telemetria', '/ecu', 'gravacoes')).toBe('/telemetria/gravacoes')
+  })
+})
+
 describe('telas', () => {
   it('só as internas têm voltar', () => {
     expect(screenInfo('/telemetria/paineis').back).toBe('/telemetria')

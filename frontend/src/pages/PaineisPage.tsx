@@ -3,7 +3,7 @@ import { Link, useOutletContext } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import type { ShellContext } from '@/components/shell/AppShell'
 import { DashboardPager } from '@/features/live/dashboard/DashboardPager'
-import { RecordingBar } from '@/features/live/RecordingBar'
+import { RecordingMark } from '@/features/recordings/RecordingMark'
 import { SimulatorMark } from '@/features/live/SimulatorMark'
 import { SignalList } from '@/features/live/SignalList'
 import { useConnectionStatus } from '@/hooks/useConnectionStatus'
@@ -49,40 +49,41 @@ export default function PaineisPage() {
   return (
     <div className="relative flex h-full flex-col" onClick={() => { if (immersive) setShowExit(true) }}>
       {/* Sem barra de título, a marca ganha uma linha própria, para não cobrir o painel. */}
-      {(immersive || chromeHidden) && <SimulatorMark className="mt-1 self-center" />}
+      {(immersive || chromeHidden) && (
+        <div className="flex items-center justify-center gap-2 empty:hidden">
+          <RecordingMark className="mt-1" />
+          <SimulatorMark className="mt-1" />
+        </div>
+      )}
       {stale && (
         <p role="status" className="flex flex-shrink-0 flex-wrap items-center justify-center gap-x-3 bg-warning/15 px-3 py-1 text-center text-sm text-warning">
           {connected ? text : `ECU desconectada · ${text}`}
           {!connected && <Link to="/ecu" className="font-medium underline">Conectar na ECU</Link>}
         </p>
       )}
-      <RecordingBar />
-      {/* O botão de sair da tela cheia fica sobre os widgets, sem cobrir os controles de gravação. */}
-      <div className="relative flex min-h-0 flex-1 flex-col">
-        {/* A rolagem é daqui: assim a grade mede a altura visível (`cqh`) para caber inteira. */}
-        <div className="min-h-0 flex-1 overflow-auto [container-type:size]">
-          <div className="h-[100cqh] min-h-[11rem] p-1">
-            <DashboardPager
-              key={`${orientation}-${isRestoring}`}
-              docs={docs}
-              feed={liveFeed}
-              initialIndex={activeIndex(docs, useDashboardStore.getState().active[orientation])}
-              onIndex={onIndex}
-              dotsVisible={!chromeHidden && !immersive}
-            />
-          </div>
-          {showList && (
-            <div className="mx-auto max-w-md p-2 [contain-intrinsic-size:auto_600px] [content-visibility:auto] sm:max-w-2xl landscape:max-w-5xl">
-              <SignalList />
-            </div>
-          )}
+      {/* A rolagem é daqui: assim a grade mede a altura visível (`cqh`) para caber inteira. */}
+      <div className="min-h-0 flex-1 overflow-auto [container-type:size]">
+        <div className="h-[100cqh] min-h-[11rem] p-1">
+          <DashboardPager
+            key={`${orientation}-${isRestoring}`}
+            docs={docs}
+            feed={liveFeed}
+            initialIndex={activeIndex(docs, useDashboardStore.getState().active[orientation])}
+            onIndex={onIndex}
+            dotsVisible={!chromeHidden && !immersive}
+          />
         </div>
-        {immersive && showExit && (
-          <Button variant="secondary" onClick={exitImmersive} className="absolute right-3 top-3 bg-surface-elevated">
-            Sair da tela cheia
-          </Button>
+        {showList && (
+          <div className="mx-auto max-w-md p-2 [contain-intrinsic-size:auto_600px] [content-visibility:auto] sm:max-w-2xl landscape:max-w-5xl">
+            <SignalList />
+          </div>
         )}
       </div>
+      {immersive && showExit && (
+        <Button variant="secondary" onClick={exitImmersive} className="absolute right-3 top-3 bg-surface-elevated">
+          Sair da tela cheia
+        </Button>
+      )}
     </div>
   )
 }

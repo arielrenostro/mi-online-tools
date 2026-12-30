@@ -1,44 +1,51 @@
 import { describe, expect, it } from 'vitest'
-import { formatElapsed, formatSize, recordingView } from './view'
+import { formatDuration, formatSize, recordingView, splitFileName } from './view'
 
 const base = { state: 'idle', ready: true, auto: false, error: null } as const
 
 describe('recordingView', () => {
-  it('oferece as ações de cada estado', () => {
-    expect(recordingView(base)).toEqual({ actions: ['start'], message: null })
+  it('oferece as ações de cada estado, como no Android', () => {
+    expect(recordingView(base)).toEqual({ actions: ['start'], canStart: true, message: null })
     expect(recordingView({ ...base, state: 'recording' }).actions).toEqual(['pause', 'stop'])
     expect(recordingView({ ...base, state: 'paused', ready: false }).actions).toEqual(['resume', 'stop'])
   })
 
-  it('sem ECU, explica o que falta', () => {
-    expect(recordingView({ ...base, ready: false })).toEqual({ actions: [], message: 'Conecte na ECU para gravar.' })
+  it('sem ECU, "Iniciar" fica visível e desabilitado, com a explicação', () => {
+    expect(recordingView({ ...base, ready: false })).toEqual({
+      actions: ['start'], canStart: false, message: 'Conecte-se a uma ECU para iniciar uma gravação',
+    })
     expect(recordingView({ ...base, ready: false, auto: true }).message)
-      .toBe('A gravação começa sozinha quando a ECU conectar.')
+      .toBe('Gravação automática ativada — vai iniciar assim que conectar a uma ECU')
   })
 
   it('avisa quando a escrita está presa, mantendo os controles', () => {
-    expect(recordingView({ ...base, state: 'recording', error: 'stuck' })).toEqual({
+    expect(recordingView({ ...base, state: 'recording', error: 'stuck' })).toMatchObject({
       actions: ['pause', 'stop'],
       message: 'A gravação não está sendo salva: feche outras abas ou janelas do app.',
     })
   })
 
   it('avisa da falha ao salvar', () => {
-    const view = recordingView({ ...base, error: 'save' })
-    expect(view.message).toBe('Não foi possível salvar a gravação: verifique o espaço do aparelho.')
-    expect(view.actions).toEqual(['start'])
+    expect(recordingView({ ...base, error: 'save' }).message)
+      .toBe('Não foi possível salvar a gravação: verifique o espaço do aparelho.')
   })
 })
 
 describe('formatos', () => {
-  it('tempo decorrido', () => {
-    expect(formatElapsed(0)).toBe('00:00')
-    expect(formatElapsed(83_900)).toBe('01:23')
-    expect(formatElapsed(3_723_000)).toBe('1:02:03')
+  it('duração em mm:ss, com os minutos sem limite', () => {
+    expect(formatDuration(0)).toBe('00:00')
+    expect(formatDuration(83_900)).toBe('01:23')
+    expect(formatDuration(3_723_000)).toBe('62:03')
   })
 
-  it('tamanho em MB', () => {
-    expect(formatSize(0)).toBe('0,0 MB')
-    expect(formatSize(2_202_010)).toBe('2,1 MB')
+  it('o nome é dividido antes da data, que nunca é cortada', () => {
+    expect(splitFileName('master_log_20261229_184205_simulador.csv'))
+      .toEqual(['master_log_', '20261229_184205_simulador.csv'])
+    expect(splitFileName('outro.csv')).toEqual(['outro.csv', ''])
+  })
+
+  it('tamanho em MB de um milhão de bytes, com duas casas', () => {
+    expect(formatSize(0)).toBe('0,00 MB')
+    expect(formatSize(2_100_000)).toBe('2,10 MB')
   })
 })

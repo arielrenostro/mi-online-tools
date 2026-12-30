@@ -1,14 +1,14 @@
 import { Switch } from '@/components/ui/Switch'
 import { useRecordingStore } from '@/store/recordingStore'
 
-/** Seção "Gravação": o automático do datalog ao vivo. */
+/** Seção "Datalog": o automático do datalog ao vivo. */
 export function RecordingPanel() {
   const auto = useRecordingStore(s => s.auto)
   const setAuto = useRecordingStore(s => s.setAuto)
 
   return (
     <section aria-labelledby="recording-title">
-      <h2 id="recording-title" className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Gravação</h2>
+      <h2 id="recording-title" className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Datalog</h2>
       <div className="flex items-center justify-between gap-3 text-sm text-gray-300">
         <span>Gravar Datalog automaticamente</span>
         <Switch checked={auto} onChange={setAuto} label="Gravar Datalog automaticamente" />

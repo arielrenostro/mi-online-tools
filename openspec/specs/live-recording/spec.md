@@ -59,7 +59,7 @@ disconnection (disconnect, forget, cancel, entering or leaving the simulator) SH
 ### Requirement: File format and name
 The file SHALL start with the header of the Android app (`DatalogCsv.HEADER`). Each row SHALL be
 `<unix_ms>;;<#D01 line>;<#D02 line>` with the tokens as received, pairing the last valid `#D01` with
-the next valid `#D02`. The name SHALL be `master_android_log_file_{yyyyMMdd}_{HHmmss}.csv`, local
+the next valid `#D02`. The name SHALL be `master_log_{yyyyMMdd}_{HHmmss}.csv`, local
 start time, with `_simulador` before the extension for the simulator and a numeric suffix when the
 name exists.
 

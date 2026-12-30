@@ -162,7 +162,7 @@ Configurações SHALL have an item that opens the widget showcase (see `live-das
 - **THEN** the showcase opens, with a control back to Configurações
 
 ### Requirement: Automatic recording setting
-The Configurações screen SHALL have a "Gravação" section with a "Gravar Datalog automaticamente"
+The Configurações screen SHALL have a "Datalog" section with a "Gravar Datalog automaticamente"
 switch, off by default, kept across reloads (see `live-recording`).
 
 #### Scenario: Turning it on

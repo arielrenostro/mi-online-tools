@@ -45,9 +45,9 @@ describe('pareamento', () => {
 
 describe('nome do arquivo', () => {
   const at = new Date(2026, 11, 29, 18, 42, 5).getTime()
-  const name = 'master_android_log_file_20261229_184205'
+  const name = 'master_log_20261229_184205'
 
-  it('segue o padrão do Android', () => {
+  it('é master_log com a data e a hora', () => {
     expect(recordingFileName(at, false, [])).toBe(`${name}.csv`)
     expect(recordingFileName(at, true, [])).toBe(`${name}_simulador.csv`)
   })
