@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useLiveStore } from './liveStore'
+import { PING_INTERVAL_MS } from '@/live/bridgeClient'
 import { useTelemetryStore } from './telemetryStore'
 import { SIM_MASTER, SIM_PIN, SIM_STEP_MS } from '@/live/simulator/simulatorTransport'
 
@@ -57,6 +58,55 @@ describe('liveStore', () => {
     s().replyPairing(true, SIM_PIN)
     vi.advanceTimersByTime(SIM_STEP_MS * 3)
   }
+
+  async function askPin() {
+    await s().startSimulator()
+    vi.advanceTimersByTime(100)
+    s().connect(SIM_MASTER.address)
+    vi.advanceTimersByTime(SIM_STEP_MS * 2)
+  }
+
+  it('marca a resposta de pareamento, mesmo com o pedido reenviado, até o estado mudar', async () => {
+    await askPin()
+    s().replyPairing(true, SIM_PIN)
+    expect(s().pairReply).toBe('accepted')
+    vi.advanceTimersByTime(SIM_STEP_MS * 3)
+    expect(s()).toMatchObject({ pairReply: null })
+    expect(s().bridge?.state).toBe('connected')
+  })
+
+  it('mantém a marca quando o get_state reenvia o mesmo pedido', async () => {
+    await askPin()
+    const first = s().pairing
+    useLiveStore.setState({ pairReply: 'accepted' })
+    vi.advanceTimersByTime(PING_INTERVAL_MS + 100)
+    expect(s().pairing).not.toBe(first)
+    expect(s().pairReply).toBe('accepted')
+  })
+
+  it('recusar não vira erro; um PIN errado vira', async () => {
+    await askPin()
+    s().replyPairing(false)
+    expect(s().pairReply).toBe('refused')
+    vi.advanceTimersByTime(SIM_STEP_MS)
+    expect(s()).toMatchObject({ errorCode: null, pairReply: null })
+    expect(s().bridge?.state).toBe('idle')
+
+    s().connect(SIM_MASTER.address)
+    vi.advanceTimersByTime(SIM_STEP_MS * 2)
+    s().replyPairing(true, '0000')
+    vi.advanceTimersByTime(SIM_STEP_MS)
+    expect(s().errorCode).toBe('pairing_failed')
+  })
+
+  it('sair do simulador não abre a ponte; entrar de novo na tela abre', async () => {
+    await s().startSimulator()
+    s().stopSimulator()
+    expect(s()).toMatchObject({ simulating: false, link: 'off' })
+    expect(sockets).toHaveLength(0)
+    s().enter()
+    expect(sockets).toHaveLength(1)
+  })
 
   it('recebe os valores da Master e, ao desconectar, envia #D00 antes e limpa', async () => {
     await connectSimulator()

@@ -18,7 +18,7 @@ export interface BridgeSnapshot {
   failed:   boolean
   bridge:   StateEvent | null
   devices:  BridgeDevice[]
-  /** Uma busca terminou nesta conexão. */
+  /** Uma busca terminou desde a última conexão à Master. */
   searched: boolean
   pairing:  PairRequestEvent | null
   errorCode: string | null
@@ -128,7 +128,8 @@ export function createBridgeClient(factory: TransportFactory) {
         if (event.state !== 'pairing') patch.pairing = null
         if (changed && event.state === 'scanning')   Object.assign(patch, { devices: [], searched: false })
         if (changed && event.state === 'connecting') patch.bytesReceived = 0
-        if (changed && event.state === 'connected')  patch.errorCode = null
+        // A lista serve para escolher: conectado, ela envelhece e é descartada.
+        if (changed && event.state === 'connected')  Object.assign(patch, { errorCode: null, devices: [], searched: false })
         set(patch)
         return
       }

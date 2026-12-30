@@ -31,14 +31,11 @@ function Command({ text }: { text: string }) {
 }
 
 /**
- * Só aparece sem conexão com a ponte. O navegador não informa por que o WebSocket falhou: a ajuda cobre a rede e
+ * Só aparece enquanto falta alcançar a ponte (`ecuView` decide). O navegador não informa por que o WebSocket falhou: a ajuda cobre a rede e
  * o certificado juntos, e só o título muda quando uma tentativa falha.
  */
 export function ConnectionHelp() {
   const failed = useLiveStore(s => s.failed)
-  const link   = useLiveStore(s => s.link)
-
-  if (link === 'open') return null
 
   return (
     <div className="w-full rounded-xl border border-amber-700/60 bg-gray-900 p-4 text-left text-sm text-gray-300">

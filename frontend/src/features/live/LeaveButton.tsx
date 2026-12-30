@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import { Button, type ButtonVariant } from '@/components/ui/Button'
+import type { EcuLeave } from '@/live/ecuView'
 import { useLiveStore } from '@/store/liveStore'
 
 const ACTIONS = {
@@ -16,14 +18,14 @@ const ACTIONS = {
 }
 
 /** "Desconectar" e "Esquecer", sempre com confirmação: um toque sem querer no carro não derruba a leitura. */
-export function LeaveButton({ action, className }: { action: keyof typeof ACTIONS; className: string }) {
+export function LeaveButton({ action, variant }: { action: EcuLeave; variant: ButtonVariant }) {
   const run = useLiveStore(s => s[action])
   const [confirming, setConfirming] = useState(false)
   const { label, title, message } = ACTIONS[action]
 
   return (
     <>
-      <button onClick={() => setConfirming(true)} className={className}>{label}</button>
+      <Button variant={variant} onClick={() => setConfirming(true)}>{label}</Button>
       <ConfirmDialog
         open={confirming}
         onClose={() => setConfirming(false)}

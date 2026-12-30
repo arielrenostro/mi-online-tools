@@ -82,6 +82,11 @@ alone, and SHALL be exposed as text to assistive technology.
 - **WHEN** the connection was not started or was cancelled
 - **THEN** the ECU destination shows no connection mark
 
+#### Scenario: Bridge without a Master
+- **WHEN** the bridge has answered and no Master is connected or being connected
+- **THEN** the ECU destination shows no connection mark, and the screens that name the state say
+  "Nenhuma Master conectada"
+
 ### Requirement: Immersive mode
 A screen that offers immersive mode SHALL hide the navigation and the title bar and, where the
 browser allows it, take the whole device screen. A tap SHALL reveal an exit control for a few

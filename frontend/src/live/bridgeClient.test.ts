@@ -69,6 +69,23 @@ describe('cliente da ponte', () => {
     expect(b.client.getSnapshot()).toMatchObject({ devices: [], searched: false })
   })
 
+  it('mantém a lista numa falha e a descarta ao conectar', () => {
+    const b = fakeBridge()
+    b.open()
+    b.state('scanning')
+    b.receive({ type: 'scan_result', address: 'A' })
+    b.receive({ type: 'scan_done' })
+    b.state('idle')
+    b.state('connecting')
+    b.receive({ type: 'error', code: 'connect_failed', message: 'x' })
+    b.state('idle')
+    expect(b.client.getSnapshot()).toMatchObject({ devices: [{ address: 'A' }], searched: true })
+    b.state('connecting')
+    b.state('connected')
+    b.state('idle') // desconectou
+    expect(b.client.getSnapshot()).toMatchObject({ devices: [], searched: false })
+  })
+
   it('mantém o pedido de pareamento em state repetido e o descarta ao sair de pairing', () => {
     const b = fakeBridge()
     b.open()

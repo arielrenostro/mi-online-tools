@@ -1,9 +1,10 @@
 import { create } from 'zustand'
 import { createBridgeClient, INITIAL_SNAPSHOT, type BridgeClient, type BridgeSnapshot } from '@/live/bridgeClient'
+import type { PairReply } from '@/live/ecuView'
 import { accumulateExtremes } from '@/live/master/extremes'
 import type { EnginePhase } from '@/live/master/phase'
 import { createMasterSession, STOP_SETTLE_MS } from '@/live/master/session'
-import { BRIDGE_URL } from '@/live/protocol'
+import { BRIDGE_URL, type PairRequestEvent } from '@/live/protocol'
 import { webSocketTransport, type TransportFactory } from '@/live/transport'
 import { createScreenWakeLock } from '@/live/wakeLock'
 import { useTelemetryStore } from '@/store/telemetryStore'
@@ -13,6 +14,7 @@ interface LiveState extends BridgeSnapshot {
   /** O usuário cancelou as tentativas: entrar de novo numa tela não as recomeça. */
   cancelled: boolean
   wakeLockSupported: boolean
+  pairReply: PairReply | null
 }
 interface LiveActions {
   /** Entrada na tela ECU ou nos Painéis: só elas abrem a conexão sozinhas. */
@@ -51,6 +53,10 @@ const master = createMasterSession({
 export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
   let unsubscribe = () => {}
   let connected = false
+  /** A recusa foi do usuário: o `pairing_rejected` que volta não é um erro a mostrar. */
+  let refused = false
+
+  const requestKey = (r: PairRequestEvent | null) => r && `${r.kind}-${r.address}-${r.code ?? ''}`
 
   function followMaster(snapshot: BridgeSnapshot) {
     const now = snapshot.link === 'open' && snapshot.bridge?.state === 'connected'
@@ -74,7 +80,13 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
   function onSnapshot(snapshot: BridgeSnapshot) {
     if (snapshot.link === 'connecting' || snapshot.link === 'open') void wakeLock.enable()
     else void wakeLock.disable()
-    set(snapshot)
+    // O pedido é reenviado a cada `get_state`: só um pedido diferente (ou outro estado) pede resposta de novo.
+    const answered = snapshot.bridge?.state === 'pairing' && requestKey(snapshot.pairing) === requestKey(get()?.pairing ?? null)
+    set({
+      ...snapshot,
+      errorCode: refused && snapshot.errorCode === 'pairing_rejected' ? null : snapshot.errorCode,
+      pairReply: answered ? get()?.pairReply ?? null : null,
+    })
     followMaster(snapshot)
   }
 
@@ -86,6 +98,7 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
     const offData = client.onData(master.feed)
     unsubscribe = () => { offSnapshot(); offData() }
     clearValues()
+    refused = false
     onSnapshot(client.getSnapshot())
     set({ simulating })
   }
@@ -97,6 +110,7 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
     ...INITIAL_SNAPSHOT,
     simulating: false,
     cancelled: false,
+    pairReply: null,
     wakeLockSupported: wakeLock.supported,
 
     enter() {
@@ -117,16 +131,20 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
       set({ cancelled: false })
       client.start()
     },
+    // Sem tentar a ponte real: quem sai do simulador fica desconectado até pedir (ou entrar de novo numa tela).
     stopSimulator() {
       switchToBridge()
       set({ cancelled: false })
-      client.start()
     },
-    scan:         () => client.scan(),
-    connect:      (address) => client.connect(address),
+    scan:         () => { refused = false; client.scan() },
+    connect:      (address) => { refused = false; client.connect(address) },
     disconnect:   () => leaveMaster(() => client.disconnect()),
     forget:       () => leaveMaster(() => client.forget()),
-    replyPairing: (accept, pin) => client.replyPairing(accept, pin),
+    replyPairing(accept, pin) {
+      refused = !accept
+      client.replyPairing(accept, pin)
+      set({ pairReply: accept ? 'accepted' : 'refused' })
+    },
     readPhase:    () => master.readPhase(),
     invertPhase:  (target) => master.invertPhase(target),
   }

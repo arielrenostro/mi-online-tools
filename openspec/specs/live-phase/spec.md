@@ -23,6 +23,10 @@ when unknown.
 - **WHEN** the Master is not connected, even if signal values are still on screen
 - **THEN** no phase is shown
 
+#### Scenario: Phase not read yet
+- **WHEN** the Master is connected and the phase is unknown
+- **THEN** no inversion button is shown, not even disabled
+
 ### Requirement: Phase is read from the ECU
 The app SHALL request the phase every time streaming starts, and SHALL forget it when the
 connection to the Master is lost or its data stops. It SHALL NOT remember a phase across

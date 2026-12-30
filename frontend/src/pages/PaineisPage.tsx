@@ -4,6 +4,7 @@ import { Button, buttonClass } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import type { ShellContext } from '@/components/shell/AppShell'
 import { LivePanel } from '@/features/live/LivePanel'
+import { SimulatorMark } from '@/features/live/SimulatorMark'
 import { SignalList } from '@/features/live/SignalList'
 import { useConnectionStatus } from '@/hooks/useConnectionStatus'
 import { useLiveStore } from '@/store/liveStore'
@@ -34,6 +35,8 @@ export default function PaineisPage() {
 
   return (
     <div className="relative flex h-full flex-col" onClick={() => { if (immersive) setShowExit(true) }}>
+      {/* Sem barra de título, a marca ganha uma linha própria, para não cobrir o painel. */}
+      {immersive && <SimulatorMark className="mt-1 self-center" />}
       {showPanel && stale && (
         <p role="status" className="flex-shrink-0 bg-warning/15 px-3 py-1 text-center text-sm text-warning">
           {connected ? text : `ECU desconectada · ${text}`}

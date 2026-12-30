@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import { Button } from '@/components/ui/Button'
 import { PHASE_NAMES, type EnginePhase } from '@/live/master/phase'
 import { phaseView } from '@/live/phaseView'
 import { useLiveStore } from '@/store/liveStore'
 import { useTelemetryStore } from '@/store/telemetryStore'
-
-const button = 'w-full rounded-lg border border-gray-600 px-4 py-2 text-sm text-gray-300 hover:border-gray-400 disabled:opacity-40'
 
 /** Fase do motor, com a inversão atrás de uma confirmação: a troca é gravada na RAM da ECU. */
 export function EnginePhaseRow() {
@@ -20,15 +19,14 @@ export function EnginePhaseRow() {
   if (asked !== null && target !== asked) setAsked(null)
 
   return (
-    <section aria-label="Fase" className="rounded-xl border border-gray-800 bg-gray-900 px-3 py-2">
+    <section aria-label="Fase" className="rounded-card border border-surface-line bg-surface-elevated p-4">
       <h2 className="text-xs font-medium text-gray-400">Fase</h2>
       <p className="my-1 text-sm text-gray-400">
         Fase do motor: <span className="text-base font-semibold text-gray-50">{label}</span>
       </p>
       {status && <p role="status" className="mb-2 text-xs text-amber-400">{status}</p>}
-      {canRead
-        ? <button onClick={readPhase} className={button}>Ler de novo</button>
-        : <button onClick={() => setAsked(target)} disabled={target === null} className={button}>Inverter</button>}
+      {canRead && <Button variant="secondary" onClick={readPhase} className="w-full">Ler de novo</Button>}
+      {target !== null && <Button variant="secondary" onClick={() => setAsked(target)} className="w-full">Inverter</Button>}
       <ConfirmDialog
         open={asked !== null}
         onClose={() => setAsked(null)}

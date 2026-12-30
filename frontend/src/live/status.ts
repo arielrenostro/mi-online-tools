@@ -1,7 +1,7 @@
 import type { BridgeSnapshot } from './bridgeClient'
 import type { MasterStatus } from './master/session'
 
-export type StatusTone = 'ok' | 'busy' | 'warn'
+export type StatusTone = 'ok' | 'busy' | 'warn' | 'idle'
 export interface StatusLabel { text: string; tone: StatusTone }
 
 const busy = (text: string): StatusLabel => ({ text, tone: 'busy' })
@@ -32,7 +32,7 @@ export function statusLabel(bridge: Pick<BridgeSnapshot, 'link' | 'bridge'>, mas
     case 'pairing':      return busy('Pareando')
     case 'reconnecting': return warn('Reconectando à Master')
     case 'connected':    break
-    default:             return warn('Master desconectada')
+    default:             return { text: 'Nenhuma Master conectada', tone: 'idle' }
   }
   if (master.phase === 'stopping') return busy('Desconectando')
   if (master.noData) return warn('Sem dados')
@@ -42,9 +42,9 @@ export function statusLabel(bridge: Pick<BridgeSnapshot, 'link' | 'bridge'>, mas
 
 export type ConnectionState = 'off' | 'busy' | 'connected' | 'attention'
 
-const STATE: Record<StatusTone, ConnectionState> = { ok: 'connected', busy: 'busy', warn: 'attention' }
+const STATE: Record<StatusTone, ConnectionState> = { ok: 'connected', busy: 'busy', warn: 'attention', idle: 'off' }
 
-/** Estado da conexão para o indicador da navegação; `off` = nunca iniciada ou cancelada. */
+/** Estado da conexão para o indicador da navegação; `off` = sem marca (nunca iniciada, cancelada ou sem Master). */
 export function connectionState(label: StatusLabel | null): ConnectionState {
   return label ? STATE[label.tone] : 'off'
 }

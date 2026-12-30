@@ -29,7 +29,7 @@ describe('statusLabel', () => {
 
   it('descreve a ponte e a Master', () => {
     expect(statusLabel({ link: 'connecting', bridge: null }, IDLE_STATUS)?.text).toBe('Conectando à ponte')
-    expect(statusLabel(open('idle'), IDLE_STATUS)?.text).toBe('Master desconectada')
+    expect(statusLabel(open('idle'), IDLE_STATUS)).toEqual({ text: 'Nenhuma Master conectada', tone: 'idle' })
     expect(statusLabel(open('reconnecting'), IDLE_STATUS)?.tone).toBe('warn')
     expect(statusLabel(open('connected'), streaming)).toEqual({ text: 'Conectado · ME7.4.4', tone: 'ok' })
     expect(statusLabel(open('connected'), { ...streaming, noData: true })?.text).toBe('Sem dados')
@@ -43,5 +43,6 @@ describe('connectionState', () => {
     expect(connectionState({ text: '', tone: 'busy' })).toBe('busy')
     expect(connectionState({ text: '', tone: 'ok' })).toBe('connected')
     expect(connectionState({ text: '', tone: 'warn' })).toBe('attention')
+    expect(connectionState({ text: '', tone: 'idle' })).toBe('off')
   })
 })

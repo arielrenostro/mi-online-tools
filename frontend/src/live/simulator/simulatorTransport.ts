@@ -1,9 +1,10 @@
 import demoLog from './demoLog.csv?raw'
 import { logToCycles, type SimCycle } from './frames'
+import { SIM_PIN } from '../simPin'
 import type { BridgeDevice, BridgeStateName } from '../protocol'
 import type { TransportFactory } from '../transport'
 
-export const SIM_PIN = '1234'
+export { SIM_PIN }
 export const SIM_STEP_MS = 400
 export const SIM_MASTER: BridgeDevice = { address: '00:11:22:33:44:55', name: 'Master Injection (simulada)', rssi: -48 }
 const SIM_X02 = '#X02;940;670;6;0;117;8000;6100;6300;5;2000;1750;0;1960;2;100;2'
