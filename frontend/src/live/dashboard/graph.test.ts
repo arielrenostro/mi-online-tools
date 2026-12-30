@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { referenceValues, scaleText, segments, seriesColors, seriesPoints, windowExtremes } from './graph'
+import { referenceDecimals, referenceValues, scaleText, segments, seriesColors, seriesPoints, windowExtremes } from './graph'
 import type { HistoryRow } from './feed'
 
 const at = (...ts: number[]) => ts.map(t => ({ t, v: 1 }))
@@ -28,6 +28,15 @@ describe('graph', () => {
     expect(scaleText(0.98, 2)).toBe('0.98')
     expect(scaleText(1)).toBe('1')
     expect(scaleText(100, 0)).toBe('100')
+  })
+
+  it('a escala usa as casas que os valores das linhas precisam', () => {
+    const labels = (min: number, max: number) =>
+      referenceValues({ min, max }).map(v => scaleText(v, referenceDecimals({ min, max })))
+    expect(labels(0.7, 1.3)).toEqual(['0.7', '0.85', '1', '1.15', '1.3'])
+    expect(labels(-45, 45)).toEqual(['-45', '-22.5', '0', '22.5', '45'])
+    expect(labels(0, 7000)).toEqual(['0', '1750', '3500', '5250', '7000'])
+    expect(referenceDecimals({ min: 0, max: 1 / 3 })).toBe(2)
   })
 
   it('extremos da janela', () => {

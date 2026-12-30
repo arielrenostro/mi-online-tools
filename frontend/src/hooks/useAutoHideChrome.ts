@@ -13,5 +13,6 @@ export function useAutoHideChrome(enabled: boolean) {
   }, [enabled, auto])
 
   const reveal = useCallback(() => { if (enabled) auto.reveal() }, [enabled, auto])
-  return { hidden: enabled && hidden, reveal }
+  const keep = useCallback(() => { if (enabled) auto.keep() }, [enabled, auto])
+  return { hidden: enabled && hidden, reveal, keep }
 }

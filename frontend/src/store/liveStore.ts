@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { createBridgeClient, INITIAL_SNAPSHOT, type BridgeClient, type BridgeSnapshot } from '@/live/bridgeClient'
+import { now } from '@/live/dashboard/clock'
 import { liveFeed } from '@/live/dashboard/liveFeed'
 import type { PairReply } from '@/live/ecuView'
 import type { EnginePhase } from '@/live/master/phase'
@@ -45,7 +46,7 @@ const master = createMasterSession({
   onFrame:  frame => {
     useTelemetryStore.setState(t => ({ values: { ...t.values, ...frame } }))
     // Durante o handshake os widgets não mostram nada.
-    if (useTelemetryStore.getState().phase === 'streaming') liveFeed.push(frame, performance.now())
+    if (useTelemetryStore.getState().phase === 'streaming') liveFeed.push(frame, now())
   },
   onStatus: status => {
     useTelemetryStore.setState(status)

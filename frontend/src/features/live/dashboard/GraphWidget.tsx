@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { referenceValues, scaleText, segments, seriesColors, seriesPoints, windowExtremes } from '@/live/dashboard/graph'
+import { now as clock } from '@/live/dashboard/clock'
+import { referenceDecimals, referenceValues, scaleText, segments, seriesColors, seriesPoints, windowExtremes } from '@/live/dashboard/graph'
 import { fraction, valueText, widgetRange, NO_DATA } from '@/live/dashboard/scale'
 import { signalLabel } from '@/live/dashboard/reading'
 import { useDashboardStore } from '@/store/dashboardStore'
@@ -40,8 +41,7 @@ export function GraphWidget({ widget, feed, active }: WidgetProps) {
     const { options, signals } = widget
     const overrides = useSignalRangesStore.getState().overrides
     const span = useDashboardStore.getState().graphWindowSeconds * 1000
-    const now = performance.now()
-    const from = now - span
+    const from = clock() - span
     const colors = seriesColors(signals, options.signalRanges)
     const series = signals.map((signal, i) => {
       const own = options.signalRanges?.[signal]
@@ -72,9 +72,10 @@ export function GraphWidget({ widget, feed, active }: WidgetProps) {
     series.forEach((s, column) => {
       ctx.fillStyle = s.color
       const x = w - 3 - column * (axisSize * 3 + 3)
+      const decimals = s.decimals ?? referenceDecimals(s.range)
       referenceValues(s.range).forEach((v, i) => {
         // A linha de cima não tem espaço acima dela: o número dela vai embaixo.
-        ctx.fillText(scaleText(v, s.decimals), x, i === 4 ? y(1) + axisSize : y(i / 4) - 2)
+        ctx.fillText(scaleText(v, decimals), x, i === 4 ? y(1) + axisSize : y(i / 4) - 2)
       })
     })
 

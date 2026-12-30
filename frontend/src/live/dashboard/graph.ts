@@ -49,6 +49,12 @@ export function referenceValues({ min, max }: SignalRange): number[] {
   return [0, 0.25, 0.5, 0.75, 1].map(f => min + f * (max - min))
 }
 
+/** Casas para escrever as cinco linhas sem arredondar para outro valor (até 2). */
+export function referenceDecimals(range: SignalRange): number {
+  const exact = (d: number) => referenceValues(range).every(v => Math.abs(v * 10 ** d - Math.round(v * 10 ** d)) < 1e-6)
+  return exact(0) ? 0 : exact(1) ? 1 : 2
+}
+
 export function scaleText(v: number, decimals = 1): string {
   const text = v.toFixed(decimals)
   return text.includes('.') ? text.replace(/\.?0+$/, '') : text

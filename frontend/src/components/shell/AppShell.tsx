@@ -38,7 +38,7 @@ export function AppShell() {
   const bare = immersive || chrome.hidden
 
   return (
-    <div onPointerDown={chrome.reveal} className="flex h-dvh flex-col bg-surface text-ink rail:flex-row">
+    <div onPointerDown={chrome.keep} onClick={chrome.reveal} className="flex h-dvh flex-col bg-surface text-ink rail:flex-row">
       {!bare && <NavBar />}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {!bare && <TitleBar onFullscreen={enter} />}

@@ -27,4 +27,18 @@ describe('createAutoHide', () => {
     expect(onChange).toHaveBeenLastCalledWith(false)
     expect(onChange).not.toHaveBeenCalledWith(true)
   })
+
+  it('tocar só reinicia a contagem com a interface à vista; escondida, quem a traz é o clique', () => {
+    const onChange = vi.fn()
+    const auto = createAutoHide(onChange)
+    auto.reveal()
+    vi.advanceTimersByTime(3000)
+    auto.keep()
+    vi.advanceTimersByTime(3999)
+    expect(onChange).not.toHaveBeenCalledWith(true)
+    vi.advanceTimersByTime(1)
+    onChange.mockClear()
+    auto.keep()
+    expect(onChange).not.toHaveBeenCalled()
+  })
 })

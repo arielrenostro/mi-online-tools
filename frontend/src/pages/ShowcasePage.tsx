@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react'
 import { DashboardGrid } from '@/features/live/dashboard/DashboardGrid'
+import { now } from '@/live/dashboard/clock'
 import { alertFrame, createDemoFeeds, demoFrame, DEMO_STEP_MS } from '@/live/dashboard/demo'
 import { SHOWCASE_SECTIONS } from '@/live/dashboard/showcase'
 
 /** Todos os widgets em vários tamanhos, com dados de demonstração: não toca na telemetria real. */
 export default function ShowcasePage() {
-  const [feeds] = useState(() => createDemoFeeds(performance.now()))
+  const [feeds] = useState(() => createDemoFeeds(now()))
 
   useEffect(() => {
     const timer = setInterval(() => {
       if (document.hidden) return
-      const now = performance.now()
-      feeds.live.push(demoFrame(now), now)
-      feeds.alert.push(alertFrame(now), now)
+      const t = now()
+      feeds.live.push(demoFrame(t), t)
+      feeds.alert.push(alertFrame(t), t)
     }, DEMO_STEP_MS)
     return () => clearInterval(timer)
   }, [feeds])
