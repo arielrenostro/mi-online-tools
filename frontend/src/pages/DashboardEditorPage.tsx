@@ -55,7 +55,6 @@ function Editor({ original }: { original: DashboardDoc }) {
   const step: EditorStep | undefined = location.state?.step
   const [doc, setDoc] = useState(original)
   const [pending, setPending] = useState<WidgetDoc>()
-  const [gridOpen, setGridOpen] = useState(false)
   const [highlighted, setHighlighted] = useState<string[]>([])
   const [confirming, setConfirming] = useState<'dashboard' | 'widget'>()
   const [slot, setSlot] = useState<HTMLElement | null>(null)
@@ -111,7 +110,7 @@ function Editor({ original }: { original: DashboardDoc }) {
   /** Com um passo aberto, o toque na prévia não troca de assunto; nas ações, desfaz a seleção. */
   function tap(next: EditorStep) {
     if (step?.kind === 'actions') close()
-    else if (!step && !gridOpen) open(next)
+    else if (!step) { setConfirming(undefined); open(next) }
   }
 
   const applyNew = (widget: WidgetDoc) => { setDoc(putWidget(doc, widget)); close() }
@@ -121,23 +120,20 @@ function Editor({ original }: { original: DashboardDoc }) {
       {slot && createPortal(
         <>
           <h1 className="min-w-0 flex-1 truncate text-base font-medium text-ink">{original.name}</h1>
-          {!step && !gridOpen && (
+          {!step && (
             <>
-              <BarButton icon="maps" label="Grade" onClick={() => setGridOpen(true)} />
+              <BarButton icon="maps" label="Grade" onClick={() => open({ kind: 'grid' })} />
               <BarButton icon="trash" label="Apagar" onClick={() => setConfirming('dashboard')} />
               <BarButton icon="check" label="Salvar" onClick={save} primary />
             </>
           )}
         </>, slot)}
 
-      <EditorPreview doc={shown} selected={adding ? pending?.id : target?.id} highlighted={highlighted}
+      <EditorPreview doc={shown} selected={adding ? pending?.id : target?.id} highlighted={step?.kind === 'grid' ? highlighted : []}
                      onCell={(col, row) => tap({ kind: 'type', col, row })}
                      onWidget={id => tap({ kind: 'actions', id })} />
 
-      {gridOpen && !step && (
-        <GridSizeSheet doc={doc} onChange={setDoc} onBlocked={setHighlighted}
-                       onClose={() => { setGridOpen(false); setHighlighted([]) }} />
-      )}
+      {step?.kind === 'grid' && <GridSizeSheet doc={doc} onChange={setDoc} onBlocked={setHighlighted} onClose={close} />}
 
       {step?.kind === 'type' && (
         <TypeSheet onBack={close} onPick={type => {
@@ -156,10 +152,12 @@ function Editor({ original }: { original: DashboardDoc }) {
 
       {step?.kind === 'actions' && target && (
         <Sheet title={target.signals.join(' e ')}>
-          <Button variant="secondary" onClick={() => advance({ kind: 'size', id: target.id })}>Editar tamanho</Button>
-          <Button variant="secondary" onClick={() => advance({ kind: 'options', id: target.id })}>Editar widget</Button>
-          <Button variant="secondary" onClick={() => setConfirming('widget')}>Remover</Button>
-          <Button variant="text" onClick={close}>Cancelar</Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" className="flex-1" onClick={() => advance({ kind: 'size', id: target.id })}>Editar tamanho</Button>
+            <Button variant="secondary" className="flex-1" onClick={() => advance({ kind: 'options', id: target.id })}>Editar widget</Button>
+            <Button variant="secondary" className="flex-1" onClick={() => setConfirming('widget')}>Remover</Button>
+            <Button variant="text" className="flex-1" onClick={close}>Cancelar</Button>
+          </div>
         </Sheet>
       )}
       {step?.kind === 'size' && target && (
@@ -167,7 +165,7 @@ function Editor({ original }: { original: DashboardDoc }) {
       )}
       {step?.kind === 'options' && target && <WidgetOptionsScreen widget={target} onBack={close} onApply={applyNew} />}
 
-      <Dialog open={confirming === 'widget'} title="Remover widget" message="Remover este widget do painel?" confirmLabel="Remover"
+      <Dialog open={confirming === 'widget' && step?.kind === 'actions'} title="Remover widget" message="Remover este widget do painel?" confirmLabel="Remover"
               onClose={() => setConfirming(undefined)}
               onConfirm={() => { setConfirming(undefined); if (target) setDoc(removeWidget(doc, target.id)); close() }} />
       <Dialog open={confirming === 'dashboard'} title="Apagar painel" message={`Apagar "${original.name}"?`} confirmLabel="Apagar"

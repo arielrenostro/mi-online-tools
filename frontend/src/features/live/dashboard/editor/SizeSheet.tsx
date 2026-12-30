@@ -29,7 +29,8 @@ export function SizeSheet({ doc, widget, onChange, onBack, onApply }: Props) {
                    onStep={delta => onChange({ ...widget, ...nudge(widget, field, delta) })} />
         ))}
       </div>
-      <div className="flex justify-end gap-2">
+      {/* Preso embaixo: deitado, a folha rola e os botões não podem sumir. */}
+      <div className="sticky -bottom-3 -mb-3 flex justify-end gap-2 bg-surface-elevated py-2">
         <Button variant="secondary" onClick={onBack}>Voltar</Button>
         <Button onClick={onApply}>Aplicar</Button>
       </div>

@@ -2,4 +2,4 @@
 export type EditorStep =
   | { kind: 'actions' | 'size' | 'options'; id: string }
   | { kind: 'type'; col: number; row: number }
-  | { kind: 'newSize' | 'signal' | 'newOptions' }
+  | { kind: 'newSize' | 'signal' | 'newOptions' | 'grid' }

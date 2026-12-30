@@ -252,5 +252,5 @@ export type EditorStep =
 
 **Files:** Modify `specs/live-roadmap.md`, `CLAUDE.md`, `frontend/CLAUDE.md`.
 
-- [ ] 8.1 Roadmap: E6 implementado. Índices: capability `live-dashboard-editing`; `frontend/CLAUDE.md` descreve o editor e os painéis gravados em `miot:dashboards`.
-- [ ] 8.2 `openspec validate add-live-dashboard-editor`; `npm test && npm run build`; percurso completo a 360 px em retrato e paisagem. Commit. Arquivar a change só depois que o usuário validar no celular.
+- [x] 8.1 Roadmap: E6 implementado. Índices: capability `live-dashboard-editing`; `frontend/CLAUDE.md` descreve o editor e os painéis gravados em `miot:dashboards`.
+- [x] 8.2 `openspec validate add-live-dashboard-editor`; `npm test && npm run build`; percurso completo a 360 px em retrato e paisagem. Commit. Arquivar a change só depois que o usuário validar no celular.
