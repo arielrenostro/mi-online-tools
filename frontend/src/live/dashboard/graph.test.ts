@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { referenceValues, scaleText, segments, seriesColors, seriesPoints, windowExtremes } from './graph'
+import type { HistoryRow } from './feed'
 
 const at = (...ts: number[]) => ts.map(t => ({ t, v: 1 }))
 
@@ -12,9 +13,9 @@ describe('graph', () => {
   })
 
   it('pontos de um sinal: pula linhas sem ele e o que é anterior à janela', () => {
-    const rows = [
+    const rows: HistoryRow[] = [
       { t: 0, values: { timestamp_ms: 0, RPM: 1 } },
-      { t: 100, values: { timestamp_ms: 0, CLT: 90 } },
+      { t: 100, values: { timestamp_ms: 0, CLT: 90 } as Record<string, number> & { timestamp_ms: number } },
       { t: 200, values: { timestamp_ms: 0, RPM: 3 } },
     ]
     expect(seriesPoints(rows, 'RPM', 0)).toEqual([{ t: 0, v: 1 }, { t: 200, v: 3 }])
