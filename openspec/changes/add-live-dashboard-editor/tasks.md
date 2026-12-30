@@ -57,7 +57,7 @@ export function parseOptional(text: string): number | undefined | null          
 export function validateWidget(widget: WidgetDoc, overrides: SignalRangeOverrides): string | null  // mensagem de erro
 ```
 
-- [ ] 1.1 `edit.test.ts`, sobre um painel 3×3 com `a` em (0,0) 2×1 e `b` em (2,2) 1×1:
+- [x] 1.1 `edit.test.ts`, sobre um painel 3×3 com `a` em (0,0) 2×1 e `b` em (2,2) 1×1:
 
 ```ts
 expect(fits(doc, { col: 1, row: 0, colSpan: 1, rowSpan: 1 })).toBe(false)
@@ -77,7 +77,7 @@ expect(putWidget(doc, { ...b, col: 0, row: 1 }).widgets).toHaveLength(2)
 expect(removeWidget(doc, 'a').widgets.map(w => w.id)).toEqual(['b'])
 ```
 
-- [ ] 1.2 `options.test.ts`, com `gauge = { type: 'GAUGE', signals: ['RPM'], options: { min: 0, redlineMax: 6000, decimals: 0, showPeak: false } }`:
+- [x] 1.2 `options.test.ts`, com `gauge = { type: 'GAUGE', signals: ['RPM'], options: { min: 0, redlineMax: 6000, decimals: 0, showPeak: false } }`:
 
 ```ts
 expect(newWidget('x', 'BAR', 1, 2, ['CLT'])).toEqual({ id: 'x', type: 'BAR', col: 1, row: 2, colSpan: 1, rowSpan: 1, signals: ['CLT'], options: { showPeak: true } })
@@ -100,9 +100,9 @@ expect(validateWidget({ ...gauge, options: { decimals: 4 } }, {})).toMatch(/casa
 expect(validateWidget({ ...gauge, signals: ['Sumiu'], options: {} }, {})).toBeNull()
 ```
 
-- [ ] 1.3 `npm test -- edit options` falha.
-- [ ] 1.4 Implementar. `validateWidget` usa `widgetRange` (`scale.ts`) por sinal; no gráfico, com `signalRanges[signal]`.
-- [ ] 1.5 `npm test && npm run build`; commit.
+- [x] 1.3 `npm test -- edit options` falha.
+- [x] 1.4 Implementar. `validateWidget` usa `widgetRange` (`scale.ts`) por sinal; no gráfico, com `signalRanges[signal]`.
+- [x] 1.5 `npm test && npm run build`; commit.
 
 ## 2. Operações sobre a lista e saneamento
 
