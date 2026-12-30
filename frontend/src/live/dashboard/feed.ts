@@ -3,6 +3,12 @@ import type { DatalogRow } from '@/types/datalog'
 
 export interface HistoryRow { t: number; values: DatalogRow }
 
+/**
+ * Os dois quadros da Master chegam quase juntos: sem juntá-los, o intervalo mediano cai a perto de
+ * zero e toda pausa normal entre rajadas pareceria uma lacuna no gráfico.
+ */
+const SAME_SAMPLE_MS = 40
+
 /** A maior janela de gráfico configurável. */
 export const HISTORY_MS = 120_000
 
@@ -34,7 +40,9 @@ export function createFeed(derive: (received: DatalogRow) => DatalogRow): Teleme
       received = { ...received, ...frame }
       values = derive(received)
       extremes = accumulateExtremes(extremes, values)
-      history.push({ t, values })
+      const last = history[history.length - 1]
+      if (last && t - last.t < SAME_SAMPLE_MS) last.values = values
+      else history.push({ t, values })
       const old = history.findIndex(row => row.t >= t - HISTORY_MS)
       if (old > 0) history.splice(0, old)
       notify()

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createFeed } from './feed'
+import { segments, seriesPoints } from './graph'
 
 const frame = (values: Record<string, number>) => ({ timestamp_ms: 0, ...values })
 
@@ -32,5 +33,16 @@ describe('createFeed', () => {
     feed.clear()
     expect([feed.values(), feed.extremes(), feed.history(), feed.flags().size]).toEqual([null, {}, [], 0])
     expect(listener).toHaveBeenCalledTimes(3)
+  })
+
+  it('quadros que chegam juntos viram uma amostra só, sem quebrar a linha do gráfico', () => {
+    const feed = createFeed(r => r)
+    for (const t of [0, 100, 200, 300]) {
+      feed.push(frame({ RPM: t }), t)
+      feed.push(frame({ CLT: 90 }), t + 1)
+    }
+    expect(feed.history().map(r => r.t)).toEqual([0, 100, 200, 300])
+    expect(feed.history()[3].values).toMatchObject({ RPM: 300, CLT: 90 })
+    expect(segments(seriesPoints(feed.history(), 'RPM', 0))).toHaveLength(1)
   })
 })
