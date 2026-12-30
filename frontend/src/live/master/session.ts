@@ -1,5 +1,6 @@
 import type { DatalogRow } from '@/types/datalog'
 import { decodeFrame } from './decodeFrame'
+import { createExchange, type Ask } from './exchange'
 import { createLineSplitter } from './lines'
 import { createPhaseController, type EnginePhase, type EnginePhaseState } from './phase'
 
@@ -17,9 +18,11 @@ export interface MasterStatus {
   noData: boolean
   /** Modelo informado na resposta ao `#D50`. */
   ecu: string | null
+  /** Há comandos na fila, com a transmissão parada. */
+  busy: boolean
 }
 
-export const IDLE_STATUS: MasterStatus = { phase: 'idle', noData: false, ecu: null }
+export const IDLE_STATUS: MasterStatus = { phase: 'idle', noData: false, ecu: null, busy: false }
 
 interface MasterSessionHandlers {
   send(data: Uint8Array): void
@@ -35,20 +38,50 @@ export function createMasterSession(handlers: MasterSessionHandlers) {
 
   function set(patch: Partial<MasterStatus>) {
     const next = { ...status, ...patch }
-    if (next.phase === status.phase && next.noData === status.noData && next.ecu === status.ecu) return
+    if (next.phase === status.phase && next.noData === status.noData && next.ecu === status.ecu && next.busy === status.busy) return
     status = next
     handlers.onStatus(status)
   }
 
   const command = (text: string) => handlers.send(new TextEncoder().encode(`${text}\n`))
 
-  const engine = createPhaseController({ send: command, onState: state => handlers.onPhase(state) })
+  /** Avisa quem espera a sequência da fase terminar. */
+  let phaseDone: (() => void) | null = null
+  const engine = createPhaseController({
+    send:    command,
+    onState: state => {
+      handlers.onPhase(state)
+      if (state.activity === 'idle') { phaseDone?.(); phaseDone = null }
+    },
+  })
   /** Só se conversa sobre a fase com a ECU transmitindo. */
   const ready = () => status.phase === 'streaming' && !status.noData
 
   function after(ms: number, fn: () => void) {
     clearTimeout(timer)
     timer = setTimeout(fn, ms)
+  }
+
+  const exchange = createExchange({
+    send:    command,
+    discard: () => lines.reset(),
+    onBusy:  busy => {
+      set({ busy })
+      if (status.phase !== 'streaming') return
+      // Sem quadros enquanto a fila roda: o silêncio não pode refazer o handshake.
+      if (busy) clearTimeout(timer)
+      else watchStall()
+    },
+  })
+
+  /** A fase usa a mesma fila: `start` dispara a sequência e a fila espera ela terminar. */
+  function withPhaseQueued(start: () => void) {
+    exchange.run(() => new Promise<void>(done => {
+      phaseDone = done
+      start()
+      // Sem nada a fazer (fase desconhecida, por exemplo), a sequência nem começa.
+      if (!engine.busy()) done()
+    })).catch(() => {})
   }
 
   function identify() {
@@ -70,13 +103,14 @@ export function createMasterSession(handlers: MasterSessionHandlers) {
 
   const lines = createLineSplitter(line => {
     if (status.phase === 'idle' || status.phase === 'stopping') return
+    if (exchange.onLine(line)) return
     if (line.includes('#D50')) {
       if (status.phase !== 'identifying') return
       command('#D01')
       set({ phase: 'streaming', ecu: line.slice(line.indexOf('#D50')).split(';')[1] || null })
       watchStall()
       engine.reset()
-      engine.read()
+      withPhaseQueued(() => engine.read())
       return
     }
     if (line.startsWith('#X02')) {
@@ -88,12 +122,13 @@ export function createMasterSession(handlers: MasterSessionHandlers) {
     if (!values) return
     handlers.onFrame(values, line)
     set({ noData: false })
-    if (status.phase === 'streaming') watchStall()
+    if (status.phase === 'streaming' && !status.busy) watchStall()
   })
 
   return {
     /** A ponte passou a `connected`. */
     start() {
+      exchange.abort()
       lines.reset()
       engine.reset()
       set(IDLE_STATUS)
@@ -102,6 +137,7 @@ export function createMasterSession(handlers: MasterSessionHandlers) {
     /** A ponte saiu de `connected`. */
     end() {
       clearTimeout(timer)
+      exchange.abort()
       lines.reset()
       engine.reset()
       set(IDLE_STATUS)
@@ -110,12 +146,18 @@ export function createMasterSession(handlers: MasterSessionHandlers) {
     halt() {
       if (status.phase === 'idle') return
       clearTimeout(timer)
+      exchange.abort()
       engine.reset()
-      set({ phase: 'stopping', noData: false })
+      set({ phase: 'stopping', noData: false, busy: false })
       command('#D00')
     },
-    readPhase() { if (ready()) engine.read() },
-    invertPhase(target: EnginePhase) { if (ready()) engine.invert(target) },
+    readPhase() { if (ready()) withPhaseQueued(() => engine.read()) },
+    invertPhase(target: EnginePhase) { if (ready()) withPhaseQueued(() => engine.invert(target)) },
+    /** Roda um trabalho de comandos com a transmissão parada. */
+    exchange<T>(job: (ask: Ask) => Promise<T>): Promise<T> {
+      if (!ready()) return Promise.reject(new Error('A ECU não está transmitindo.'))
+      return exchange.run(job)
+    },
     feed: (data: Uint8Array) => { if (status.phase !== 'idle') lines.push(data) },
   }
 }

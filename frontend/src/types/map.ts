@@ -1,13 +1,11 @@
 export type TableId = 've' | 'ignition' | 'lambda'
 
 /** De onde veio o conteúdo de uma tabela. */
-export interface TableOrigin {
-  kind:       'file'
-  fileName:   string
-  importedAt: number
-}
+export type TableOrigin =
+  | { kind: 'file'; fileName: string; importedAt: number }
+  | { kind: 'ecu'; readAt: number }
 
-/** O que um CSV de mapa oferece, antes de o usuário escolher o que importar. */
+/** O que um CSV de mapa, ou uma leitura da ECU, oferece antes de entrar no mapa. */
 export interface ParsedMapFile {
   name:           string
   rpmBreakpoints: number[]
@@ -15,6 +13,8 @@ export interface ParsedMapFile {
   tables:         Partial<Record<TableId, number[][]>> // só as tabelas completas
   incomplete:     TableId[]
   rawLines:       string[]
+  /** Ausente = arquivo. */
+  source?:        'ecu'
 }
 
 export interface MapModel {

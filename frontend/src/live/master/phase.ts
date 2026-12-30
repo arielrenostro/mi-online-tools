@@ -90,6 +90,8 @@ export function createPhaseController(handlers: PhaseHandlers) {
   }
 
   return {
+    /** Há uma leitura ou troca em curso. */
+    busy: () => step.name !== 'idle',
     read() {
       if (step.name !== 'idle') return
       set({ activity: 'reading', message: null })

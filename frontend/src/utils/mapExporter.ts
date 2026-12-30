@@ -50,6 +50,14 @@ export function exportMapCsv(
   return out.join('\n')
 }
 
+/** A base só tem eixos e tabelas (mapa lido da ECU): o CSV exportado não é um mapa completo. */
+export function isPartialBase(rawLines: string[]): boolean {
+  return rawLines.every(line => {
+    const code = line.trim().split(';')[0]?.trim() ?? ''
+    return code === '' || code === '#I20' || code === '#I21' || ROW_CODE.test(code)
+  })
+}
+
 export function downloadCsv(content: string, filename: string): void {
   const blob = new Blob([content], { type: 'text/csv;charset=utf-8' })
   const url  = URL.createObjectURL(blob)

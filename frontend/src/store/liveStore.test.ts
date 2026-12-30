@@ -70,7 +70,8 @@ describe('liveStore', () => {
     s().connect(SIM_MASTER.address)
     vi.advanceTimersByTime(SIM_STEP_MS * 2)
     s().replyPairing(true, SIM_PIN)
-    vi.advanceTimersByTime(SIM_STEP_MS * 3)
+    // A leitura da fase para a transmissão e a retoma: as promessas precisam andar junto.
+    await vi.advanceTimersByTimeAsync(SIM_STEP_MS * 3)
   }
 
   async function askPin() {
@@ -149,10 +150,10 @@ describe('liveStore', () => {
     await connectSimulator()
     expect(t().engine).toEqual({ value: 0, activity: 'idle', message: null })
     s().invertPhase(1)
-    vi.advanceTimersByTime(500)
+    await vi.advanceTimersByTimeAsync(500)
     expect(t().engine).toMatchObject({ value: 1, activity: 'idle', message: 'Fase aplicada (não gravada na memória)' })
     s().readPhase()
-    vi.advanceTimersByTime(500)
+    await vi.advanceTimersByTimeAsync(500)
     expect(t().engine.value).toBe(1)
     s().disconnect()
     expect(t().engine.value).toBeNull()

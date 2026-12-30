@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { importDialogView, mapNotice, mergeImport, planImport } from './mapImport'
+import { importDialogView, mapNotice, mergeImport, planImport, readingNeedsChoice } from './mapImport'
 import type { MapModel, ParsedMapFile, TableId } from '@/types/map'
 
 const grid = [[1, 1], [1, 1]]
@@ -63,7 +63,7 @@ describe('eixos diferentes', () => {
   it('só tabelas: avisa e mantém os eixos atuais', () => {
     const plan = planImport(loaded(), other, ['ve'])
     expect(plan).toMatchObject({ allowed: true, blocked: null })
-    expect(plan.warning).toContain('VE: os valores do arquivo entram nos eixos atuais')
+    expect(plan.warning).toContain('VE: os valores novos entram nos eixos atuais')
     expect(mergeImport(loaded(), other, ['ve'], 1).rpmBreakpoints).toEqual([1, 2])
   })
 
@@ -91,7 +91,7 @@ describe('eixos diferentes', () => {
   })
 
   it('outra quantidade e arquivo sem uma tabela carregada: explica que não dá', () => {
-    expect(planImport(loaded(), file(['ve'], [3, 4, 5]), ['axes', 've']).blocked).toContain('O arquivo não tem: Ignição')
+    expect(planImport(loaded(), file(['ve'], [3, 4, 5]), ['axes', 've']).blocked).toContain('Falta no arquivo: Ignição')
   })
 
   it('eixos iguais aceitam seleção parcial sem aviso', () => {
@@ -103,7 +103,8 @@ describe('origens', () => {
   it('cada tabela guarda o arquivo de onde veio', () => {
     const a = mergeImport(null, { ...file(), name: 'a.csv' }, ALL, 1)
     const b = mergeImport(a, file(), ['ve'], 2)
-    expect([b.origins.ve?.fileName, b.origins.ignition?.fileName, b.name]).toEqual(['b.csv', 'a.csv', 'a.csv'])
+    const from = (o: typeof b.origins.ve) => (o?.kind === 'file' ? o.fileName : o?.kind)
+    expect([from(b.origins.ve), from(b.origins.ignition), b.name]).toEqual(['b.csv', 'a.csv', 'a.csv'])
   })
 })
 
@@ -112,5 +113,25 @@ describe('mapNotice', () => {
     expect(mapNotice(null, 've')?.title).toBe('Nenhum mapa carregado')
     expect(mapNotice(loaded(), 'lambda')?.title).toBe('Tabela Lambda alvo não carregada')
     expect(mapNotice(loaded(), 've')).toBeNull()
+  })
+})
+
+describe('leitura da ECU', () => {
+  const ecu = (ids: TableId[] = ['ve'], rpm = [1, 2]): ParsedMapFile => ({ ...file(ids, rpm), name: 'ECU', source: 'ecu' })
+
+  it('entra direto, a não ser com eixos diferentes ou edição numa tabela lida', () => {
+    expect(readingNeedsChoice(null, ecu(), { ve: true, ignition: true, lambda: true })).toBe(false)
+    expect(readingNeedsChoice(loaded(), ecu(), { ve: false, ignition: true, lambda: false })).toBe(false)
+    expect(readingNeedsChoice(loaded(), ecu(), { ve: true, ignition: false, lambda: false })).toBe(true)
+    expect(readingNeedsChoice(loaded(), ecu(['ve'], [3, 4]), clean)).toBe(true)
+  })
+
+  it('mantém o arquivo base mesmo cobrindo todas as tabelas, e marca a origem ECU', () => {
+    const merged = mergeImport(loaded({ rawLines: ['#X;a'] }), ecu(ALL), ['axes', ...ALL], 5)
+    expect([merged.name, merged.rawLines, merged.origins.ve]).toEqual(['a.csv', ['#X;a'], { kind: 'ecu', readAt: 5 }])
+  })
+
+  it('sem mapa, a leitura vira a base', () => {
+    expect(mergeImport(null, ecu(), ['axes', 've'], 1).name).toBe('ECU')
   })
 })

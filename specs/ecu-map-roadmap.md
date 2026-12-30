@@ -1,7 +1,8 @@
 # Roadmap — ler, editar e gravar o mapa da ECU
 
 Levantamento feito em 2026-12-30. Cada entregável vira uma mudança OpenSpec própria
-(`openspec/changes/<nome>`), analisada antes de implementar. A E1 (`add-partial-map-import`) e a E2 (`unlock-ignition-lambda`) estão implementadas; as demais, não.
+(`openspec/changes/<nome>`), analisada antes de implementar. A E1 (`add-partial-map-import`), a E2 (`unlock-ignition-lambda`) e a E3 (`add-ecu-map-read`, testada
+só no simulador) estão implementadas; as demais, não.
 
 ## Objetivo
 
@@ -111,8 +112,8 @@ parte das linhas do arquivo original (`rawLines`).
 
 **Pronto quando:** com o simulador, ler a VE faz 18 leituras numa única pausa e marca a origem "ECU".
 
-**Decidir na análise:** eixos da ECU diferentes dos do mapa carregado (proposta: avisar e descartar
-as tabelas incompatíveis).
+**Decidido:** eixos diferentes ou tabela lida com edição abrem a janela de seleção da importação.
+Mapa lido só da ECU exporta só eixos e tabelas, com aviso.
 
 **Referências**
 

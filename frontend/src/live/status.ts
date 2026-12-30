@@ -1,6 +1,9 @@
 import type { BridgeSnapshot } from './bridgeClient'
 import type { MasterStatus } from './master/session'
 
+/** Uma troca de comandos (`busy`) não muda o que o estado mostra. */
+type Master = Omit<MasterStatus, 'busy'>
+
 /** `bridge` = chegou só até a ponte, sem Master. */
 export type StatusTone = 'ok' | 'busy' | 'warn' | 'bridge'
 export interface StatusLabel { text: string; tone: StatusTone }
@@ -20,7 +23,7 @@ export function bytesPerSecond(previous: number, current: number, elapsedMs: num
 }
 
 /** Texto do estado da conexão; `null` quando ela não está ativa. */
-export function statusLabel(bridge: Pick<BridgeSnapshot, 'link' | 'bridge'>, master: MasterStatus): StatusLabel | null {
+export function statusLabel(bridge: Pick<BridgeSnapshot, 'link' | 'bridge'>, master: Master): StatusLabel | null {
   switch (bridge.link) {
     case 'off':          return null
     case 'connecting':   return busy('Conectando à ponte')
@@ -67,7 +70,7 @@ function bridgeRow({ link, bridge }: Pick<BridgeSnapshot, 'link' | 'bridge'>): L
     : row('Ponte', 'Conectando…', 'busy')
 }
 
-function masterRow(snapshot: Pick<BridgeSnapshot, 'link' | 'bridge'>, master: MasterStatus): LinkRow {
+function masterRow(snapshot: Pick<BridgeSnapshot, 'link' | 'bridge'>, master: Master): LinkRow {
   const { link, bridge } = snapshot
   if (link !== 'open' || !bridge) return row('Master', 'Aguardando a ponte', 'off')
   const who = bridge.device?.name || bridge.device?.address
@@ -84,6 +87,6 @@ function masterRow(snapshot: Pick<BridgeSnapshot, 'link' | 'bridge'>, master: Ma
 }
 
 /** As duas linhas do cartão de estado da tela ECU. */
-export function linkRows(snapshot: Pick<BridgeSnapshot, 'link' | 'bridge'>, master: MasterStatus): [LinkRow, LinkRow] {
+export function linkRows(snapshot: Pick<BridgeSnapshot, 'link' | 'bridge'>, master: Master): [LinkRow, LinkRow] {
   return [bridgeRow(snapshot), masterRow(snapshot, master)]
 }

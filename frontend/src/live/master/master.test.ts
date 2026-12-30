@@ -7,10 +7,12 @@ import { useConstantsStore } from '@/store/constantsStore'
 import type { DatalogRow } from '@/types/datalog'
 import type { EnginePhaseState } from './phase'
 import { decodeFrame } from './decodeFrame'
+import { ANSWER_TIMEOUT_MS, SETTLE_MS } from './exchange'
 import { createLineSplitter } from './lines'
 import { withDerived } from './liveValues'
 import { createMasterSession, IDENTIFY_RETRY_MS, IDENTIFY_TIMEOUT_MS, STALL_TIMEOUT_MS, type MasterStatus } from './session'
 
+const X02_NEG = '#X02;600;400;6;0;117;8000;6100;6300;5;2000;1750;0;1960;2;100;2'
 const D01 = '#D01;1161;40;104;32;26;973;169;3;513;14;0;0010;1000;1101;00;175'
 const D02 = '#D02;142;366;329;1030;344;19;1;1000;1019;1170;100;7;638;5001;0;3'
 const bytes = (text: string) => new TextEncoder().encode(text)
@@ -90,7 +92,9 @@ describe('createMasterSession', () => {
       onPhase:  next => { engine = next },
     })
     const receive = (line: string) => session.feed(bytes(`${line}\n`))
-    return { session, sent, frames, lines, receive, status: () => status, engine: () => engine }
+    /** A leitura da fase entra na fila, que para a transmissão antes. */
+    const settle = () => vi.advanceTimersByTimeAsync(SETTLE_MS)
+    return { settle, session, sent, frames, lines, receive, status: () => status, engine: () => engine }
   }
 
   it('entrega junto a linha crua de cada quadro válido', () => {
@@ -101,13 +105,17 @@ describe('createMasterSession', () => {
     expect(t.lines).toEqual([D01])
   })
 
-  it('pede a transmissão assim que a ECU se identifica', () => {
+  it('pede a transmissão assim que a ECU se identifica e lê a fase com ela parada', async () => {
     const t = setup()
     t.session.start()
     expect(t.sent).toEqual(['#D50'])
     t.receive('#D50;ME7.4.4')
-    expect(t.sent).toEqual(['#D50', '#D01', '#X02'])
-    expect(t.status()).toEqual({ phase: 'streaming', noData: false, ecu: 'ME7.4.4' })
+    expect(t.status()).toEqual({ phase: 'streaming', noData: false, ecu: 'ME7.4.4', busy: true })
+    await t.settle()
+    t.receive(X02_NEG)
+    await t.settle()
+    expect(t.sent).toEqual(['#D50', '#D01', '#D00', '#X02', '#D01'])
+    expect(t.status().busy).toBe(false)
     t.receive(D02)
     expect(t.frames).toHaveLength(1)
   })
@@ -121,10 +129,13 @@ describe('createMasterSession', () => {
     expect(t.sent).toEqual(['#D50', '#D50'])
   })
 
-  it('no silêncio, avisa e refaz o handshake; um quadro tira o aviso', () => {
+  it('no silêncio, avisa e refaz o handshake; um quadro tira o aviso', async () => {
     const t = setup()
     t.session.start()
     t.receive('#D50;ME7.4.4')
+    await t.settle()
+    t.receive(X02_NEG)
+    await vi.advanceTimersByTimeAsync(0)
     vi.advanceTimersByTime(STALL_TIMEOUT_MS - 1)
     t.receive(D01)
     vi.advanceTimersByTime(STALL_TIMEOUT_MS - 1)
@@ -136,44 +147,65 @@ describe('createMasterSession', () => {
     expect(t.status().noData).toBe(false)
   })
 
-  it('ao parar, envia #D00 e não volta a enviar nada', () => {
+  it('uma troca demorada não refaz o handshake', async () => {
+    const t = setup()
+    t.session.start()
+    t.receive('#D50;ME7.4.4')
+    await t.settle()
+    t.receive(X02_NEG)
+    await t.settle()
+    const answer = t.session.exchange(async ask => [await ask('#F01'), await ask('#F02')])
+    // Duas perguntas sem resposta: mais tempo que o vigia de silêncio.
+    await vi.advanceTimersByTimeAsync(SETTLE_MS + ANSWER_TIMEOUT_MS * 2)
+    expect(await answer).toEqual([null, null])
+    expect(t.status()).toMatchObject({ phase: 'streaming', noData: false, busy: false })
+    expect(t.sent.filter(c => c === '#D50')).toHaveLength(1)
+  })
+
+  it('ao parar, envia #D00 e não volta a enviar nada', async () => {
     const t = setup()
     t.session.start()
     t.receive('#D50;ME7.4.4')
     t.session.halt()
     t.receive(D01)
-    vi.advanceTimersByTime(60_000)
-    expect(t.sent).toEqual(['#D50', '#D01', '#X02', '#D00'])
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(t.sent).toEqual(['#D50', '#D01', '#D00', '#D00'])
     expect(t.frames).toHaveLength(0)
   })
 
-  const X02 = '#X02;600;400;6;0;117;8000;6100;6300;5;2000;1750;0;1960;2;100;2'
+  const X02 = X02_NEG
 
-  it('mostra a fase lida e a esquece quando os dados param ou a conexão acaba', () => {
+  it('mostra a fase lida e a esquece quando os dados param ou a conexão acaba', async () => {
     const t = setup()
     t.session.start()
     t.receive('#D50;ME7.4.4')
+    await t.settle()
     t.receive(X02)
     expect(t.engine().value).toBe(0)
-    vi.advanceTimersByTime(STALL_TIMEOUT_MS)
+    await vi.advanceTimersByTimeAsync(STALL_TIMEOUT_MS)
     expect(t.engine().value).toBeNull()
     t.receive('#D50;ME7.4.4')
+    await t.settle()
     expect(t.sent[t.sent.length - 1]).toBe('#X02')
     t.receive(X02)
     t.session.end()
     expect(t.engine().value).toBeNull()
   })
 
-  it('abandona a troca ao parar, sem gravar', () => {
+  it('abandona a troca ao parar, sem gravar', async () => {
     const t = setup()
     t.session.start()
     t.receive('#D50;ME7.4.4')
+    await t.settle()
     t.receive(X02)
+    await t.settle()
     t.session.invertPhase(1)
+    await t.settle()
     t.session.halt()
     t.receive(X02)
     t.receive(X02)
-    expect(t.sent).toEqual(['#D50', '#D01', '#X02', '#X02', '#D00'])
+    await t.settle()
+    expect(t.sent).toEqual(['#D50', '#D01', '#D00', '#X02', '#D01', '#D00', '#X02', '#D00'])
   })
 
   it('não lê nem inverte fora da transmissão', () => {

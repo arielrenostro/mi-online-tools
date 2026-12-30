@@ -4,7 +4,7 @@ import type { BridgeStateName } from './protocol'
 import { connectionState, bytesPerSecond, formatBytes, linkRows, statusLabel } from './status'
 
 const open = (state: BridgeStateName) => ({ link: 'open' as const, bridge: { type: 'state' as const, version: 1, state } })
-const streaming: MasterStatus = { phase: 'streaming', noData: false, ecu: 'ME7.4.4' }
+const streaming: MasterStatus = { phase: 'streaming', noData: false, busy: false, ecu: 'ME7.4.4' }
 
 describe('formatBytes', () => {
   it('escolhe a unidade', () => {

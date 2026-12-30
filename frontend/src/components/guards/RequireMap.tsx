@@ -3,6 +3,7 @@ import { useMapStore } from '@/store/mapStore'
 import { useSessionStore } from '@/store/sessionStore'
 import { SessionRestoringSpinner } from './SessionRestoringSpinner'
 import { mapNotice } from '@/utils/mapImport'
+import { EcuReadButton } from '@/features/mapa/EcuRead'
 import type { TableId } from '@/types/map'
 
 interface Props {
@@ -10,7 +11,7 @@ interface Props {
   children: React.ReactNode
 }
 
-function NoMapNotice({ title, message }: { title: string; message: string }) {
+function NoMapNotice({ title, message, table }: { title: string; message: string; table: TableId }) {
   return (
     <div className="flex flex-col items-center justify-center h-full gap-4 text-center px-6 py-16">
       <div>
@@ -23,6 +24,7 @@ function NoMapNotice({ title, message }: { title: string; message: string }) {
       >
         Ir para Arquivo
       </Link>
+      <EcuReadButton tables={[table]} />
     </div>
   )
 }
@@ -33,6 +35,6 @@ export function RequireMap({ table, children }: Props) {
 
   if (isRestoring) return <SessionRestoringSpinner />
   const notice = mapNotice(originalMap, table)
-  if (notice) return <NoMapNotice {...notice} />
+  if (notice) return <NoMapNotice {...notice} table={table} />
   return <>{children}</>
 }

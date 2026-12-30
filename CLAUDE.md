@@ -49,6 +49,7 @@ dependências e tipos TypeScript não são duplicados como spec — são derivá
 | `live-dashboard` | Painéis: grades de widgets (valor, gauge, barra, gráfico, indicador), painéis padrão, deslizar, sem dados, showcase |
 | `live-dashboard-editing` | Lista de painéis (criar, renomear, reordenar, apagar) e editor (widgets, grade, salvar/descartar) |
 | `live-recording` | Gravação do datalog ao vivo: controles, automático, continuidade, formato do CSV |
+| `ecu-map-read` | Ler da ECU (por tela e tudo): quando aplica direto ou abre a seleção, origem ECU, simulador |
 | `live-phase` | Tela ECU: leitura e inversão da fase do motor (única escrita na ECU, sem gravar na memória) |
 | `live-alarms` | Alarmes: condições, duração, silêncio, cartões sobre qualquer tela, som, tela Alarmes (Telemetria) |
 | `pwa` | App instalável (manifest), service worker offline, aviso de versão nova, cache dos arquivos de update |

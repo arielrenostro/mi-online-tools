@@ -24,7 +24,7 @@ When the bridge reports `connected`, the app SHALL send `#D50` and, as soon as a
 - **THEN** the handshake is repeated
 
 ### Requirement: Streaming resumes after silence
-While `connected`, if no valid frame arrives for 3 seconds the app SHALL repeat the handshake.
+While `connected`, if no valid frame arrives for 3 seconds, outside a command exchange, the app SHALL repeat the handshake.
 
 #### Scenario: ECU stops sending
 - **WHEN** the ignition is switched off and frames stop
@@ -130,3 +130,20 @@ second, measured every second, and SHALL mark the simulator when active.
 #### Scenario: Data stops
 - **WHEN** no valid frame arrives for 3 seconds
 - **THEN** the screen reports that there is no data
+
+### Requirement: Streaming pauses during command exchanges
+Before exchanging commands with the Master, the app SHALL send `#D00`, wait 150 ms and discard what
+was left, and SHALL send `#D01` only after every queued command has finished. While exchanging, the
+lack of frames SHALL NOT restart the handshake, and the last values SHALL stay on screen.
+
+#### Scenario: Batch of commands
+- **WHEN** 18 commands are queued together
+- **THEN** streaming stops once, the commands run one after another and streaming resumes once
+
+#### Scenario: Long exchange
+- **WHEN** an exchange takes more than 3 seconds
+- **THEN** the app does not identify the ECU again
+
+#### Scenario: Link lost while paused
+- **WHEN** the connection is lost during an exchange
+- **THEN** every pending command fails and the next connection starts with the handshake

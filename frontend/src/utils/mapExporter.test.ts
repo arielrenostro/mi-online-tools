@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { exportMapCsv } from './mapExporter'
+import { exportMapCsv, isPartialBase } from './mapExporter'
 import { parseMapText } from '@/parsers/mapParser'
 
 const BASE = [
@@ -22,5 +22,12 @@ describe('exportMapCsv', () => {
   it('linhas que o base não tem vão para o fim, em MAP ascendente', () => {
     const out = exportMapCsv(BASE, null, null, [[950, 951], [900, 901]]).split('\n')
     expect(out.slice(-3)).toEqual(['#A01;900;901', '#A02;950;951', ''])
+  })
+})
+
+describe('base parcial', () => {
+  it('é a que só tem eixos e tabelas', () => {
+    expect(isPartialBase(['#I20;1', '#I21;2', '#F01;3', ''])).toBe(true)
+    expect(isPartialBase(['#I20;1', '#I30;500'])).toBe(false)
   })
 })

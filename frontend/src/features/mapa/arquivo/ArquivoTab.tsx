@@ -3,7 +3,8 @@ import { useMapStore } from '@/store/mapStore'
 import { useSessionStore } from '@/store/sessionStore'
 import { SessionRestoringSpinner } from '@/components/guards/SessionRestoringSpinner'
 import ConfirmDialog from '@/components/ConfirmDialog'
-import { exportMapCsv, downloadCsv } from '@/utils/mapExporter'
+import { exportMapCsv, downloadCsv, isPartialBase } from '@/utils/mapExporter'
+import { EcuReadButton } from '../EcuRead'
 import { summarizeMap, type MapInfo } from '@/utils/mapInfo'
 import { TABLE_IDS, TABLE_NAMES, type ImportItem } from '@/utils/mapImport'
 import { ImportTablesDialog } from './ImportTablesDialog'
@@ -28,8 +29,10 @@ function editedLabel(n: number): string {
 function tableLabel(table: MapInfo['tables'][TableId]): string {
   if (!table) return 'não carregada'
   if (!table.origin) return editedLabel(table.edited)
-  const when = new Date(table.origin.importedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
-  return `${table.origin.fileName} (${when}) · ${editedLabel(table.edited)}`
+  const { origin } = table
+  const [from, at] = origin.kind === 'ecu' ? ['ECU', origin.readAt] : [origin.fileName, origin.importedAt]
+  const when = new Date(at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+  return `${from} (${when}) · ${editedLabel(table.edited)}`
 }
 
 function InfoRow({ label, value, muted = false }: { label: string; value: string; muted?: boolean }) {
@@ -62,6 +65,7 @@ export function ArquivoTab() {
   const fileRef = useRef<HTMLInputElement>(null)
   const [pendingFile, setPendingFile] = useState<ParsedMapFile | null>(null)
   const [removeOpen, setRemoveOpen] = useState(false)
+  const [partialOpen, setPartialOpen] = useState(false)
 
   const isRestoring         = useSessionStore(s => s.isRestoring)
   const originalMap         = useMapStore(s => s.originalMap)
@@ -104,6 +108,13 @@ export function ArquivoTab() {
   }
 
   function handleExport() {
+    if (!originalMap) return
+    if (isPartialBase(originalMap.rawLines)) setPartialOpen(true)
+    else exportCsv()
+  }
+
+  function exportCsv() {
+    setPartialOpen(false)
     if (!originalMap) return
     const content = exportMapCsv(originalMap.rawLines, editableMap, editableIgnitionMap, editableLambdaMap)
     downloadCsv(content, `${originalMap.name.replace(/\.csv$/i, '')}_tuned.csv`)
@@ -151,6 +162,7 @@ export function ArquivoTab() {
           >
             {isLoading ? 'Importando…' : 'Importar mapa'}
           </button>
+          <EcuReadButton tables={TABLE_IDS} label="Ler tudo da ECU" />
         </div>
       )}
 
@@ -165,6 +177,7 @@ export function ArquivoTab() {
             >
               {isLoading ? 'Importando…' : 'Importar mapa'}
             </button>
+            <EcuReadButton tables={TABLE_IDS} label="Ler tudo da ECU" />
             <button onClick={handleExport} className={`${btn} bg-accent hover:bg-accent-hover text-surface`}>
               Exportar mapa
             </button>
@@ -189,6 +202,15 @@ export function ArquivoTab() {
           onConfirm={confirmImport}
         />
       )}
+      <ConfirmDialog
+        open={partialOpen}
+        onClose={() => setPartialOpen(false)}
+        onConfirm={exportCsv}
+        title="Exportar mapa incompleto?"
+        message="Este mapa foi lido da ECU: o arquivo terá só os eixos e as tabelas carregadas, sem os outros parâmetros de um mapa MasterInjection."
+        confirmLabel="Exportar"
+        variant="default"
+      />
       <ConfirmDialog
         open={removeOpen}
         onClose={() => setRemoveOpen(false)}

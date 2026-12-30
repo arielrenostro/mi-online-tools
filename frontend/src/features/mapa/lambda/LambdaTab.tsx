@@ -1,3 +1,4 @@
+import { EcuReadButton } from '@/features/mapa/EcuRead'
 import { useMemo } from 'react'
 import { useMapStore } from '@/store/mapStore'
 import OriginalMapSection from '@/features/mapa/OriginalMapSection'
@@ -50,6 +51,7 @@ export function LambdaTab() {
 
   return (
     <div className="max-w-screen-2xl mx-auto py-4 space-y-4">
+      <div className="flex justify-end px-4"><EcuReadButton tables={['lambda']} /></div>
       <OriginalMapSection
         cells={displayOriginalLambda}
         rpmBreakpoints={originalMap.rpmBreakpoints}

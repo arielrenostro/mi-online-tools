@@ -27,6 +27,8 @@ function Notice({ tone, icon, children }: { tone: 'danger' | 'warning'; icon: Ic
 export function ImportTablesDialog({ file, current, edited, onClose, onConfirm }: Props) {
   const [selection, setSelection] = useState<ImportItem[]>(() => ['axes', ...(Object.keys(file.tables) as TableId[])])
   const view = importDialogView(current, file, selection, edited)
+  const fromEcu = file.source === 'ecu'
+  const title = fromEcu ? 'Aplicar leitura da ECU' : 'Importar mapa'
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -41,12 +43,12 @@ export function ImportTablesDialog({ file, current, edited, onClose, onConfirm }
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Importar mapa" className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
       <div className="relative flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-card border border-gray-700 bg-gray-900 shadow-2xl">
         <div className="border-b border-gray-700 px-6 py-4">
-          <h2 className="text-base font-semibold text-gray-100">Importar mapa</h2>
-          <p className="break-all text-xs text-gray-500">{file.name}</p>
+          <h2 className="text-base font-semibold text-gray-100">{title}</h2>
+          {!fromEcu && <p className="break-all text-xs text-gray-500">{file.name}</p>}
         </div>
 
         <div className="flex min-h-0 flex-col gap-2 overflow-y-auto px-6 py-4">
@@ -91,7 +93,7 @@ export function ImportTablesDialog({ file, current, edited, onClose, onConfirm }
 
         <div className="flex items-center justify-end gap-3 border-t border-gray-700 px-6 py-4">
           <Button variant="secondary" onClick={onClose}>Cancelar</Button>
-          <Button disabled={!view.canConfirm} onClick={() => onConfirm(selection)}>Importar</Button>
+          <Button disabled={!view.canConfirm} onClick={() => onConfirm(selection)}>{fromEcu ? 'Aplicar' : 'Importar'}</Button>
         </div>
       </div>
     </div>

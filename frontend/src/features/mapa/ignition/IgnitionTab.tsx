@@ -1,3 +1,4 @@
+import { EcuReadButton } from '@/features/mapa/EcuRead'
 import { useMapStore } from '@/store/mapStore'
 import OriginalMapSection from '@/features/mapa/OriginalMapSection'
 import EditableMapSection from '@/features/mapa/EditableMapSection'
@@ -21,6 +22,7 @@ export function IgnitionTab() {
 
   return (
     <div className="max-w-screen-2xl mx-auto py-4 space-y-4">
+      <div className="flex justify-end px-4"><EcuReadButton tables={['ignition']} /></div>
       <OriginalMapSection
         cells={originalMap.ignitionCells}
         rpmBreakpoints={originalMap.rpmBreakpoints}

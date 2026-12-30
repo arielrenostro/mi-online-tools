@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { useMapStore } from '@/store/mapStore'
 import { undoTargetForPath } from '@/utils/undoTarget'
+import { EcuReadFeedback } from '@/features/mapa/EcuRead'
 import { MapaTabLink } from '@/components/MapaTabLink'
 import { useUIStore } from '@/store/uiStore'
 import { tabFromPath, MAPA_TABS } from '@/utils/lastTab'
@@ -51,6 +52,7 @@ export default function MapaPage() {
       </nav>
 
       <div className="flex-1 overflow-auto">
+        <EcuReadFeedback />
         <Outlet />
       </div>
     </div>
