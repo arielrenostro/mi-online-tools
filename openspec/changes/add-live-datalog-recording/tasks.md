@@ -32,7 +32,7 @@ interface (testada com um dublê em memória); IndexedDB, store e telas são fin
 
 ---
 
-## 1. Formato e gravador
+## Task 1: Formato e gravador
 
 **Files:** criar `frontend/src/live/recording/{csv.ts,recorder.ts}` e `{csv,recorder}.test.ts`.
 
@@ -96,7 +96,7 @@ export const MAX_ROW_GAP_MS = 3000
   escrita, com `storage.list()`; o `id` é `crypto.randomUUID()`.
 - [ ] 1.5 `npm test`, `npm run build`, commit `feat: record the live datalog frames`.
 
-## 2. Armazenamento e ligação com a conexão
+## Task 2: Armazenamento e ligação com a conexão
 
 **Files:** criar `frontend/src/persistence/recordingPersistence.ts`,
 `frontend/src/store/recordingStore.ts` (+ teste); modificar `persistence/db.ts`, `db.test.ts`,
@@ -146,7 +146,7 @@ export const useRecordingStore: RecorderSnapshot & {
   Atenção: `use()` roda na criação do store, antes de `set({ simulating })`.
 - [ ] 2.8 `npm test`, `npm run build`, commit `feat: keep recordings and follow the live connection`.
 
-## 3. Controles na área ao vivo
+## Task 3: Controles na área ao vivo
 
 **Files:** criar `frontend/src/live/recording/view.ts` (+ teste),
 `features/live/{RecordingCard,RecordingBar}.tsx`, `features/settings/RecordingPanel.tsx`; modificar
@@ -178,7 +178,7 @@ export function recordingView(i: { state: RecorderState; ready: boolean; auto: b
   parar, tela cheia, automático, desconectar gravando e recarregar gravando.
 - [ ] 3.5 `npm test`, `npm run build`, commit `feat: add the recording controls`.
 
-## 4. Lista na aba Logs e specs
+## Task 4: Lista na aba Logs e specs
 
 **Files:** criar `frontend/src/utils/shareFile.ts` (+ teste),
 `features/datalog/RecordingList.tsx`; modificar `features/datalog/LogsTab.tsx`, specs e docs.
