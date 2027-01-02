@@ -23,8 +23,9 @@ describe('janela de seleção', () => {
     const view = importDialogView(null, file(['ve'], [1, 2], ['ignition']), ['axes', 've'])
     expect(view.options.map(o => [o.id, o.available, o.selected])).toEqual([
       ['axes', true, true], ['ve', true, true], ['ignition', false, false], ['lambda', false, false],
+      ['acceleration', false, false], ['rpm', false, false],
     ])
-    expect(statuses(view).slice(1)).toEqual(['Será importada', 'Incompleta no arquivo', 'Não está no arquivo'])
+    expect(statuses(view).slice(1, 4)).toEqual(['Será importada', 'Incompleta no arquivo', 'Não está no arquivo'])
     expect(view.canConfirm).toBe(true)
   })
 
@@ -36,7 +37,7 @@ describe('janela de seleção', () => {
 
   it('diz o que acontece com cada item', () => {
     const view = importDialogView(loaded(), file(), ['ve', 'lambda'])
-    expect(statuses(view)).toEqual(['Iguais aos atuais', 'Substitui a atual', 'Mantém a atual', 'Será importada'])
+    expect(statuses(view).slice(0, 4)).toEqual(['Iguais aos atuais', 'Substitui a atual', 'Mantém a atual', 'Será importada'])
   })
 
   it('selecionar todos marca os eixos e só o que o arquivo tem', () => {
@@ -108,5 +109,16 @@ describe('mapNotice', () => {
     expect(mapNotice(false, false, 've')?.title).toBe('Nenhum mapa carregado')
     expect(mapNotice(true, false, 'lambda')?.title).toBe('Tabela Lambda alvo não carregada')
     expect(mapNotice(true, true, 've')).toBeNull()
+  })
+})
+
+describe('importar ajustes', () => {
+  const rpm = { shiftLight: 6100 }
+
+  it('com mapa carregado, dá para importar só um grupo, mesmo com outros eixos', () => {
+    const map = mergeImport(null, file(), ['axes', 've'], 1)
+    const other = { ...file(['ve'], [9, 9, 9]), settings: { rpm } }
+    expect(planImport(map, other, ['rpm']).allowed).toBe(true)
+    expect(planImport(map, other, ['acceleration']).allowed).toBe(false)
   })
 })

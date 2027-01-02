@@ -6,7 +6,7 @@ import {
   type Pos, type Selection, type BulkType,
 } from '@/utils/mapEditOps'
 import { correctionColor, fadeToNeutral } from '@/utils/correctionColor'
-import { IconAdjust, IconInterpolateH, IconInterpolateV, IconUndo, IconRedo } from '@/components/MapEditIcons'
+import { IconAdjust, IconInterpolateH, IconInterpolateV } from '@/components/MapEditIcons'
 
 export type ColorScale = 'warm' | 'diverging' | 'confidence' | 'coverage' | 'convergence' | 'correction'
 
@@ -42,10 +42,6 @@ interface HeatmapTableProps {
    * are ignored when delegated, since they would pull focus into this table.
    */
   keyHandlerRef?:      { current: ((e: React.KeyboardEvent) => void) | null }
-  onUndo?:             () => void
-  onRedo?:             () => void
-  canUndo?:            boolean
-  canRedo?:            boolean
   /** Native tooltip text for a cell, shown regardless of the active color scale. */
   cellTitle?:          (row: number, col: number) => string | undefined
 }
@@ -144,10 +140,6 @@ export default function HeatmapTable({
   focusToken,
   onKeyDelegate,
   keyHandlerRef,
-  onUndo,
-  onRedo,
-  canUndo,
-  canRedo,
   cellTitle,
 }: HeatmapTableProps) {
   const cw      = cellWidth ?? 52
@@ -490,26 +482,6 @@ export default function HeatmapTable({
             className={toolbarButtonClass}
           >
             <IconInterpolateV />
-          </button>
-          <button
-            type="button"
-            onClick={onUndo}
-            onMouseDown={preventFocusSteal}
-            disabled={!onUndo || !canUndo}
-            title="Desfazer (Ctrl+Z)"
-            className={toolbarButtonClass}
-          >
-            <IconUndo />
-          </button>
-          <button
-            type="button"
-            onClick={onRedo}
-            onMouseDown={preventFocusSteal}
-            disabled={!onRedo || !canRedo}
-            title="Refazer (Ctrl+Y)"
-            className={toolbarButtonClass}
-          >
-            <IconRedo />
           </button>
         </div>
       )}

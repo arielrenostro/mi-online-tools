@@ -76,7 +76,7 @@ Testado em 2027-01-01 alterando os campos na tela, salvando e comparando com a b
 | Linha, pos. | Campo | Tela → arquivo | Teste |
 |---|---|---|---|
 | `#X05`, 9 | dTPS Const. | 1:1 | 140→141 |
-| `#X05`, 10 | dTPS Gatilho | 1:1 | 4→11 |
+| `#X05`, 10 | dTPS Gatilho (‰/s, por mil) | 1:1 | 4→11 |
 | `#X05`, 11 e 12 | Rápida × RPM: início e fim da rampa | 1:1 | 1500→1600, 5000→5100 |
 | `#X05`, 13 e 14 | Rápida × ângulo TPS: início e fim da rampa | × 10 | 5→6 (60), 40→41 (410) |
 | `#X05`, 15 | dTPS Adic. Max. (µs) | ÷ 20, truncado | 2000→2030 (101) →2040 (102) |

@@ -61,8 +61,8 @@ SHALL be displayed and edited as a decimal while stored as a scaled integer.
 
 ### Requirement: Client-side CSV export
 The app SHALL export the edited map as a downloadable CSV built on the file reference's base file: the
-axis lines and the lines of each edited table carry the edit's values, and every other line stays as in
-the base file.
+axis lines, the lines of each edited table and the positions of each edited settings group carry the
+edit's values, and everything else stays as in the base file.
 
 #### Scenario: Export unavailable without a map
 - **WHEN** nothing is being edited
@@ -85,3 +85,15 @@ the base file.
 #### Scenario: Table not loaded
 - **WHEN** the base file holds lines of a table that is not being edited
 - **THEN** those lines are exported as they are in the base file
+
+#### Scenario: Shared line
+- **WHEN** only RPM control is edited
+- **THEN** `#X02` keeps every other position of the base file
+
+### Requirement: Settings line absent from the base file
+When the base file lacks a line of an edited group, the export SHALL use the whole line last read from
+the ECU with the edited positions. Without one, the line SHALL be left out and the user told.
+
+#### Scenario: Never padded
+- **WHEN** neither the base file nor an ECU reading has `#X05`
+- **THEN** the export has no `#X05` line and a toast says acceleration was not exported

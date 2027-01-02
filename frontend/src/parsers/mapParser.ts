@@ -1,4 +1,5 @@
 import type { ParsedMapFile, TableId } from '@/types/map'
+import { groupsFromLines, linesFromCsv } from '@/utils/mapSettings'
 
 export async function parseMapClient(file: File): Promise<ParsedMapFile> {
   const text = await file.text()
@@ -48,5 +49,9 @@ export function parseMapText(text: string, name: string): ParsedMapFile {
 
   if (Object.keys(tables).length === 0) throw new Error('Nenhuma tabela completa (VE, Ignição ou Lambda alvo) no arquivo.')
 
-  return { name, rpmBreakpoints, mapBreakpoints: [...mapBreakpoints].reverse(), tables, incomplete, rawLines }
+  const settingsLines = linesFromCsv(rawLines)
+  return {
+    name, rpmBreakpoints, mapBreakpoints: [...mapBreakpoints].reverse(), tables, incomplete, rawLines,
+    settings: groupsFromLines(settingsLines), settingsLines,
+  }
 }

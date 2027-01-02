@@ -20,7 +20,7 @@ export function CopyFromEcuCard() {
         onClose={() => setOpen(false)}
         onConfirm={() => { setOpen(false); void useEcuReadStore.getState().readAndCopy() }}
         title="Copiar o mapa da ECU?"
-        message="O mapa será lido da ECU (eixos, VE, Ignição e Lambda alvo) e substituirá o que está em edição."
+        message="O mapa será lido da ECU (eixos, VE, Ignição, Lambda alvo, Ac. Rápida e Rotação) e substituirá o que está em edição."
         confirmLabel="Ler e copiar"
       />
     </div>

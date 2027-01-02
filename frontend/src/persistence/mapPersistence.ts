@@ -1,4 +1,5 @@
 import { getDB, type LegacyMapDBEntry, type MapDBEntry } from './db'
+import type { EditSettings } from '@/utils/mapSettings'
 
 export async function saveMap(entry: Omit<MapDBEntry, 'savedAt'>): Promise<void> {
   const db = await getDB()
@@ -17,6 +18,8 @@ async function patchEntry(patch: Partial<MapDBEntry>): Promise<void> {
 export const updateEditableCells = (cells: number[][]) => patchEntry({ editableCells: cells })
 export const updateIgnitionCells = (cells: number[][]) => patchEntry({ editableIgnitionCells: cells })
 export const updateLambdaCells   = (cells: number[][]) => patchEntry({ editableLambdaCells: cells })
+
+export const updateEditSettings  = (edit: EditSettings) => patchEntry({ editSettings: edit })
 
 export async function loadMap(): Promise<MapDBEntry | LegacyMapDBEntry | undefined> {
   const db = await getDB()

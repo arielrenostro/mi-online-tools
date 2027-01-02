@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest'
+import demoMap from '@/live/simulator/demoMap.csv?raw'
+import { parseMapText } from '@/parsers/mapParser'
+import { exportMapCsv, unexportedGroups } from './mapExporter'
+import {
+  FIELD, groupsFromLines, invalidGroups, linesFromCsv, patchLine, toRaw, toShown, validateGroup,
+} from './mapSettings'
+
+const X02 = '#X02;940;670;6;0;117;8000;6100;6300;5;2000;1750;0;1960;2;100;2'
+const X05 = '#X05;281;3266;20;300;281;3265;20;250;140;4;1500;5000;50;400;100;0'
+const X01 = '#X01;1200;1100;1000;1000;900;850;850;820;253;273;293;313;333;353;373;393'
+const LINES = [X01, X02, X05]
+const groups = () => groupsFromLines(linesFromCsv(LINES))
+const shown = (key: string, raw: number) => toShown(FIELD[key], raw)
+
+describe('ajustes do mapa', () => {
+  it('lê os campos do mapa de exemplo nas unidades da tela', () => {
+    const { acceleration: a, rpm } = groups()
+    expect([a!.dtpsConst, a!.dtpsTrigger, a!.rpmStart, a!.rpmEnd]).toEqual([140, 4, 1500, 5000])
+    expect([shown('tpsStart', a!.tpsStart), shown('tpsEnd', a!.tpsEnd), shown('dtpsMax', a!.dtpsMax), shown('dtpsKick', a!.dtpsKick)])
+      .toEqual([5, 40, 2000, 10])
+    expect([a!.kickPulses, a!.cyclePulses, rpm!.shiftLight, rpm!.maxRpm, rpm!.maxRpmHyst]).toEqual([2, 2, 6100, 6300, 5])
+    expect([shown('idleClt0', rpm!.idleClt0), rpm!.idleRpm7, shown('idleClt7', rpm!.idleClt7)]).toEqual([-20, 820, 120])
+  })
+
+  it('o máximo anda de 20 em 20 us', () => {
+    expect(shown('dtpsMax', toRaw(FIELD.dtpsMax, 2030))).toBe(2020)
+    expect(shown('tpsEnd', toRaw(FIELD.tpsEnd, 40.5))).toBe(40.5)
+  })
+
+  it('um grupo só existe com as linhas inteiras', () => {
+    const found = groupsFromLines(linesFromCsv([X01, X02, X05.slice(0, -2)]))
+    expect(Object.keys(found)).toEqual(['rpm'])
+  })
+
+  it('marca TPS acima de 100, rampa invertida e temperaturas fora de ordem', () => {
+    const { acceleration, rpm } = groups()
+    const a = validateGroup('acceleration', { ...acceleration!, tpsEnd: 1200, rpmStart: 5000, rpmEnd: 1500 })
+    expect(Object.keys(a).sort()).toEqual(['rpmEnd', 'rpmStart', 'tpsEnd'])
+    const r = validateGroup('rpm', { ...rpm!, idleClt2: rpm!.idleClt1, shiftLight: 6500 })
+    expect(r.idleClt2.level).toBe('error')
+    expect(r.shiftLight.level).toBe('warning')
+    expect(invalidGroups({ rpm: { ...rpm!, shiftLight: 6500 } })).toEqual([])
+  })
+
+  it('troca só as posições do grupo em edição', () => {
+    const block = linesFromCsv([X02])['#X02']
+    const next = patchLine('#X02', block, { rpm: { ...groups().rpm!, shiftLight: 5900 } })
+    expect(next).toEqual(block.map((v, i) => (i === 6 ? 5900 : v)))
+  })
+})
+
+describe('ajustes no CSV', () => {
+  // O mapa do simulador não tem `#X02`: ele vive no próprio simulador, junto com a fase.
+  const text = `${demoMap.trim()}\n${X02}`
+  const base = text.split('\n')
+  const parsed = parseMapText(text, 'demo.csv')
+
+  it('o parser entrega os dois grupos', () => {
+    expect(Object.keys(parsed.settings!)).toEqual(['acceleration', 'rpm'])
+  })
+
+  it('exporta mudando só o campo editado', () => {
+    const rpm = { ...parsed.settings!.rpm!, idleRpm0: 1300 }
+    const out = exportMapCsv(base, null, null, null, null, { rpm }).split('\n')
+    const changed = out.filter((line, i) => line !== base[i])
+    expect(changed).toEqual([X01.replace(';1200;', ';1300;')])
+  })
+
+  it('sem a linha na base, usa a lida da ECU; sem as duas, fica de fora', () => {
+    const edit = { acceleration: groups().acceleration! }
+    const ecuLines = linesFromCsv([X02, X05])
+    expect(exportMapCsv(['#I20;1'], null, null, null, null, edit, ecuLines)).toContain(X05)
+    const out = exportMapCsv(['#I20;1'], null, null, null, null, edit)
+    expect(out).toBe('#I20;1')
+    expect(unexportedGroups(['#I20;1'], edit, {})).toEqual(['acceleration'])
+  })
+})

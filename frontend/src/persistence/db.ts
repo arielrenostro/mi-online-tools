@@ -1,3 +1,5 @@
+import type { SettingsReference } from '@/types/map'
+import type { EditSettings } from '@/utils/mapSettings'
 import { openDB, type IDBPDatabase } from 'idb'
 import type { Axes, MapModel } from '@/types/map'
 import type { DatalogModel } from '@/types/datalog'
@@ -9,6 +11,10 @@ export interface MapDBEntry {
   editableCells:         number[][] | null
   editableIgnitionCells: number[][] | null
   editableLambdaCells:   number[][] | null
+  /** Ausentes em mapas salvos antes dos ajustes. */
+  fileSettings?:         SettingsReference | null
+  ecuSettings?:          SettingsReference | null
+  editSettings?:         EditSettings
   savedAt:               number
 }
 

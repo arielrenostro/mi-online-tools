@@ -124,3 +124,29 @@ describe('simulador', () => {
     expect(client.getSnapshot().pairing).toBeNull()
   })
 })
+
+describe('ajustes no simulador', () => {
+  beforeEach(() => { vi.useFakeTimers() })
+  afterEach(() => { vi.useRealTimers() })
+
+  it('responde as três linhas e a fase escrita sobrevive em #X02', () => {
+    const client = createBridgeClient(simulatorTransport(logToCycles(row('1')), { connected: true }))
+    let received = ''
+    client.onData(d => { received += new TextDecoder().decode(d) })
+    const send = (text: string) => {
+      received = ''
+      client.send(new TextEncoder().encode(`${text}\n`))
+      vi.advanceTimersByTime(10)
+      return received.trim()
+    }
+    client.start()
+    vi.advanceTimersByTime(100)
+
+    expect(send('#X01').split(';')).toHaveLength(17)
+    expect(send('#X05').split(';')).toHaveLength(17)
+    const fields = send('#X02').split(';')
+    fields[12] = '1'
+    expect(send(fields.join(';'))).toBe(fields.join(';'))
+    expect(send('#X02').split(';')[12]).toBe('1')
+  })
+})

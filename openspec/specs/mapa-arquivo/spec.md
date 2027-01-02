@@ -8,14 +8,14 @@ is also the entry point for starting a Mapa session from scratch.
 ## Requirements
 
 ### Requirement: Arquivo tab in Mapa
-The Mapa section SHALL provide a tab labeled "Geral" (the Arquivo tab of these specs), routed at `/mapa/arquivo`, listed before Eficiência Volumétrica, Ignition
-and Lambda in the tab bar. The tab SHALL be reachable whether or not a map is loaded, and SHALL be
-the only place that offers import, replace, export and removal of the map.
+The Mapa section SHALL provide a tab labeled "Geral" (the Arquivo tab of these specs), routed at `/mapa/arquivo`, listed before Eficiência Volumétrica, Ignição,
+Lambda, Ac. Rápida and Rotação in the tab bar. The tab SHALL be reachable whether or not a map is
+loaded, and SHALL be the only place that offers import, replace, export and removal of the map.
 
 #### Scenario: Tab order
 - **WHEN** the user opens any Mapa route
-- **THEN** the tab bar lists Geral, Eficiência Volumétrica, Ignition and Lambda, in that order, and no separate
-  actions menu is present in the tab bar
+- **THEN** the tab bar lists Geral, Eficiência Volumétrica, Ignição, Lambda, Ac. Rápida and Rotação,
+  in that order, and no separate actions menu is present in the tab bar
 
 #### Scenario: Opening the tab without a map
 - **WHEN** no map is loaded and the user navigates to `/mapa/arquivo`
@@ -237,3 +237,16 @@ per-table actions.
 #### Scenario: Write all
 - **WHEN** three tables are edited and the user confirms "Gravar tudo na ECU"
 - **THEN** 2 axis lines and 48 table lines are sent in a single pause
+
+### Requirement: Settings groups in the Geral tab
+"Ac. Rápida" and "Rotação" SHALL appear as items of the import selection and as rows of "O que está
+carregado", and "Copiar para a edição", "Ler tudo da ECU", "Gravar tudo na ECU" and "Remover mapa"
+SHALL include them.
+
+#### Scenario: Importing only acceleration
+- **WHEN** the user selects only "Ac. Rápida" in the import dialog
+- **THEN** only that group of the file reference changes
+
+#### Scenario: Removing
+- **WHEN** the map is removed
+- **THEN** both groups are discarded with it

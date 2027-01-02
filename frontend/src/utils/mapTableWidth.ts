@@ -7,6 +7,9 @@ export const STICKY_COL_PX = 80
 /** Width reserved for the drag handle between a map table and its paired chart. */
 export const DIVIDER_PX = 12
 
+/** Abaixo disso o gráfico vai para baixo da tabela, que fica com a largura toda. */
+export const STACK_BELOW_PX = 700
+
 export function readMapChartRatio(): number {
   const s = localStorage.getItem(MAP_CHART_RATIO_KEY)
   if (!s) return RATIO_DEFAULT
@@ -23,7 +26,7 @@ export function readMapChartRatio(): number {
  */
 export function computeTableCellWidth(containerWidth: number, nCols: number, ratio = readMapChartRatio()): number | undefined {
   if (nCols <= 0) return undefined
-  const tablePx = containerWidth * (1 - ratio) - DIVIDER_PX
+  const tablePx = containerWidth < STACK_BELOW_PX ? containerWidth : containerWidth * (1 - ratio) - DIVIDER_PX
   return tablePx > STICKY_COL_PX ? Math.max(24, (tablePx - STICKY_COL_PX) / nCols) : undefined
 }
 

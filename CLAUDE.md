@@ -11,7 +11,17 @@ App web de auto-tuning de mapas de ECU MasterInjection: importa mapa + datalogs 
 Toda informação ao usuário (resultado de uma ação, sucesso ou erro) é um **toast**
 (`toastInfo`/`toastError` em `frontend/src/store/toastStore.ts`). NÃO crie cards ou faixas na tela
 para informar algo. Uma exceção pode ser proposta, mas precisa da autorização do usuário, caso a caso.
+Regra já autorizada: erro ou aviso de um valor digitado é marcado **no próprio campo**, em qualquer
+tela; o resultado de uma ação continua sendo toast.
 As exceções já autorizadas estão na spec `design-system`, requisito "Messages are toasts".
+
+## IMPORTANT — Anatomia das abas de Mapa
+
+Toda aba de Mapa que edita valores segue a capability `mapa-layout`, nesta ordem: **barra única**
+(`MapToolbar`: ECU/Arquivo, origem, Copiar, Ler, Gravar, desfazer, refazer), **conteúdo editável** e
+**extras**. Curvas e campos soltos mostram a referência sobreposta; tabelas 16×16, na seção recolhível
+"Comparar com a referência" acima da edição. Em tela estreita, uma coluna só e o gráfico abaixo da
+tabela. Não repita os botões da barra em outro lugar da aba.
 
 ## Índice de specs
 
@@ -45,12 +55,16 @@ dependências e tipos TypeScript não são duplicados como spec — são derivá
 | `datalog-xy` | Aba XY: nuvem de pontos de um sinal X contra um ou mais Y (eixo por sinal), com o filtro único, a seleção da TimeRail e o cursor |
 | `heatmap-editing` | Contrato compartilhado de edição de tabela N×M (seleção, atalhos, undo/redo) |
 | `mapa-arquivo` | Aba Geral do Mapa (rota `/mapa/arquivo`): importar, copiar tudo, gravar tudo, exportar, remover e informações (livre de guard) |
+| `mapa-layout` | Anatomia comum das abas de Mapa: barra única, onde fica a referência, tela estreita |
 | `map-reference` | Referências ECU e arquivo, separadas da edição; seletor de origem, "Copiar referência", "Copiar tudo" na tela ECU |
 | `ecu-map-write` | Gravar a edição na RAM da ECU (com eco) e, à parte, salvar na memória (`#D04`) |
 | `mapa-ve` | Aba VE: edição manual, referência, seção de correção (sempre presente, com estado vazio explicativo) |
 | `mapa-ve-correction` | Atribuição bilinear + estatísticas por célula, heatmaps de correção (Direta/Ponderado/Amostras), proveniência e aplicação no mapa VE |
-| `mapa-ignition` | Aba Ignition: edição manual e gráfico |
+| `mapa-ignition` | Aba Ignição: edição manual e gráfico |
 | `mapa-lambda` | Aba Lambda: edição manual em λ e gráfico |
+| `map-settings` | Ajustes soltos do mapa (linhas `#X`): campos e posições, referências e edição, validação |
+| `mapa-aceleracao` | Aba Ac. Rápida: rampas, enriquecimento e kick |
+| `mapa-rotacao` | Aba Rotação: shift light, RPM máximo e rotação na lenta × CLT |
 | `navigation-guards` | Rotas, guards (`RequireMap`/`RequireLog`) |
 | `session-persistence` | O que sobrevive a um reload, ordem de restauração, migração do snapshot antigo, runs nunca invalidados |
 | `live-connection` | Tela ECU: conexão com a ponte ESP32, busca e pareamento da Master, ajuda de conexão, tela ligada, simulador |

@@ -2,11 +2,11 @@ import { Button, type ButtonVariant } from '@/components/ui/Button'
 import { useConnectionStatus } from '@/hooks/useConnectionStatus'
 import { useEcuReadStore } from '@/store/ecuReadStore'
 import { useUIStore } from '@/store/uiStore'
-import type { TableId } from '@/types/map'
+import type { SettingsGroupId, TableId } from '@/types/map'
 
 /** Lê os eixos e as tabelas dadas para a referência ECU; só com a ECU transmitindo. */
-export function EcuReadButton({ tables, label = 'Ler da ECU', variant = 'secondary' }: {
-  tables: TableId[]; label?: string; variant?: ButtonVariant
+export function EcuReadButton({ tables, groups, label = 'Ler da ECU', variant = 'secondary' }: {
+  tables: TableId[]; groups?: SettingsGroupId[]; label?: string; variant?: ButtonVariant
 }) {
   const progress = useEcuReadStore(s => s.progress)
   const read = useEcuReadStore(s => s.read)
@@ -14,7 +14,7 @@ export function EcuReadButton({ tables, label = 'Ler da ECU', variant = 'seconda
 
   async function handleClick() {
     // O que acabou de ser lido fica à vista.
-    if (await read(tables)) {
+    if (await read(tables, groups)) {
       useUIStore.getState().setReferenceSource('ecu')
       useUIStore.getState().setReferenceCollapsed(false)
     }

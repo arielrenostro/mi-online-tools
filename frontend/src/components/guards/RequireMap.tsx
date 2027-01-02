@@ -4,14 +4,15 @@ import { useSessionStore } from '@/store/sessionStore'
 import { SessionRestoringSpinner } from './SessionRestoringSpinner'
 import { mapNotice, tableCells } from '@/utils/mapImport'
 import { EcuReadButton } from '@/features/mapa/EcuRead'
-import type { TableId } from '@/types/map'
+import { GROUP_NAMES } from '@/utils/mapSettings'
+import type { SettingsGroupId, TableId } from '@/types/map'
 
 interface Props {
   table:    TableId
   children: React.ReactNode
 }
 
-function NoMapNotice({ title, message, table }: { title: string; message: string; table: TableId }) {
+function NoMapNotice({ title, message, children }: { title: string; message: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center h-full gap-4 text-center px-6 py-16">
       <div>
@@ -24,19 +25,36 @@ function NoMapNotice({ title, message, table }: { title: string; message: string
       >
         Ir para Geral
       </Link>
-      <EcuReadButton tables={[table]} />
+      {children}
     </div>
   )
 }
 
 export function RequireMap({ table, children }: Props) {
   const isRestoring = useSessionStore((s) => s.isRestoring)
-  const loaded   = useMapStore((s) => !!(s.fileMap || s.ecuMap || s.axes))
+  const loaded   = useMapStore((s) => !!(s.fileMap || s.ecuMap || s.axes || s.fileSettings || s.ecuSettings))
   const hasTable = useMapStore((s) =>
     !!editTables(s)[table] || [s.fileMap, s.ecuMap].some(map => !!map && !!tableCells(map, table)))
 
   if (isRestoring) return <SessionRestoringSpinner />
   const notice = mapNotice(loaded, hasTable, table)
-  if (notice) return <NoMapNotice {...notice} table={table} />
+  if (notice) return <NoMapNotice {...notice}><EcuReadButton tables={[table]} /></NoMapNotice>
   return <>{children}</>
+}
+
+export function RequireSettings({ group, children }: { group: SettingsGroupId; children: React.ReactNode }) {
+  const isRestoring = useSessionStore((s) => s.isRestoring)
+  const has = useMapStore((s) =>
+    !!(s.editSettings[group] || s.fileSettings?.values[group] || s.ecuSettings?.values[group]))
+
+  if (isRestoring) return <SessionRestoringSpinner />
+  if (has) return <>{children}</>
+  return (
+    <NoMapNotice
+      title={`Ajustes de ${GROUP_NAMES[group]} não carregados`}
+      message="Importe um arquivo CSV da MasterInjection na aba Geral, ou leia da ECU, para usar esta aba."
+    >
+      <EcuReadButton tables={[]} groups={[group]} />
+    </NoMapNotice>
+  )
 }

@@ -1,5 +1,6 @@
 /** As referências (arquivo e ECU) e o que copiar delas para a edição faz. */
-import type { Axes, MapModel, ParsedMapFile, ReferenceSource, TableId } from '@/types/map'
+import type { Axes, MapModel, ParsedMapFile, ReferenceSource, SettingsGroupId, TableId } from '@/types/map'
+import { GROUP_NAMES } from './mapSettings'
 import { breakpointsEqual } from '@/types/correction'
 import { TABLE_IDS, TABLE_NAMES, mergeImport, tableCells } from './mapImport'
 
@@ -70,8 +71,9 @@ export function planCopy(axes: Axes | null, edit: EditTables, ref: MapModel, ids
 const names = (ids: TableId[]) => ids.map(id => TABLE_NAMES[id]).join(', ')
 
 /** O texto da confirmação da cópia. */
-export function copyMessage(plan: CopyPlan, source: ReferenceSource): string {
-  const parts = [`A edição de ${names(plan.tables)} passa a ter os valores da referência ${SOURCE_NAMES[source]}.`]
+export function copyMessage(plan: CopyPlan, source: ReferenceSource, groups: SettingsGroupId[] = []): string {
+  const copied = [...plan.tables.map(id => TABLE_NAMES[id]), ...groups.map(g => GROUP_NAMES[g])].join(', ')
+  const parts = [`A edição de ${copied} passa a ter os valores da referência ${SOURCE_NAMES[source]}.`]
   if (plan.changesAxes) parts.push('Os eixos RPM/MAP da edição passam a ser os da referência.')
   if (plan.moved.length > 0) parts.push(`${names(plan.moved)}: os valores ficam e passam a valer nos eixos novos.`)
   if (plan.removed.length > 0) parts.push(`${names(plan.removed)}: saem da edição, porque a quantidade de pontos é outra.`)

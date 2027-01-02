@@ -7,7 +7,9 @@ import type { EnginePhase } from '@/live/master/phase'
 import { createMasterSession, STOP_SETTLE_MS } from '@/live/master/session'
 import { readMap, type Progress } from '@/live/master/readMap'
 import { saveMemory, writeMap, type WriteRequest, type WriteResult } from '@/live/master/writeMap'
-import type { ParsedMapFile, TableId } from '@/types/map'
+import type { ParsedMapFile, SettingsGroupId, TableId } from '@/types/map'
+import { writeSettings, type SettingsWriteResult } from '@/live/master/writeSettings'
+import type { EditSettings } from '@/utils/mapSettings'
 import { BRIDGE_URL, type PairRequestEvent } from '@/live/protocol'
 import { webSocketTransport, type TransportFactory } from '@/live/transport'
 import { createScreenWakeLock } from '@/live/wakeLock'
@@ -38,7 +40,8 @@ interface LiveActions {
   forget(): void
   replyPairing(accept: boolean, pin?: string): void
   readPhase(): void
-  readMap(tables: TableId[], onProgress: Progress): Promise<ParsedMapFile>
+  readMap(tables: TableId[], onProgress: Progress, groups?: SettingsGroupId[]): Promise<ParsedMapFile>
+  writeSettings(edit: EditSettings, onProgress: Progress): Promise<SettingsWriteResult>
   writeMap(request: WriteRequest, onProgress: Progress): Promise<WriteResult>
   saveMemory(): Promise<boolean>
   invertPhase(target: EnginePhase): void
@@ -200,7 +203,8 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
       set({ pairReply: accept ? 'accepted' : 'refused' })
     },
     readPhase:    () => master.readPhase(),
-    readMap: (tables, onProgress) => master.exchange(ask => readMap(ask, tables, onProgress)),
+    readMap: (tables, onProgress, groups) => master.exchange(ask => readMap(ask, tables, onProgress, groups)),
+    writeSettings: (edit, onProgress) => master.exchange(ask => writeSettings(ask, edit, onProgress)),
     writeMap: (request, onProgress) => master.exchange(ask => writeMap(ask, request, onProgress)),
     saveMemory: () => master.exchange(saveMemory),
     invertPhase:  (target) => master.invertPhase(target),

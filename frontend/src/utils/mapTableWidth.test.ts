@@ -1,3 +1,4 @@
+import { STACK_BELOW_PX } from './mapTableWidth'
 import { describe, it, expect } from 'vitest'
 import { computeTableCellWidth, computePairCellWidth, STICKY_COL_PX, DIVIDER_PX, PAIR_FIXED_PX, PAIR_SLACK_PX } from './mapTableWidth'
 
@@ -66,5 +67,15 @@ describe('computePairCellWidth', () => {
     expect(computePairCellWidth(400, 16, GAP, 0.5)).toBe(24)
     expect(computePairCellWidth(100, 6, GAP, 0.5)).toBeUndefined()
     expect(computePairCellWidth(1200, 0, GAP, 0.5)).toBeUndefined()
+  })
+})
+
+describe('computeTableCellWidth em tela estreita', () => {
+  it('usa a largura toda quando o gráfico vai para baixo da tabela', () => {
+    const width = STACK_BELOW_PX - 1
+    expect(computeTableCellWidth(width, 16, 0.5)).toBe((width - STICKY_COL_PX) / 16)
+  })
+  it('divide com o gráfico a partir do limite', () => {
+    expect(computeTableCellWidth(STACK_BELOW_PX, 8, 0.5)).toBe((STACK_BELOW_PX * 0.5 - DIVIDER_PX - STICKY_COL_PX) / 8)
   })
 })

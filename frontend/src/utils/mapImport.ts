@@ -1,5 +1,6 @@
 /** Regras da importação por tabela: o que o arquivo pode substituir no mapa carregado. */
-import type { MapModel, ParsedMapFile, TableId } from '@/types/map'
+import type { MapModel, ParsedMapFile, SettingsGroupId, TableId } from '@/types/map'
+import { GROUP_IDS, GROUP_NAMES } from './mapSettings'
 import { breakpointsEqual } from '@/types/correction'
 
 export const TABLE_IDS: TableId[] = ['ve', 'ignition', 'lambda']
@@ -17,8 +18,10 @@ export function loadedTables(map: MapModel | null): TableId[] {
 
 const names = (ids: TableId[]) => ids.map(id => TABLE_NAMES[id]).join(', ')
 
-/** O que se marca na janela: uma tabela ou os eixos RPM/MAP. */
-export type ImportItem = TableId | 'axes'
+/** O que se marca na janela: uma tabela, um grupo de ajustes ou os eixos RPM/MAP. */
+export type ImportItem = TableId | SettingsGroupId | 'axes'
+
+const isGroup = (item: ImportItem): item is SettingsGroupId => (GROUP_IDS as ImportItem[]).includes(item)
 
 const AXES_CODES = ['#I20', '#I21']
 const lineCode = (line: string) => line.trim().split(';')[0]?.trim()
@@ -60,7 +63,9 @@ export function planImport(current: MapModel | null, file: ParsedMapFile, select
   // Uma leitura da ECU não tem os outros parâmetros: o arquivo base carregado continua.
   const keepsBase = current !== null && file.source === 'ecu'
   const replacesAll = !keepsBase && kept.length === 0 && (takesAxes || sameGrid)
-  const chosen = current === null ? tables.length > 0 : selection.length > 0
+  // Ajustes não dependem dos eixos: sozinhos, não passam pelas regras de pontos.
+  const chosen = current === null ? tables.length > 0 : selection.some(item => !isGroup(item))
+  const groups = selection.filter(isGroup)
 
   let blocked: string | null = null
   let warning: string | null = null
@@ -76,7 +81,7 @@ export function planImport(current: MapModel | null, file: ParsedMapFile, select
       blocked = `${why} Falta ${source}: ${names(absent)}. Para usar estes dados, remova o mapa atual antes.`
     } else {
       required = [...(takesAxes ? [] : ['axes' as const]), ...kept]
-      blocked = `${why} Marque também: ${required.map(id => (id === 'axes' ? 'Eixos RPM e MAP' : TABLE_NAMES[id])).join(', ')}.`
+      blocked = `${why} Marque também: ${required.map(id => (id === 'axes' ? 'Eixos RPM e MAP' : isGroup(id) ? GROUP_NAMES[id] : TABLE_NAMES[id])).join(', ')}.`
     }
   } else if (!sameGrid && chosen) {
     const mixed = takesAxes ? kept : tables
@@ -93,7 +98,8 @@ export function planImport(current: MapModel | null, file: ParsedMapFile, select
     blocked,
     warning,
     required,
-    allowed: blocked === null && chosen && tables.every(id => file.tables[id] !== undefined),
+    allowed: blocked === null && (chosen || (current !== null && groups.length > 0))
+      && tables.every(id => file.tables[id] !== undefined) && groups.every(g => !!file.settings?.[g]),
   }
 }
 
@@ -104,7 +110,9 @@ export function importDialogView(
   selection: ImportItem[],
 ) {
   const plan = planImport(current, file, selection)
-  const available: ImportItem[] = ['axes', ...TABLE_IDS.filter(id => file.tables[id] !== undefined)]
+  const available: ImportItem[] = [
+    'axes', ...TABLE_IDS.filter(id => file.tables[id] !== undefined), ...GROUP_IDS.filter(g => file.settings?.[g]),
+  ]
   const sameGrid = current !== null && breakpointsEqual(
     { map: current.mapBreakpoints, rpm: current.rpmBreakpoints },
     { map: file.mapBreakpoints, rpm: file.rpmBreakpoints },
@@ -149,6 +157,15 @@ export function importDialogView(
         selected:  selection.includes(id),
         required:  plan.required.includes(id),
         status:    tableStatus(id),
+      })),
+      ...GROUP_IDS.map(g => ({
+        id:        g as ImportItem,
+        label:     GROUP_NAMES[g],
+        available: !!file.settings?.[g],
+        locked:    false,
+        selected:  selection.includes(g),
+        required:  false,
+        status:    !file.settings?.[g] ? 'Não está no arquivo' : selection.includes(g) ? 'Será importada' : 'Não será importada',
       })),
     ],
     blocked:    plan.blocked,

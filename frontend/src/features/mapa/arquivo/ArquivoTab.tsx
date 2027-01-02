@@ -5,7 +5,9 @@ import { SessionRestoringSpinner } from '@/components/guards/SessionRestoringSpi
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { Button } from '@/components/ui/Button'
 import { useConnectionStatus } from '@/hooks/useConnectionStatus'
-import { exportMapCsv, downloadCsv, isPartialBase } from '@/utils/mapExporter'
+import { exportMapCsv, downloadCsv, isPartialBase, unexportedGroups } from '@/utils/mapExporter'
+import { GROUP_IDS, GROUP_NAMES, invalidGroups } from '@/utils/mapSettings'
+import { toastError } from '@/store/toastStore'
 import { EcuReadButton } from '../EcuRead'
 import { CopyToEditButton, EcuWriteButtons } from '../MapActions'
 import { summarizeMap } from '@/utils/mapInfo'
@@ -30,6 +32,9 @@ export function ArquivoTab() {
   const editableMap         = useMapStore(s => s.editableMap)
   const editableIgnitionMap = useMapStore(s => s.editableIgnitionMap)
   const editableLambdaMap   = useMapStore(s => s.editableLambdaMap)
+  const fileSettings        = useMapStore(s => s.fileSettings)
+  const ecuSettings         = useMapStore(s => s.ecuSettings)
+  const editSettings        = useMapStore(s => s.editSettings)
   const isLoading           = useMapStore(s => s.isLoading)
   const readMapFile         = useMapStore(s => s.readMapFile)
   const importTables        = useMapStore(s => s.importTables)
@@ -37,13 +42,15 @@ export function ArquivoTab() {
   const connected           = useConnectionStatus().state === 'connected'
 
   const info = useMemo(
-    () => summarizeMap(fileMap, ecuMap, axes, editTables({ editableMap, editableIgnitionMap, editableLambdaMap })),
-    [fileMap, ecuMap, axes, editableMap, editableIgnitionMap, editableLambdaMap],
+    () => summarizeMap(fileMap, ecuMap, axes, editTables({ editableMap, editableIgnitionMap, editableLambdaMap }),
+      fileSettings, ecuSettings, editSettings),
+    [fileMap, ecuMap, axes, editableMap, editableIgnitionMap, editableLambdaMap, fileSettings, ecuSettings, editSettings],
   )
 
   if (isRestoring) return <SessionRestoringSpinner />
 
-  const hasMap = !!(fileMap || ecuMap || axes)
+  const hasMap = !!(fileMap || ecuMap || axes || fileSettings || ecuSettings)
+  const hasEdit = !!axes || GROUP_IDS.some(g => editSettings[g])
   const baseLines = fileMap?.rawLines ?? []
 
   async function requestLoad(file: File | undefined) {
@@ -63,14 +70,24 @@ export function ArquivoTab() {
   }
 
   function handleExport() {
+    const invalid = invalidGroups(editSettings)
+    if (invalid.length > 0) {
+      toastError(`Há campos inválidos em ${invalid.map(g => GROUP_NAMES[g]).join(', ')}. Nada foi exportado.`)
+      return
+    }
     if (isPartialBase(baseLines)) setPartialOpen(true)
     else exportCsv()
   }
 
   function exportCsv() {
     setPartialOpen(false)
-    if (!axes) return
-    const content = exportMapCsv(baseLines, axes, editableMap, editableIgnitionMap, editableLambdaMap)
+    if (!hasEdit) return
+    const ecuLines = ecuSettings?.lines ?? {}
+    const left = unexportedGroups(baseLines, editSettings, ecuLines)
+    if (left.length > 0) {
+      toastError(`Sem as linhas no arquivo nem lidas da ECU, não exportado: ${left.map(g => GROUP_NAMES[g]).join(', ')}.`)
+    }
+    const content = exportMapCsv(baseLines, axes, editableMap, editableIgnitionMap, editableLambdaMap, editSettings, ecuLines)
     downloadCsv(content, `${(fileMap?.name ?? 'ECU').replace(/\.csv$/i, '')}_tuned.csv`)
   }
 
@@ -112,12 +129,12 @@ export function ArquivoTab() {
             <Button variant={hasMap ? 'secondary' : 'primary'} disabled={isLoading} onClick={() => fileRef.current?.click()}>
               {isLoading ? 'Importando…' : 'Importar mapa'}
             </Button>
-            {axes && <Button variant="secondary" onClick={handleExport}>Exportar mapa</Button>}
+            {hasEdit && <Button variant="secondary" onClick={handleExport}>Exportar mapa</Button>}
           </ActionGroup>
 
           <ActionGroup title="Copiar para a edição" hint="Substitui a edição, com confirmação">
-            <CopyToEditButton tables={TABLE_IDS} source={fileMap ? 'file' : null} label="Do arquivo" />
-            <CopyToEditButton tables={TABLE_IDS} source={ecuMap ? 'ecu' : null} label="Da ECU" />
+            <CopyToEditButton tables={TABLE_IDS} groups={GROUP_IDS} source={fileMap || fileSettings ? 'file' : null} label="Do arquivo" />
+            <CopyToEditButton tables={TABLE_IDS} groups={GROUP_IDS} source={ecuMap || ecuSettings ? 'ecu' : null} label="Da ECU" />
           </ActionGroup>
 
           <ActionGroup
@@ -125,8 +142,8 @@ export function ArquivoTab() {
             hint={connected ? 'Conectada' : 'Desconectada'}
             note={connected ? null : 'Conecte na tela ECU para ler ou gravar.'}
           >
-            <div className="col-span-full grid"><EcuReadButton tables={TABLE_IDS} label="Ler tudo da ECU" /></div>
-            <EcuWriteButtons withSave tables={TABLE_IDS} label="Gravar tudo na ECU" />
+            <div className="col-span-full grid"><EcuReadButton tables={TABLE_IDS} groups={GROUP_IDS} label="Ler tudo da ECU" /></div>
+            <EcuWriteButtons withSave tables={TABLE_IDS} groups={GROUP_IDS} label="Gravar tudo na ECU" />
           </ActionGroup>
 
           {hasMap && (

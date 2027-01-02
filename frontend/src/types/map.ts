@@ -13,6 +13,11 @@ export interface ParsedMapFile {
   tables:         Partial<Record<TableId, number[][]>> // só as tabelas completas
   incomplete:     TableId[]
   rawLines:       string[]
+  settings?:      Partial<Record<SettingsGroupId, SettingsValues>>
+  /** Linhas `#X` inteiras, por código. */
+  settingsLines?: Record<string, number[]>
+  /** Grupos pedidos à ECU e não respondidos. */
+  incompleteSettings?: SettingsGroupId[]
   /** Ausente = arquivo. */
   source?:        'ecu'
 }
@@ -29,6 +34,18 @@ export interface MapModel {
 }
 
 export type Axes = Pick<MapModel, 'rpmBreakpoints' | 'mapBreakpoints'>
+
+export type SettingsGroupId = 'acceleration' | 'rpm'
+/** Campos de um grupo de ajustes, nas unidades do arquivo. */
+export type SettingsValues = Record<string, number>
+
+/** Ajustes de uma referência (ECU ou arquivo); não dependem dos eixos RPM/MAP. */
+export interface SettingsReference {
+  values:  Partial<Record<SettingsGroupId, SettingsValues>>
+  origins: Partial<Record<SettingsGroupId, TableOrigin>>
+  /** Linhas inteiras lidas da ECU, para exportar quando o arquivo base não as tem. */
+  lines:   Record<string, number[]>
+}
 
 export type ReferenceSource = 'file' | 'ecu'
 

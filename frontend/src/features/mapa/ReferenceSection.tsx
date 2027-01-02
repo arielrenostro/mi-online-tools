@@ -1,16 +1,9 @@
 import MapWithChart from '@/components/MapWithChart'
-import { EcuReadButton } from './EcuRead'
-import { SourceToggle } from './MapActions'
-import { useMapStore } from '@/store/mapStore'
 import { useUIStore } from '@/store/uiStore'
 import type { Selection } from '@/utils/mapEditOps'
-import { SOURCE_NAMES } from '@/utils/mapReference'
-import type { MapModel, ReferenceSource, TableId } from '@/types/map'
+import type { MapModel, TableId } from '@/types/map'
 
 interface Props {
-  table:       TableId
-  /** A referência em exibição; `null` = nenhuma tem a tabela. */
-  source:      ReferenceSource | null
   map:         MapModel | null
   /** Valores já na escala de exibição. */
   cells:       number[][] | null
@@ -25,22 +18,12 @@ interface Props {
   onKeyDelegate?:     (e: React.KeyboardEvent) => void
 }
 
-function originText(map: MapModel, table: TableId): string {
-  const origin = map.origins[table]
-  if (!origin) return ''
-  const at = origin.kind === 'ecu' ? origin.readAt : origin.importedAt
-  const from = origin.kind === 'ecu' ? SOURCE_NAMES.ecu : origin.fileName
-  return `${from} · ${new Date(at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}`
-}
-
 /** Somente leitura: o mapa da ECU ou o do arquivo, à escolha. */
 export default function ReferenceSection({
-  table, source, map, cells, otherAxes, forceOpen, valueLabel, formatValue, selection, onSelectionChange, onKeyDelegate,
+  map, cells, otherAxes, forceOpen, valueLabel, formatValue, selection, onSelectionChange, onKeyDelegate,
 }: Props) {
   const collapsed    = useUIStore(s => s.referenceCollapsed) && !forceOpen
   const setCollapsed = useUIStore(s => s.setReferenceCollapsed)
-  const fileMap      = useMapStore(s => s.fileMap)
-  const ecuMap       = useMapStore(s => s.ecuMap)
 
   return (
     <section className="px-5 pb-3">
@@ -53,20 +36,9 @@ export default function ReferenceSection({
           <svg className={`w-3 h-3 transition-transform ${collapsed ? '' : 'rotate-90'}`} fill="currentColor" viewBox="0 0 20 20">
             <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
           </svg>
-          Referência
+          Comparar com a referência
         </button>
-        <div className="ml-auto"><EcuReadButton tables={[table]} /></div>
       </div>
-
-      {!collapsed && (
-        <div className="mb-2 flex flex-wrap items-center gap-3">
-          <SourceToggle
-            selected={source}
-            available={{ ecu: !!ecuMap && hasTable(ecuMap, table), file: !!fileMap && hasTable(fileMap, table) }}
-          />
-          {map && <span className="text-xs text-gray-500 break-all">{originText(map, table)}</span>}
-        </div>
-      )}
 
       {!collapsed && !cells && (
         <p className="text-sm text-gray-500">Nenhuma referência desta tabela: importe um arquivo na aba Geral ou leia da ECU.</p>
@@ -94,8 +66,4 @@ export default function ReferenceSection({
       )}
     </section>
   )
-}
-
-function hasTable(map: MapModel, table: TableId): boolean {
-  return { ve: map.cells, ignition: map.ignitionCells, lambda: map.lambdaCells }[table] !== null
 }

@@ -31,7 +31,7 @@ visible across every route, except in immersive mode (see `app-shell`).
   default `#/mapa/ve`)
 
 ### Requirement: Map prerequisite guard
-The Eficiência Volumétrica, Ignition and Lambda routes under Mapa SHALL each require their own table
+The Eficiência Volumétrica, Ignição and Lambda routes under Mapa SHALL each require their own table
 in the edit or in a reference; without it they SHALL render a notice with a link to the Arquivo tab
 instead of their content. The Arquivo tab (`/mapa/arquivo`) SHALL NOT have this requirement, and the
 Mapa tab bar SHALL remain visible regardless of what is loaded.
@@ -151,3 +151,11 @@ the link to the Arquivo tab.
 #### Scenario: Reading from the notice
 - **WHEN** the user opens `/mapa/ignition` without the table and taps "Ler da ECU"
 - **THEN** the axes and ignition lines are read and the tab shows the table, with no navigation
+
+### Requirement: Settings tabs prerequisite
+`/mapa/aceleracao` and `/mapa/rotacao` SHALL require their group in the edit or in a reference;
+without it they SHALL render a notice with a link to the Arquivo tab and "Ler da ECU".
+
+#### Scenario: Group not loaded
+- **WHEN** the user opens `/mapa/rotacao` without the group
+- **THEN** the notice offers the link and the reading, and the URL does not change

@@ -2,13 +2,13 @@
 import { useMemo, type ReactNode } from 'react'
 import ReferenceSection from './ReferenceSection'
 import EditableMapSection from './EditableMapSection'
-import { CopyToEditButton, EcuWriteButtons } from './MapActions'
+import { MapToolbar } from './MapToolbar'
 import { useMapSelection } from './useMapSelection'
 import { editTables, useMapStore } from '@/store/mapStore'
 import { useUIStore } from '@/store/uiStore'
 import { tableCells } from '@/utils/mapImport'
 import { referenceSource, sameAxes } from '@/utils/mapReference'
-import type { TableId } from '@/types/map'
+import type { MapModel, TableId } from '@/types/map'
 
 type Selected = ReturnType<typeof useMapSelection>
 
@@ -59,10 +59,19 @@ export function MapTableTab({ table, scale = 1, valueLabel, formatValue = plain,
   const stored = (v: number) => Math.round(v * scale)
 
   return (
-    <div className="max-w-screen-2xl mx-auto py-4 space-y-4">
-      <ReferenceSection
-        table={table}
+    <div className="max-w-screen-2xl mx-auto">
+      <MapToolbar
+        tables={[table]}
         source={source}
+        available={{ ecu: hasTable(ecuMap, table), file: hasTable(fileMap, table) }}
+        origin={reference?.origins[table]}
+        canUndo={canUndo}
+        canRedo={canRedo}
+        onUndo={keys.undo}
+        onRedo={keys.redo}
+      />
+      <div className="py-4 space-y-4">
+      <ReferenceSection
         map={reference}
         cells={referenceCells}
         otherAxes={otherAxes}
@@ -75,13 +84,7 @@ export function MapTableTab({ table, scale = 1, valueLabel, formatValue = plain,
       />
 
       <section>
-        <div className="mb-2 flex flex-wrap items-center gap-3 px-5">
-          <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Mapa em edição</h2>
-          <div className="ml-auto flex flex-wrap gap-2">
-            <CopyToEditButton tables={[table]} source={source} />
-            <EcuWriteButtons tables={[table]} />
-          </div>
-        </div>
+        <h2 className="mb-2 px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider">Mapa em edição</h2>
         {cells && axes ? (
           <EditableMapSection
             valueLabel={valueLabel}
@@ -93,10 +96,6 @@ export function MapTableTab({ table, scale = 1, valueLabel, formatValue = plain,
             onBulkChange={changes => keys.bulk(changes.map(c => ({ ...c, value: stored(c.value) })))}
             formatValue={formatValue}
             formatTitleValue={formatTitleValue}
-            onUndo={keys.undo}
-            onRedo={keys.redo}
-            canUndo={canUndo}
-            canRedo={canRedo}
             selection={selection}
             onSelectionChange={setSelection}
             keyHandlerRef={editKeyRef}
@@ -109,6 +108,9 @@ export function MapTableTab({ table, scale = 1, valueLabel, formatValue = plain,
       </section>
 
       {children?.(selected)}
+      </div>
     </div>
   )
 }
+
+const hasTable = (map: MapModel | null, table: TableId) => !!map && tableCells(map, table) !== null

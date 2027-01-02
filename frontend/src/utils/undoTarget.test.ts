@@ -18,3 +18,10 @@ describe('undoTargetForPath', () => {
     expect(undoTargetForPath('/')).toBeNull()
   })
 })
+
+describe('atalhos nas abas de ajustes', () => {
+  it('apontam para o grupo da aba', () => {
+    expect(undoTargetForPath('/mapa/aceleracao')).toBe('acceleration')
+    expect(undoTargetForPath('/mapa/rotacao')).toBe('rpm')
+  })
+})

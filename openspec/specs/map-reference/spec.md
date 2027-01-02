@@ -24,14 +24,14 @@ being edited is the loaded map used by corrections, export and writing.
 - **THEN** the file reference and the edit get the imported tables and axes
 
 ### Requirement: Reference section
-The VE, Ignition and Lambda tabs SHALL show a collapsible, read-only "Referência" section with an
-"ECU" and an "Arquivo" choice. The choice and the label with the reference's origin and time SHALL be
-inside the section, hidden while it is collapsed. A choice SHALL be enabled only when that source has
-the tab's table, and the chosen source SHALL be remembered.
+The VE, Ignição and Lambda tabs SHALL show a collapsible, read-only "Comparar com a referência"
+section. The "ECU" and "Arquivo" choice and the reference's origin and time SHALL be in the map
+toolbar (see `mapa-layout`). A choice SHALL be enabled only when that source has the tab's table, and
+the chosen source SHALL be remembered.
 
 #### Scenario: Collapsed section
 - **WHEN** the section is collapsed
-- **THEN** neither the choice nor the origin label is shown
+- **THEN** the reference table and chart are hidden and the choice and origin are still in the toolbar
 
 #### Scenario: Only one source
 - **WHEN** VE was imported and never read
@@ -66,15 +66,16 @@ are removed.
 
 ### Requirement: Read and copy from the ECU screen
 The ECU screen SHALL offer "Copiar tudo para edição", enabled only while the Master is streaming.
-After a confirmation it reads the axes and the three tables, updates the ECU reference and replaces
-the edit with them.
+After a confirmation it reads the axes, the three tables and the settings lines, updates the ECU
+reference and replaces the edit with them.
 
 #### Scenario: Complete reading
 - **WHEN** the user confirms and every line is answered
-- **THEN** the edit and the ECU reference hold the ECU axes and tables, without leaving the screen
+- **THEN** the edit and the ECU reference hold the ECU axes, tables and settings, without leaving the
+  screen
 
 #### Scenario: Incomplete reading
-- **WHEN** a table is not answered
+- **WHEN** a table or a settings group is not answered
 - **THEN** the edit does not change and the user is told
 
 #### Scenario: Cancelling

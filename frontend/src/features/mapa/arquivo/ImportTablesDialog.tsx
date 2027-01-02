@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Icon, type IconName } from '@/components/ui/Icon'
 import { importDialogView, type ImportItem } from '@/utils/mapImport'
+import { GROUP_IDS } from '@/utils/mapSettings'
 import type { MapModel, ParsedMapFile, TableId } from '@/types/map'
 
 interface Props {
@@ -11,7 +12,7 @@ interface Props {
   onConfirm: (selection: ImportItem[]) => void
 }
 
-const ITEM_ICONS: Record<ImportItem, IconName> = { axes: 'axes', ve: 'drop', ignition: 'spark', lambda: 'lambda' }
+const ITEM_ICONS: Record<ImportItem, IconName> = { axes: 'axes', ve: 'drop', ignition: 'spark', lambda: 'lambda', acceleration: 'chart', rpm: 'gauge' }
 
 function Notice({ tone, icon, children }: { tone: 'danger' | 'warning'; icon: IconName; children: string }) {
   return (
@@ -24,7 +25,9 @@ function Notice({ tone, icon, children }: { tone: 'danger' | 'warning'; icon: Ic
 
 /** Escolha do que entra do arquivo (eixos e tabelas); nada muda antes de "Importar". */
 export function ImportTablesDialog({ file, current, onClose, onConfirm }: Props) {
-  const [selection, setSelection] = useState<ImportItem[]>(() => ['axes', ...(Object.keys(file.tables) as TableId[])])
+  const [selection, setSelection] = useState<ImportItem[]>(() => [
+    'axes', ...(Object.keys(file.tables) as TableId[]), ...GROUP_IDS.filter(g => file.settings?.[g]),
+  ])
   const view = importDialogView(current, file, selection)
   const title = 'Importar mapa'
 

@@ -1,4 +1,5 @@
-import type { Axes, MapModel, TableId } from '@/types/map'
+import type { Axes, MapModel, SettingsGroupId, SettingsReference, TableId } from '@/types/map'
+import { GROUP_IDS, type EditSettings } from '@/utils/mapSettings'
 import { TABLE_IDS, tableCells } from '@/utils/mapImport'
 import type { EditTables } from '@/utils/mapReference'
 
@@ -13,10 +14,24 @@ export interface MapInfo {
   /** Grade da edição; `null` quando nada está em edição. */
   grid: { rpmCount: number; mapCount: number; rpmMin: number; rpmMax: number; mapMin: number; mapMax: number } | null
   tables: Record<TableId, TableInfo>
+  groups: Record<SettingsGroupId, TableInfo>
 }
 
 /** Resumo da aba Geral; faixas via min/max, sem depender da ordem dos breakpoints. */
-export function summarizeMap(fileMap: MapModel | null, ecuMap: MapModel | null, axes: Axes | null, edit: EditTables): MapInfo {
+export function summarizeMap(
+  fileMap: MapModel | null, ecuMap: MapModel | null, axes: Axes | null, edit: EditTables,
+  fileSettings: SettingsReference | null = null, ecuSettings: SettingsReference | null = null,
+  editSettings: EditSettings = {},
+): MapInfo {
+  const group = (id: SettingsGroupId): TableInfo => {
+    const file = fileSettings?.origins[id]
+    const ecu = ecuSettings?.origins[id]
+    return {
+      file:    file?.kind === 'file' ? { fileName: file.fileName, at: file.importedAt } : null,
+      ecu:     ecu?.kind === 'ecu' ? { at: ecu.readAt } : null,
+      editing: !!editSettings[id],
+    }
+  }
   const table = (id: TableId): TableInfo => {
     const origin = (map: MapModel | null) => (map && tableCells(map, id) ? map.origins[id] : undefined)
     const file = origin(fileMap)
@@ -37,6 +52,7 @@ export function summarizeMap(fileMap: MapModel | null, ecuMap: MapModel | null, 
       mapMax:   Math.max(...axes.mapBreakpoints),
     },
     tables: Object.fromEntries(TABLE_IDS.map(id => [id, table(id)])) as MapInfo['tables'],
+    groups: Object.fromEntries(GROUP_IDS.map(id => [id, group(id)])) as MapInfo['groups'],
   }
 }
 

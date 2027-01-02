@@ -2,7 +2,7 @@ import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
 import HeatmapTable, { type ColorScale } from '@/components/HeatmapTable'
 import MapChart from '@/components/MapChart'
 import type { Selection } from '@/utils/mapEditOps'
-import { readMapChartRatio, computeTableCellWidth, MAP_CHART_RATIO_KEY, RATIO_MIN, RATIO_MAX } from '@/utils/mapTableWidth'
+import { readMapChartRatio, computeTableCellWidth, STACK_BELOW_PX, MAP_CHART_RATIO_KEY, RATIO_MIN, RATIO_MAX } from '@/utils/mapTableWidth'
 
 interface MapWithChartProps {
   cells:          (number | boolean | null)[][]
@@ -18,10 +18,6 @@ interface MapWithChartProps {
   cellTitle?:     (row: number, col: number) => string | undefined
   chartHeight?:   number
   valueLabel?:    string
-  onUndo?:        () => void
-  onRedo?:        () => void
-  canUndo?:       boolean
-  canRedo?:       boolean
   /** Selection shared with the other tables of the grid; the chart mirrors it and feeds it. */
   /** Optional: without it the table and chart keep a private selection. */
   selection?:         Selection
@@ -43,10 +39,6 @@ export default function MapWithChart({
   cellTitle,
   chartHeight,
   valueLabel,
-  onUndo,
-  onRedo,
-  canUndo,
-  canRedo,
   selection: sharedSelection,
   onSelectionChange: onSharedSelectionChange,
   onKeyDelegate,
@@ -123,6 +115,7 @@ export default function MapWithChart({
     window.addEventListener('mouseup',   onUp)
   }
 
+  const stacked = containerWidth > 0 && containerWidth < STACK_BELOW_PX
   const tablePercent = (1 - chartRatio) * 100
   const chartPercent = chartRatio * 100
 
@@ -131,10 +124,10 @@ export default function MapWithChart({
     : undefined
 
   return (
-    <div ref={containerRef} data-map-grid-item className="flex items-start select-none">
+    <div ref={containerRef} data-map-grid-item className={`flex select-none ${stacked ? 'flex-col gap-3' : 'items-start'}`}>
       <div
-        style={{ flexBasis: `${tablePercent}%`, minWidth: 0 }}
-        className="overflow-hidden flex-shrink-0"
+        style={stacked ? undefined : { flexBasis: `${tablePercent}%`, minWidth: 0 }}
+        className={`overflow-hidden flex-shrink-0 ${stacked ? 'w-full' : ''}`}
       >
         <HeatmapTable
           cells={cells}
@@ -153,23 +146,19 @@ export default function MapWithChart({
           focusToken={focusToken}
           onKeyDelegate={onKeyDelegate}
           keyHandlerRef={keyHandlerRef}
-          onUndo={onUndo}
-          onRedo={onRedo}
-          canUndo={canUndo}
-          canRedo={canRedo}
         />
       </div>
 
-      <div
+      {!stacked && <div
         className="w-3 self-stretch cursor-col-resize flex-shrink-0 flex items-center justify-center group"
         onMouseDown={handleDragStart}
       >
         <div className="w-px h-10 rounded-full bg-gray-600 group-hover:bg-accent transition-colors" />
-      </div>
+      </div>}
 
       <div
-        style={{ flexBasis: `${chartPercent}%`, minWidth: '280px' }}
-        className="flex-shrink-0"
+        style={stacked ? undefined : { flexBasis: `${chartPercent}%`, minWidth: '280px' }}
+        className={`flex-shrink-0 ${stacked ? 'w-full' : ''}`}
       >
         <MapChart
           data={cells as number[][]}

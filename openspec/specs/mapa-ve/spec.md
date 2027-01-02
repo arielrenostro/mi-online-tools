@@ -35,9 +35,13 @@ Eficiência Volumétrica tab (see `heatmap-editing`).
   session
 
 #### Scenario: Resizable split
-- **WHEN** the user drags the handle between a table and its chart
+- **WHEN** the screen is wide and the user drags the handle between a table and its chart
 - **THEN** their relative widths adjust, remembered across the session, within a fixed minimum and
   maximum ratio
+
+#### Scenario: Narrow screen
+- **WHEN** the section is narrow
+- **THEN** the chart is below the table and there is no handle
 
 ### Requirement: Log-point overlay on the editable map
 When logs and a time selection define an analysis window, the editable map's chart SHALL overlay

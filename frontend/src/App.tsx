@@ -3,7 +3,9 @@ import { AppShell } from '@/components/shell/AppShell'
 import { UpdateDialog } from '@/components/UpdateDialog'
 import HomePage from '@/pages/HomePage'
 import MapaPage from '@/pages/MapaPage'
-import { RequireMap } from '@/components/guards/RequireMap'
+import { RequireMap, RequireSettings } from '@/components/guards/RequireMap'
+import { AccelerationTab } from '@/features/mapa/settings/AccelerationTab'
+import { RpmTab } from '@/features/mapa/settings/RpmTab'
 import { LastTabRedirect } from '@/components/LastTabRedirect'
 import { VETab } from '@/features/mapa/ve/VETab'
 import { IgnitionTab } from '@/features/mapa/ignition/IgnitionTab'
@@ -39,6 +41,8 @@ const router = createHashRouter([
           { path: 've',        element: <RequireMap table="ve"><VETab /></RequireMap> },
           { path: 'ignition',  element: <RequireMap table="ignition"><IgnitionTab /></RequireMap> },
           { path: 'lambda',    element: <RequireMap table="lambda"><LambdaTab /></RequireMap> },
+          { path: 'aceleracao', element: <RequireSettings group="acceleration"><AccelerationTab /></RequireSettings> },
+          { path: 'rotacao',    element: <RequireSettings group="rpm"><RpmTab /></RequireSettings> },
         ],
       },
 

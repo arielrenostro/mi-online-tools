@@ -16,10 +16,6 @@ interface Props {
   formatValue?:   (v: number | boolean | null) => string
   /** Formato dos valores no hover (original/atual); padrão: o mesmo da tabela. */
   formatTitleValue?: (v: number) => string
-  onUndo?:        () => void
-  onRedo?:        () => void
-  canUndo?:       boolean
-  canRedo?:       boolean
   selection?:         Selection
   onSelectionChange?: (selection: Selection) => void
   keyHandlerRef?:    { current: ((e: React.KeyboardEvent) => void) | null }
@@ -28,7 +24,6 @@ interface Props {
 export default function EditableMapSection({
   cells, referenceCells, rpmBreakpoints, mapBreakpoints,
   onCellChange, onBulkChange, formatValue, formatTitleValue,
-  onUndo, onRedo, canUndo, canRedo,
   selection, onSelectionChange, keyHandlerRef, valueLabel,
 }: Props) {
   const modifiedCells = useMemo<Set<string>>(() => {
@@ -67,10 +62,6 @@ export default function EditableMapSection({
         modifiedCells={modifiedCells}
         formatValue={fmt}
         cellTitle={cellTitle}
-        onUndo={onUndo}
-        onRedo={onRedo}
-        canUndo={canUndo}
-        canRedo={canRedo}
         selection={selection}
         onSelectionChange={onSelectionChange}
         keyHandlerRef={keyHandlerRef}

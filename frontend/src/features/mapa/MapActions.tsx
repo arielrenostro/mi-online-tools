@@ -8,7 +8,8 @@ import { editTables, useMapStore } from '@/store/mapStore'
 import { useUIStore } from '@/store/uiStore'
 import { TABLE_NAMES } from '@/utils/mapImport'
 import { copyMessage, planCopy, SOURCE_NAMES } from '@/utils/mapReference'
-import type { ReferenceSource, TableId } from '@/types/map'
+import { GROUP_NAMES } from '@/utils/mapSettings'
+import type { ReferenceSource, SettingsGroupId, TableId } from '@/types/map'
 
 export function SourceToggle({ selected, available }: {
   selected: ReferenceSource | null
@@ -35,23 +36,30 @@ export function SourceToggle({ selected, available }: {
   )
 }
 
-export function CopyToEditButton({ tables, source, label = 'Copiar referência' }: {
-  tables: TableId[]; source: ReferenceSource | null; label?: string
+export function CopyToEditButton({ tables, groups = [], source, label = 'Copiar referência' }: {
+  tables: TableId[]; groups?: SettingsGroupId[]; source: ReferenceSource | null; label?: string
 }) {
   const [open, setOpen] = useState(false)
   const state = useMapStore()
   const ref = source === 'file' ? state.fileMap : source === 'ecu' ? state.ecuMap : null
-  const plan = ref && planCopy(state.axes, editTables(state), ref, tables)
+  const settings = source === 'file' ? state.fileSettings : source === 'ecu' ? state.ecuSettings : null
+  const copied = groups.filter(g => settings?.values[g])
+  const plan = (ref && planCopy(state.axes, editTables(state), ref, tables))
+    || { tables: [], changesAxes: false, resizes: false, moved: [], removed: [] }
+  const something = plan.tables.length > 0 || copied.length > 0
 
   return (
     <>
-      <Button variant="secondary" disabled={!plan || plan.tables.length === 0} onClick={() => setOpen(true)}>{label}</Button>
+      <Button variant="secondary" disabled={!something} onClick={() => setOpen(true)}>
+        {/* No celular o nome encurta para a barra caber. */}
+        {label === 'Copiar referência' ? <span>Copiar<span className="hidden sm:inline"> referência</span></span> : label}
+      </Button>
       <ConfirmDialog
-        open={open && !!plan}
+        open={open && something}
         onClose={() => setOpen(false)}
-        onConfirm={() => { setOpen(false); if (source) void state.copyToEdit(source, tables) }}
+        onConfirm={() => { setOpen(false); if (source) void state.copyToEdit(source, tables, groups) }}
         title={label === 'Copiar referência' ? 'Copiar referência?' : 'Copiar para edição?'}
-        message={plan && source ? copyMessage(plan, source) : ''}
+        message={source && something ? copyMessage(plan, source, copied) : ''}
         confirmLabel="Copiar"
         variant="default"
       />
@@ -59,8 +67,9 @@ export function CopyToEditButton({ tables, source, label = 'Copiar referência' 
   )
 }
 
-export function EcuWriteButtons({ tables, label = 'Gravar na ECU', withSave = false }: {
+export function EcuWriteButtons({ tables, groups = [], label = 'Gravar na ECU', withSave = false }: {
   tables: TableId[]
+  groups?: SettingsGroupId[]
   label?: string
   /** "Salvar na memória" só aparece na aba Geral. */
   withSave?: boolean
@@ -71,12 +80,18 @@ export function EcuWriteButtons({ tables, label = 'Gravar na ECU', withSave = fa
   const connected = useConnectionStatus().state === 'connected'
   const state = useMapStore()
   const edited = tables.filter(id => editTables(state)[id])
+  const editedGroups = groups.filter(g => state.editSettings[g])
   const busy = progress !== null || saving
   const names = edited.map(id => TABLE_NAMES[id]).join(', ')
+  const groupNames = editedGroups.map(g => GROUP_NAMES[g]).join(', ')
+  const message = [
+    edited.length > 0 ? `${names} e os eixos RPM/MAP em edição serão gravados na RAM da ECU. Os eixos valem para todas as tabelas da ECU.` : '',
+    editedGroups.length > 0 ? `Os ajustes de ${groupNames} serão gravados na RAM da ECU. O app lê as linhas antes e mantém os outros parâmetros.` : '',
+  ].filter(Boolean).join(' ')
 
   return (
     <>
-      <Button disabled={!connected || busy || edited.length === 0} onClick={() => setConfirm('write')}>
+      <Button disabled={!connected || busy || edited.length + editedGroups.length === 0} onClick={() => setConfirm('write')}>
         {progress ? `Gravando… ${progress.done}/${progress.total}` : label}
       </Button>
       {withSave && (
@@ -87,9 +102,9 @@ export function EcuWriteButtons({ tables, label = 'Gravar na ECU', withSave = fa
       <ConfirmDialog
         open={confirm === 'write'}
         onClose={() => setConfirm(null)}
-        onConfirm={() => { setConfirm(null); void useEcuWriteStore.getState().write(tables) }}
+        onConfirm={() => { setConfirm(null); void useEcuWriteStore.getState().write(tables, groups) }}
         title="Gravar na ECU?"
-        message={`${names} e os eixos RPM/MAP em edição serão gravados na RAM da ECU. Os eixos valem para todas as tabelas da ECU.`}
+        message={message}
         confirmLabel="Gravar"
         variant="default"
       />

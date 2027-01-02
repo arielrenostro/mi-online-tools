@@ -2,6 +2,8 @@
 import type { Axes, TableId } from '@/types/map'
 import type { Ask } from './exchange'
 import type { Progress } from './readMap'
+import { commitSettings, prepareSettings, settingsSteps, type SettingsWriteResult } from './writeSettings'
+import type { EditSettings } from '@/utils/mapSettings'
 
 const LETTERS: Record<TableId, string> = { ve: 'F', ignition: 'I', lambda: 'A' }
 export const WRITE_SIZE = 16
@@ -10,6 +12,8 @@ export interface WriteRequest {
   axes:   Axes
   /** Linhas na ordem interna: maior MAP primeiro. */
   tables: Partial<Record<TableId, number[][]>>
+  /** Ajustes a gravar junto; as linhas deles são conferidas antes de qualquer escrita. */
+  settings?: EditSettings
 }
 
 export interface WriteResult {
@@ -19,6 +23,7 @@ export interface WriteResult {
   rows: Partial<Record<TableId, Map<number, number[]>>>
   /** Comandos sem confirmação (`#F03`…). */
   failed: string[]
+  settings?: SettingsWriteResult
 }
 
 export const fitsEcu = ({ rpmBreakpoints, mapBreakpoints }: Axes) =>
@@ -29,15 +34,17 @@ function echoes(line: string | null, values: number[]): boolean {
   return line?.split(';').slice(1).filter(Boolean).map(Number).join() === values.join()
 }
 
-export async function writeMap(ask: Ask, { axes, tables }: WriteRequest, onProgress: Progress): Promise<WriteResult> {
+export async function writeMap(ask: Ask, { axes, tables, settings = {} }: WriteRequest, onProgress: Progress): Promise<WriteResult> {
   const ids = Object.keys(tables) as TableId[]
-  const total = 2 + ids.length * WRITE_SIZE
+  const total = 2 + ids.length * WRITE_SIZE + settingsSteps(settings)
   let done = 0
+  const step = () => onProgress(++done, total)
+  const plan = await prepareSettings(ask, settings, step)
   const result: WriteResult = { axes: false, rows: {}, failed: [] }
 
   const write = async (code: string, values: number[]) => {
     const ok = echoes(await ask(`${code};${values.join(';')}`), values)
-    onProgress(++done, total)
+    step()
     if (!ok) result.failed.push(code)
     return ok
   }
@@ -57,6 +64,7 @@ export async function writeMap(ask: Ask, { axes, tables }: WriteRequest, onProgr
       if (await write(`#${LETTERS[id]}${String(line).padStart(2, '0')}`, cells[row])) rows.set(row, cells[row])
     }
   }
+  if (plan.length > 0) result.settings = await commitSettings(ask, plan, step)
   return result
 }
 

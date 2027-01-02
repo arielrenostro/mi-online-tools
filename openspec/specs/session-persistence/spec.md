@@ -330,3 +330,16 @@ with its three tables attributed to the saved file, keeping every edit and witho
 - **WHEN** the app starts after the update with a saved map holding file and ECU tables
 - **THEN** file tables are in the file reference, ECU tables in the ECU reference and every edited
   value and axis is in the edit
+
+### Requirement: Settings persist
+A reload SHALL restore the settings groups of both references and of the edit. For a map saved before
+this feature, the file reference SHALL get the groups from its saved base file, and the edit SHALL get
+none until the user copies them.
+
+#### Scenario: Reload with edits
+- **WHEN** the user edits Shift Light and reloads
+- **THEN** the edited value is there
+
+#### Scenario: Map saved before settings
+- **WHEN** the app starts after the update with a saved map imported from a complete file
+- **THEN** both groups appear in the file reference and not in the edit

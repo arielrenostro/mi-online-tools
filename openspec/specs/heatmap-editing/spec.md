@@ -2,7 +2,7 @@
 
 ## Purpose
 Defines the shared interaction contract for editing an N×M ECU map table (selection, keyboard
-navigation, inline and bulk editing, clipboard, undo/redo) that the Eficiência Volumétrica, Ignition, and Lambda tabs of
+navigation, inline and bulk editing, clipboard, undo/redo) that the Eficiência Volumétrica, Ignição, and Lambda tabs of
 Mapa all build on, so that editing feels identical across all three.
 
 ## Requirements
@@ -195,11 +195,11 @@ keyboard shortcuts SHALL act only on the editable table of the tab currently bei
 - **THEN** the undo/redo shortcuts do not affect the table
 
 #### Scenario: Each table keeps its own history
-- **WHEN** the user edits one map table (e.g. VE) and then switches to another (e.g. Ignition)
+- **WHEN** the user edits one map table (e.g. VE) and then switches to another (e.g. Ignição)
 - **THEN** undo/redo on each table only affects that table's own history
 
 #### Scenario: Shortcuts follow the active tab
-- **WHEN** the user presses Ctrl/Cmd+Z (or Ctrl/Cmd+Y, Ctrl/Cmd+Shift+Z) on the Eficiência Volumétrica, Ignition or
+- **WHEN** the user presses Ctrl/Cmd+Z (or Ctrl/Cmd+Y, Ctrl/Cmd+Shift+Z) on the Eficiência Volumétrica, Ignição or
   Lambda tab
 - **THEN** only that tab's editable table is undone (or redone); the tables of the other tabs are
   not changed
@@ -408,7 +408,7 @@ the cell changed, there is no base for a percentage and the difference SHALL be 
 - **WHEN** the user edits a cell, then undoes the edit
 - **THEN** the tooltip shows the new current value after the edit and the original again after the undo
 
-#### Scenario: Ignition and Lambda tables
+#### Scenario: Ignição and Lambda tables
 - **WHEN** the user hovers a cell in the Ignição or Lambda editable table
 - **THEN** the same three lines appear, with the Lambda values shown with three decimals
 

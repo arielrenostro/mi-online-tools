@@ -1,0 +1,79 @@
+# map-settings Specification
+
+## Purpose
+
+Defines the loose settings of the map (acceleration enrichment and RPM control) that share `#X` lines
+with other ECU parameters: their fields, references, edit and validation.
+
+## Requirements
+
+### Requirement: Fields and their places
+The app SHALL map the settings to the file lines as below and SHALL treat every other position of
+those lines as not its own.
+
+| Field | Line, position | Unit | Displayed value |
+|---|---|---|---|
+| dTPS Const. | `#X05`, 9 | us x dTPS | file |
+| dTPS Gatilho | `#X05`, 10 | ‰/s | file |
+| Rápida × RPM, start and end | `#X05`, 11 and 12 | RPM | file |
+| Rápida × Ângulo TPS, start and end | `#X05`, 13 and 14 | % | file ÷ 10 |
+| dTPS Adic. Max. | `#X05`, 15 | us | file × 20 |
+| Shift Light | `#X02`, 7 | RPM | file |
+| RPM Máximo | `#X02`, 8 | RPM | file |
+| Hister. Max. RPM | `#X02`, 9 | RPM | file |
+| Nº Pulsos por Ciclo | `#X02`, 14 | none | file |
+| dTPS Kick | `#X02`, 15 | % | file ÷ 10 |
+| Nº Pulsos Kick | `#X02`, 16 | none | file |
+| Rotação na Lenta | `#X01`, 1 to 8 | RPM | file |
+| CLT of the idle table | `#X01`, 9 to 16 | °C | file − 273 |
+
+Acceleration is the `#X05` fields plus the three kick fields; RPM control is the other rows.
+
+#### Scenario: Sample map
+- **WHEN** the file has `#X05;281;3266;20;300;281;3265;20;250;140;4;1500;5000;50;400;100;0`
+- **THEN** dTPS Const. is 140 us x dTPS, dTPS Gatilho 4 ‰/s, the RPM ramp 1500 to 5000, the TPS ramp
+  5 to 40 % and dTPS Adic. Max. 2000 us
+
+#### Scenario: Step of the maximum
+- **WHEN** the user types 2030 us in dTPS Adic. Max.
+- **THEN** the field becomes 2020
+
+### Requirement: A group needs whole lines
+A settings group SHALL exist in a source only when every line it uses is there with exactly 16
+integers. The app SHALL NOT fill a missing line or value.
+
+#### Scenario: File without X05
+- **WHEN** the imported file has no `#X05` line
+- **THEN** acceleration is not offered by that file and RPM control still is
+
+### Requirement: References and edit
+Each group SHALL have an ECU reference, a file reference and an edit with undo and redo, following the
+rules of `map-reference` for tables. Settings SHALL NOT depend on the RPM and MAP axes.
+
+#### Scenario: Reading over an edit
+- **WHEN** RPM control has edits and is read from the ECU
+- **THEN** only the ECU reference changes
+
+#### Scenario: Axes change
+- **WHEN** the ECU reference is discarded for a table because the axes changed
+- **THEN** its settings groups stay
+
+### Requirement: Field validation
+A field SHALL be marked on the field itself, with the reason, when its value is invalid: negative,
+above 100 % for a TPS percentage or dTPS Kick, a ramp start not below its end, or idle temperatures
+not strictly increasing. Invalid values SHALL block writing and exporting.
+
+#### Scenario: TPS above 100
+- **WHEN** the user types 120 as the end of the TPS ramp
+- **THEN** the field is marked and "Gravar na ECU" sends nothing, with a toast
+
+#### Scenario: Ramp inverted
+- **WHEN** the RPM ramp start is 5000 and the end is 1500
+- **THEN** both fields are marked
+
+### Requirement: Shift light warning
+A Shift Light at or above RPM Máximo SHALL be marked on the field and SHALL NOT block anything.
+
+#### Scenario: Shift light too high
+- **WHEN** Shift Light is 6500 and RPM Máximo is 6300
+- **THEN** the field shows a warning and writing is allowed

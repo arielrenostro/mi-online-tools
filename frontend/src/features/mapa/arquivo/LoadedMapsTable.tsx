@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react'
 import { sharedOrigin, type MapInfo } from '@/utils/mapInfo'
 import { TABLE_IDS, TABLE_NAMES } from '@/utils/mapImport'
+import { GROUP_IDS, GROUP_NAMES } from '@/utils/mapSettings'
 
 const when = (at: number) => new Date(at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 
@@ -25,7 +26,11 @@ function Mark({ has, label, detail }: { has: boolean; label: string; detail?: st
 }
 
 export function LoadedMapsTable({ info }: { info: MapInfo }) {
-  const { grid, tables } = info
+  const { grid, tables, groups } = info
+  const rows = [
+    ...TABLE_IDS.map(id => ({ id, name: TABLE_NAMES[id], t: tables[id] })),
+    ...GROUP_IDS.map(id => ({ id, name: GROUP_NAMES[id], t: groups[id] })),
+  ]
   const file = sharedOrigin(tables, 'file')
   const ecu  = sharedOrigin(tables, 'ecu')
 
@@ -46,11 +51,10 @@ export function LoadedMapsTable({ info }: { info: MapInfo }) {
         </tr>
       </thead>
       <tbody>
-        {TABLE_IDS.map(id => {
-          const t = tables[id]
+        {rows.map(({ id, name, t }) => {
           return (
             <tr key={id}>
-              <th scope="row" className={`${CELL} text-gray-400`}>{TABLE_NAMES[id]}</th>
+              <th scope="row" className={`${CELL} text-gray-400`}>{name}</th>
               <td className={CELL}>
                 <Mark has={!!t.file} label="no arquivo"
                   detail={file === 'mixed' && t.file ? `${t.file.fileName} · ${when(t.file.at)}` : null} />

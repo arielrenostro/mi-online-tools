@@ -3,6 +3,7 @@ import type { MapModel, TableId, TableOrigin } from '@/types/map'
 import { TABLE_IDS, tableCells } from '@/utils/mapImport'
 import { isPartialBase } from '@/utils/mapExporter'
 import { axesOf } from '@/utils/mapReference'
+import { groupsFromLines, linesFromCsv, mergeSettings } from '@/utils/mapSettings'
 import type { LegacyMapDBEntry, MapDBEntry } from './db'
 
 const CELLS_KEY = { ve: 'cells', ignition: 'ignitionCells', lambda: 'lambdaCells' } as const
@@ -19,8 +20,16 @@ function only(model: MapModel, kind: TableOrigin['kind']): MapModel | null {
   return keep.length > 0 ? next : null
 }
 
+/** Mapa salvo antes dos ajustes: a referência de arquivo os ganha do arquivo base; a edição, não. */
+function withSettings(entry: MapDBEntry): MapDBEntry {
+  const { fileMap } = entry
+  if (entry.fileSettings !== undefined || !fileMap) return entry
+  const origin = { kind: 'file' as const, fileName: fileMap.name, importedAt: entry.savedAt }
+  return { ...entry, fileSettings: mergeSettings(null, groupsFromLines(linesFromCsv(fileMap.rawLines)), origin) }
+}
+
 export function migrateMapEntry(entry: MapDBEntry | LegacyMapDBEntry): MapDBEntry {
-  if (!('originalModel' in entry)) return entry
+  if (!('originalModel' in entry)) return withSettings(entry)
   let model = entry.originalModel
   // Mapa salvo antes das origens: as três tabelas vieram do arquivo salvo.
   if (!model.origins) {
@@ -35,7 +44,7 @@ export function migrateMapEntry(entry: MapDBEntry | LegacyMapDBEntry): MapDBEntr
   }
   const ecu = only(model, 'ecu')
 
-  return {
+  return withSettings({
     fileMap,
     ecuMap: ecu && { ...ecu, name: 'ECU', rawLines: ecu.rawLines.filter(line => AXIS_LINE.test(line)) },
     axes: axesOf(model),
@@ -43,5 +52,5 @@ export function migrateMapEntry(entry: MapDBEntry | LegacyMapDBEntry): MapDBEntr
     editableIgnitionCells: entry.editableIgnitionCells ?? model.ignitionCells,
     editableLambdaCells:   entry.editableLambdaCells   ?? model.lambdaCells,
     savedAt: entry.savedAt,
-  }
+  })
 }

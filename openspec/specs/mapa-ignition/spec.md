@@ -7,12 +7,12 @@ reference values and charts.
 ## Requirements
 
 ### Requirement: Manual editing layout
-The Ignition tab SHALL present a read-only reference (see `map-reference`) and an editable map, each with
+The Ignição tab SHALL present a read-only reference (see `map-reference`) and an editable map, each with
 its chart, both following the `heatmap-editing` contract and sharing one selection, with no auto-tuning
 control.
 
 #### Scenario: No auto-tuning control
-- **WHEN** the Ignition tab is open
+- **WHEN** the Ignição tab is open
 - **THEN** no auto-tuning control is present; only manual editing and copying from the reference are
   available
 
@@ -22,15 +22,15 @@ control.
   as specified in `heatmap-editing`
 
 #### Scenario: Independent undo history
-- **WHEN** the user undoes an edit while on the Ignition tab
-- **THEN** only the Ignition table's own edit history is affected
+- **WHEN** the user undoes an edit while on the Ignição tab
+- **THEN** only the Ignição table's own edit history is affected
 
 #### Scenario: Shared selection
 - **WHEN** the user selects cells in the reference table or in either chart
 - **THEN** the same cells are selected in the editable table, and its shortcuts act on them
 
 ### Requirement: Values are raw integers with no scale conversion
-Ignition cell values SHALL be displayed, edited, and stored as plain integers within a 0–100 range,
+Ignição cell values SHALL be displayed, edited, and stored as plain integers within a 0–100 range,
 with no unit conversion.
 
 #### Scenario: Editing an ignition cell
@@ -45,10 +45,10 @@ Edited ignition values SHALL be included automatically in the exported map CSV (
 - **WHEN** the user has edited ignition cells and exports the map
 - **THEN** the exported CSV's ignition lines reflect the edited values
 
-### Requirement: Chart of the Ignition table
-The charts of the Ignition tab SHALL name their value axis after the table, and editing by dragging a
+### Requirement: Chart of the Ignição table
+The charts of the Ignição tab SHALL name their value axis after the table, and editing by dragging a
 point SHALL keep the precision of the displayed value.
 
 #### Scenario: Axis name
-- **WHEN** the Ignition tab is open
+- **WHEN** the Ignição tab is open
 - **THEN** the charts' value axis reads "Ignição"

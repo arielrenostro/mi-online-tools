@@ -1,7 +1,10 @@
 import { toastError } from './toastStore'
 import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
-import type { Axes, MapModel, ParsedMapFile, TableId } from '@/types/map'
+import type {
+  Axes, MapModel, ParsedMapFile, SettingsGroupId, SettingsReference, SettingsValues, TableId,
+} from '@/types/map'
+import { GROUP_IDS, mergeSettings, type EditSettings, type Lines } from '@/utils/mapSettings'
 import { parseMapClient }    from '@/parsers/mapParser'
 import * as mapPersistence   from '@/persistence/mapPersistence'
 import { debounce }          from '@/utils/debounce'
@@ -19,6 +22,13 @@ interface MapState {
   axes:    Axes | null
   isLoading: boolean
   lastError: string | null
+
+  /** Ajustes soltos: referências e edição, com desfazer por grupo. */
+  fileSettings:    SettingsReference | null
+  ecuSettings:     SettingsReference | null
+  editSettings:    EditSettings
+  settingsHistory: Partial<Record<SettingsGroupId, SettingsValues[]>>
+  settingsFuture:  Partial<Record<SettingsGroupId, SettingsValues[]>>
 
   editableMap: number[][] | null
   history:     number[][][]
@@ -46,7 +56,13 @@ interface MapActions {
   /** Uma leitura da ECU entra só na referência ECU. */
   applyReading(file: ParsedMapFile): Promise<void>
   /** Copia as tabelas de uma referência para a edição (um passo de desfazer por tabela). */
-  copyToEdit(source: 'file' | 'ecu', tables: TableId[]): Promise<void>
+  copyToEdit(source: 'file' | 'ecu', tables: TableId[], groups?: SettingsGroupId[]): Promise<void>
+  /** Um passo de desfazer por chamada. */
+  updateSettings(group: SettingsGroupId, patch: SettingsValues): void
+  undoSettings(group: SettingsGroupId): void
+  redoSettings(group: SettingsGroupId): void
+  /** Linhas `#X` confirmadas pela ECU. */
+  applyWrittenSettings(lines: Lines, values: EditSettings): Promise<void>
   /** O que a ECU confirmou de uma gravação passa a ser a referência ECU. */
   applyWritten(axes: Axes, rows: WrittenRows): Promise<void>
   updateCell(row: number, col: number, value: number): void
@@ -59,6 +75,9 @@ interface MapActions {
     editableCells:         number[][] | null
     editableIgnitionCells: number[][] | null
     editableLambdaCells:   number[][] | null
+    fileSettings?:         SettingsReference | null
+    ecuSettings?:          SettingsReference | null
+    editSettings?:         EditSettings
   }): void
   undo(): void
   redo(): void
@@ -80,6 +99,7 @@ const initial: MapState = {
   editableMap: null, history: [], future: [],
   editableIgnitionMap: null, historyIgnition: [], futureIgnition: [],
   editableLambdaMap:   null, historyLambda:   [], futureLambda:   [],
+  fileSettings: null, ecuSettings: null, editSettings: {}, settingsHistory: {}, settingsFuture: {},
 }
 
 const _saveVeDebounced = debounce(async (cells: number[][]) => {
@@ -94,6 +114,10 @@ const _saveLambdaDebounced = debounce(async (cells: number[][]) => {
   try { await mapPersistence.updateLambdaCells(cells) } catch { /* non-fatal */ }
 }, 300)
 
+const _saveSettingsDebounced = debounce(async (edit: EditSettings) => {
+  try { await mapPersistence.updateEditSettings(edit) } catch { /* non-fatal */ }
+}, 300)
+
 function snap(m: number[][]): number[][] { return m.map(r => [...r]) }
 
 /** Edições ainda na fila não podem cair por cima do que vai ser gravado agora. */
@@ -101,6 +125,7 @@ function cancelPendingSaves() {
   _saveVeDebounced.cancel()
   _saveIgnitionDebounced.cancel()
   _saveLambdaDebounced.cancel()
+  _saveSettingsDebounced.cancel()
 }
 
 function pushHistory(history: number[][][], current: number[][]): number[][][] {
@@ -132,6 +157,7 @@ export const useMapStore = create<MapState & MapActions>()(
       await mapPersistence.saveMap({
         fileMap: s.fileMap, ecuMap: s.ecuMap, axes: s.axes,
         editableCells: s.editableMap, editableIgnitionCells: s.editableIgnitionMap, editableLambdaCells: s.editableLambdaMap,
+        fileSettings: s.fileSettings, ecuSettings: s.ecuSettings, editSettings: s.editSettings,
       })
     } catch (err) {
       fail(err instanceof Error ? err.message : 'Não foi possível salvar o mapa.')
@@ -178,13 +204,52 @@ export const useMapStore = create<MapState & MapActions>()(
     keys.save(next)
   }
 
+  function setSettings(group: SettingsGroupId, values: SettingsValues, history: SettingsValues[], future: SettingsValues[]) {
+    const editSettings = { ...get().editSettings, [group]: values }
+    set({
+      editSettings,
+      settingsHistory: { ...get().settingsHistory, [group]: history },
+      settingsFuture:  { ...get().settingsFuture, [group]: future },
+    })
+    _saveSettingsDebounced(editSettings)
+  }
+
   return {
     ...initial,
+
+    updateSettings(group, patch) {
+      const current = get().editSettings[group]
+      if (!current || Object.entries(patch).every(([k, v]) => current[k] === v)) return
+      const history = [...(get().settingsHistory[group] ?? []), current].slice(-MAX_HISTORY)
+      setSettings(group, { ...current, ...patch }, history, [])
+    },
+
+    undoSettings(group) {
+      const current = get().editSettings[group]
+      const history = get().settingsHistory[group] ?? []
+      if (!current || history.length === 0) return
+      setSettings(group, history[history.length - 1], history.slice(0, -1), [current, ...(get().settingsFuture[group] ?? [])])
+    },
+
+    redoSettings(group) {
+      const current = get().editSettings[group]
+      const future = get().settingsFuture[group] ?? []
+      if (!current || future.length === 0) return
+      setSettings(group, future[0], [...(get().settingsHistory[group] ?? []), current], future.slice(1))
+    },
+
+    async applyWrittenSettings(lines, values) {
+      cancelPendingSaves()
+      set({ ecuSettings: mergeSettings(get().ecuSettings, values, { kind: 'ecu', readAt: Date.now() }, lines) })
+      await persist()
+    },
 
     async loadMap(file) {
       const parsed = await get().readMapFile(file)
       if (!parsed) return
-      await get().importTables(parsed, ['axes', ...(Object.keys(parsed.tables) as TableId[])])
+      await get().importTables(parsed, [
+        'axes', ...(Object.keys(parsed.tables) as TableId[]), ...GROUP_IDS.filter(g => parsed.settings?.[g]),
+      ])
       if (parsed.incomplete.length > 0) {
         const names = parsed.incomplete.map(id => TABLE_NAMES[id]).join(', ')
         fail(`Incompleta no arquivo e não carregada: ${names}.`)
@@ -219,23 +284,45 @@ export const useMapStore = create<MapState & MapActions>()(
         }
       }
       const editing = Object.keys(added).length > 0
-      set({ fileMap, lastError: null, ...added, ...(editing ? { axes } : {}) })
+      const imported: EditSettings = {}
+      for (const group of GROUP_IDS) {
+        if (selection.includes(group) && file.settings?.[group]) imported[group] = file.settings[group]
+      }
+      const fileSettings = mergeSettings(get().fileSettings, imported, { kind: 'file', fileName: file.name, importedAt: Date.now() })
+      const edit = get().editSettings
+      set({
+        fileMap, fileSettings, lastError: null, ...added, ...(editing ? { axes } : {}),
+        editSettings: { ...imported, ...edit },
+      })
       await persist()
     },
 
     async applyReading(file) {
       cancelPendingSaves()
-      set({ ecuMap: mergeReading(get().ecuMap, file, Date.now()) })
+      const now = Date.now()
+      set({
+        // Uma leitura só de ajustes não tem eixos nem tabelas.
+        ...(file.rpmBreakpoints.length > 0 ? { ecuMap: mergeReading(get().ecuMap, file, now) } : {}),
+        ecuSettings: mergeSettings(get().ecuSettings, file.settings ?? {}, { kind: 'ecu', readAt: now }, file.settingsLines),
+      })
       await persist()
     },
 
-    async copyToEdit(source, ids) {
+    async copyToEdit(source, ids, groups = []) {
       const state = get()
       const ref = source === 'file' ? state.fileMap : state.ecuMap
-      if (!ref) return
-      const plan = planCopy(state.axes, editTables(state), ref, ids)
-      if (plan.tables.length === 0) return
+      const settings = source === 'file' ? state.fileSettings : state.ecuSettings
+      const plan = ref && planCopy(state.axes, editTables(state), ref, ids)
+      const copied = groups.filter(g => settings?.values[g])
+      if (!plan?.tables.length && copied.length === 0) return
       cancelPendingSaves()
+      for (const group of copied) get().updateSettings(group, settings!.values[group]!)
+      const added = copied.filter(g => !get().editSettings[g])
+      if (added.length > 0) {
+        set({ editSettings: { ...get().editSettings, ...Object.fromEntries(added.map(g => [g, { ...settings!.values[g]! }])) } })
+      }
+      _saveSettingsDebounced.cancel()
+      if (!ref || !plan?.tables.length) { await persist(); return }
       const patch: Record<string, unknown> = { axes: axesOf(ref) }
       for (const id of plan.tables) {
         const keys = EDIT[id]
@@ -299,10 +386,11 @@ export const useMapStore = create<MapState & MapActions>()(
       await mapPersistence.clearMap()
     },
 
-    hydrate({ fileMap, ecuMap, axes, editableCells, editableIgnitionCells, editableLambdaCells }) {
+    hydrate({ fileMap, ecuMap, axes, editableCells, editableIgnitionCells, editableLambdaCells, fileSettings, ecuSettings, editSettings }) {
       set({
         ...initial,
         fileMap, ecuMap, axes,
+        fileSettings: fileSettings ?? null, ecuSettings: ecuSettings ?? null, editSettings: editSettings ?? {},
         editableMap:         editableCells,
         editableIgnitionMap: editableIgnitionCells,
         editableLambdaMap:   editableLambdaCells,
