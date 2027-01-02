@@ -367,7 +367,7 @@ always acting on the editable map.
 
 #### Scenario: Clicking a correction cell shows it on the map
 - **WHEN** the user clicks a cell in the Direct, Weighted, or Amostras heatmap
-- **THEN** the same cell is shown as selected in the editable map (and in the original map and the
+- **THEN** the same cell is shown as selected in the editable map (and in the reference map and the
   other correction heatmaps)
 
 #### Scenario: F2 from a correction heatmap

@@ -1,20 +1,20 @@
 # mapa-arquivo Specification
 
 ## Purpose
-The Arquivo tab of Mapa is the single place to manage the ECU map: load or replace it, export the
+The Geral tab of Mapa (called the Arquivo tab in these specs) is the single place to manage the ECU map: load or replace it, export the
 edited result, remove it, and see what is currently loaded. It works with or without a map, so it
 is also the entry point for starting a Mapa session from scratch.
 
 ## Requirements
 
 ### Requirement: Arquivo tab in Mapa
-The Mapa section SHALL provide an "Arquivo" tab, routed at `/mapa/arquivo`, listed before Eficiência Volumétrica, Ignition
+The Mapa section SHALL provide a tab labeled "Geral" (the Arquivo tab of these specs), routed at `/mapa/arquivo`, listed before Eficiência Volumétrica, Ignition
 and Lambda in the tab bar. The tab SHALL be reachable whether or not a map is loaded, and SHALL be
 the only place that offers import, replace, export and removal of the map.
 
 #### Scenario: Tab order
 - **WHEN** the user opens any Mapa route
-- **THEN** the tab bar lists Arquivo, Eficiência Volumétrica, Ignition and Lambda, in that order, and no separate
+- **THEN** the tab bar lists Geral, Eficiência Volumétrica, Ignition and Lambda, in that order, and no separate
   actions menu is present in the tab bar
 
 #### Scenario: Opening the tab without a map
@@ -27,6 +27,10 @@ the only place that offers import, replace, export and removal of the map.
 - **THEN** the app loads on the same route and, once session restore completes, the tab reflects
   the restored map (or the empty state if there is none)
 
+#### Scenario: Name in messages
+- **WHEN** another screen links to or mentions this tab
+- **THEN** it calls it "Geral"
+
 ### Requirement: Loading a map from the Arquivo tab
 With no map loaded, the Arquivo tab SHALL let the user load a map by choosing a `.csv` file through a
 native file picker or by dropping a `.csv` file onto the tab. The loaded file SHALL be parsed
@@ -34,8 +38,9 @@ client-side as defined in `map-import-export`, without navigating away from the 
 
 #### Scenario: Empty state
 - **WHEN** no map is loaded
-- **THEN** the tab shows that no map is loaded, an "Importar mapa" action and a drop area; the
-  "Exportar mapa" and "Remover mapa" actions and the map information are not shown
+- **THEN** the tab shows the empty table of "Information per map" with a notice that no map is
+  loaded and that a CSV can be imported or dropped, with "Importar mapa" highlighted; "Exportar
+  mapa" and "Remover mapa" are not shown
 
 #### Scenario: Choosing a file
 - **WHEN** the user selects a valid MasterInjection map CSV through the picker and confirms the
@@ -53,39 +58,17 @@ client-side as defined in `map-import-export`, without navigating away from the 
 
 #### Scenario: Unreadable file
 - **WHEN** the selected file cannot be parsed as a map
-- **THEN** the tab shows an error message, and the previously loaded map, if any, remains loaded
+- **THEN** an error toast is shown, and the previously loaded map, if any, remains loaded
   and unchanged
 
 #### Scenario: Importing in progress
 - **WHEN** a file is being parsed
 - **THEN** the import actions are disabled and indicate that the import is in progress
 
-### Requirement: Replacing the loaded map
-With a map loaded, the Arquivo tab SHALL offer "Importar mapa" (and accept drops) to import from
-another file. Each selected table SHALL replace the loaded one as both original and editable values,
-with an empty edit history; other tables, logs, time selection and correction runs stay untouched.
-
-#### Scenario: Replacing an unedited map
-- **WHEN** no selected table has edits and the user confirms the selection
-- **THEN** the selected tables are loaded without a further confirmation
-
-#### Scenario: Replacing an edited map
-- **WHEN** a selected table has edits
-- **THEN** the selection says those edits will be lost, naming the tables, before the user confirms
-
-#### Scenario: Unselected table with edits
-- **WHEN** Ignição has edits and only VE is imported
-- **THEN** Ignição keeps its values, edits and undo history, with no warning about them
-
-#### Scenario: Logs and runs are preserved
-- **WHEN** any table of the map is replaced
-- **THEN** imported logs, their active state, the time selection and every correction run remain
-  as they were
-
 ### Requirement: Exporting the map from the Arquivo tab
 The Arquivo tab SHALL offer an "Exportar mapa" action that downloads the currently edited map as
 defined by the "Client-side CSV export" requirement of `map-import-export`. The action SHALL be
-shown only while a map is loaded.
+shown only while a map is being edited.
 
 #### Scenario: Exporting with a map
 - **WHEN** a map is loaded and the user activates "Exportar mapa"
@@ -98,7 +81,7 @@ shown only while a map is loaded.
 
 ### Requirement: Removing the map
 The Arquivo tab SHALL offer a "Remover mapa" action, shown only while a map is loaded. Removing SHALL
-require confirmation, and on confirmation SHALL discard the original map, the editable tables and
+require confirmation, and on confirmation SHALL discard both references, the editable tables and
 their undo/redo history, and the persisted copy of the map, so that a reload does not bring it
 back. Imported logs, the time selection, the constants, the filters and every correction run SHALL
 NOT be affected.
@@ -123,34 +106,6 @@ NOT be affected.
 #### Scenario: Staying in Mapa after removal
 - **WHEN** the map is removed from the Arquivo tab
 - **THEN** the app stays on `/mapa/arquivo` and does not navigate to Home
-
-### Requirement: Map information
-With a map loaded, the Arquivo tab SHALL show the base file name, the grid size as RPM columns × MAP
-rows, the RPM range, the MAP range in kPa, and, for each of VE, Ignição and Lambda alvo, either that
-it is not loaded or its origin (the file name or "ECU", with the time) and how many cells differ from
-the imported values.
-
-#### Scenario: Freshly imported map
-- **WHEN** a map was just loaded and nothing was edited
-- **THEN** the tab shows the file name, grid size, RPM range and MAP range, and each loaded table
-  shows its origin and no edits
-
-#### Scenario: Edited tables
-- **WHEN** the user has changed 7 VE cells and 2 ignition cells in the editable tables
-- **THEN** the information shows 7 edited cells for VE, 2 for Ignição and no edits for Lambda alvo
-
-#### Scenario: Information follows edits live
-- **WHEN** the user edits a cell in the Eficiência Volumétrica tab and returns to the Arquivo tab
-- **THEN** the edited-cell counts reflect the change, and undoing it back to the original value
-  makes that cell stop counting as edited
-
-#### Scenario: Non-standard grid size
-- **WHEN** the loaded file declares a number of breakpoints different from the default
-- **THEN** the grid size and ranges shown are those of that file
-
-#### Scenario: Table not loaded
-- **WHEN** only VE is loaded
-- **THEN** Ignição and Lambda alvo are shown as not loaded
 
 ### Requirement: Choosing which tables to import
 After a file is chosen or dropped on the Arquivo tab, the app SHALL list VE, Ignição and Lambda alvo,
@@ -222,10 +177,10 @@ The app SHALL record, for each loaded table, the file it came from and when it w
 - **THEN** VE shows file B and the other tables show file A
 
 ### Requirement: Read everything from the ECU
-The Arquivo tab SHALL offer "Ler tudo", with or without a loaded map.
+The Arquivo tab SHALL offer "Ler tudo da ECU", with or without a loaded map.
 
 #### Scenario: No map loaded
-- **WHEN** the user taps "Ler tudo" with no map loaded and the reading succeeds
+- **WHEN** the user taps "Ler tudo da ECU" with no map loaded and the reading succeeds
 - **THEN** the map is loaded from the ECU, without a file
 
 ### Requirement: Exporting a map without a base file
@@ -236,3 +191,49 @@ not a complete MasterInjection map and SHALL export it if the user confirms.
 - **WHEN** the user exports a map that was only read from the ECU
 - **THEN** the app warns that other parameters are missing, and on confirmation downloads the axes and
   the loaded tables
+
+### Requirement: Replacing the file reference
+"Importar mapa" SHALL replace the selected tables of the file reference, with the selection rules of
+"Choosing which tables to import". Tables already being edited SHALL NOT change, and the selection
+SHALL NOT warn about lost edits.
+
+#### Scenario: Importing over edits
+- **WHEN** VE has edits and VE is imported
+- **THEN** the edit keeps its values and the file reference has the new VE
+
+#### Scenario: Logs and runs
+- **WHEN** a file is imported
+- **THEN** logs, time selection and correction runs stay as they were
+
+### Requirement: Information per map
+The Arquivo tab SHALL show one comparison table, "O que está carregado", with a row per table (VE,
+Ignição, Lambda alvo) and the columns "Arquivo", "Em edição" and "ECU", marking where each table is.
+The "Arquivo" heading SHALL say when the file was imported ("importado em …") and the "ECU" heading
+when it was read ("lida em …"). A last row, "Origem", SHALL give the file name and the grid size and
+RPM and MAP ranges of the edit. When the tables of a reference have different origins, each
+cell SHALL give its own and "Origem" SHALL say there are several.
+
+#### Scenario: Only read from the ECU
+- **WHEN** VE was read and nothing copied
+- **THEN** VE is marked only in the "ECU" column and the "ECU" heading shows the time of the reading
+
+#### Scenario: Narrow screen
+- **WHEN** the screen is narrow
+- **THEN** the cells show only the mark and the actions are below the table
+
+### Requirement: Actions over the whole map
+The Arquivo tab SHALL group its actions in named categories, beside the table on wide screens and
+below it on narrow ones: "Arquivo" ("Importar mapa", "Exportar mapa"); "Copiar para a edição" ("Do
+arquivo", "Da ECU", which copy every table of that reference and are disabled without it); "ECU"
+("Ler tudo da ECU", "Gravar tudo na ECU", which writes the axes and every edited table, and "Salvar
+na memória"), showing whether it is connected and, when it is not, where to connect; and "Descartar"
+("Remover mapa", only with a map). Copying and writing follow the rules and confirmations of their
+per-table actions.
+
+#### Scenario: Copy all
+- **WHEN** the user taps "Da ECU" and confirms
+- **THEN** the edit has the ECU axes and every table of the ECU reference
+
+#### Scenario: Write all
+- **WHEN** three tables are edited and the user confirms "Gravar tudo na ECU"
+- **THEN** 2 axis lines and 48 table lines are sent in a single pause

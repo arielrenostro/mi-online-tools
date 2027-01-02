@@ -17,7 +17,7 @@ map, imported logs, or any manual edits made to them.
   file
 
 ### Requirement: What persists across a session
-The app SHALL persist, across reloads: the imported map (original and current edits), imported logs
+The app SHALL persist, across reloads: the file and ECU references, the edited map and the chosen reference source, imported logs
 (content, active/inactive state, and order), the history of correction runs (see `correction-runs`:
 samples, breakpoints, name, creation instant and recipe) and which run is selected, the applied
 Datalog filter and its "Mostrar pontos filtrados" setting (see `datalog-filter`), the timeline's
@@ -165,7 +165,7 @@ removes one.
 
 #### Scenario: Replacing the map
 - **WHEN** the user imports a new map to replace the current one
-- **THEN** every correction run stays in the history, edits reset to the newly imported map, and runs
+- **THEN** every correction run stays in the history, the edit stays as it was, and runs
   with different breakpoints are shown as incompatible
 
 #### Scenario: Removing or deactivating an active log
@@ -306,8 +306,8 @@ one without breaking the screen, and a refused write SHALL leave the screen unch
 - **THEN** the others are restored
 
 ### Requirement: Table origins and partial maps persist
-A reload SHALL restore which tables are loaded, each one's original and edited values and its origin,
-and the base file used for export. A map saved by a version without table origins SHALL be restored
+A reload SHALL restore which tables each reference and the edit have, their values,
+origins and axes, and the base file used for export. A map saved by a version without table origins SHALL be restored
 with its three tables attributed to the saved file, keeping every edit and without an error.
 
 #### Scenario: Reload after a partial import
@@ -324,4 +324,9 @@ with its three tables attributed to the saved file, keeping every edit and witho
 
 #### Scenario: Edit just before an import
 - **WHEN** the user edits a cell and immediately imports that table from a file
-- **THEN** after a reload the table holds the imported values, not the earlier edit
+- **THEN** after a reload the edit keeps the edited value and the file reference has the imported one
+
+#### Scenario: Map saved before references
+- **WHEN** the app starts after the update with a saved map holding file and ECU tables
+- **THEN** file tables are in the file reference, ECU tables in the ECU reference and every edited
+  value and axis is in the edit

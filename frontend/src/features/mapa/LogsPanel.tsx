@@ -16,7 +16,6 @@ export default function LogsPanel({ open, onClose }: Props) {
   const fileRef   = useRef<HTMLInputElement>(null)
   const logs      = useLogStore(s => s.logs)
   const isUpload  = useLogStore(s => s.isUploading)
-  const lastError = useLogStore(s => s.lastError)
   const addLog    = useLogStore(s => s.addLog)
   const removeLog = useLogStore(s => s.removeLog)
   const toggleLog = useLogStore(s => s.toggleLog)
@@ -63,10 +62,6 @@ export default function LogsPanel({ open, onClose }: Props) {
             </>
           )}
         </div>
-
-        {lastError && (
-          <p className="mx-4 mt-2 text-xs text-red-400 bg-red-950 rounded p-2">{lastError}</p>
-        )}
 
         {/* Log list */}
         <div className="flex-1 overflow-y-auto mt-4 px-4 space-y-2 pb-4">

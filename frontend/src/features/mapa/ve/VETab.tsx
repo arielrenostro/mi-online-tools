@@ -1,65 +1,18 @@
-import { EcuReadButton } from '@/features/mapa/EcuRead'
 import { useEffect } from 'react'
-import { useMapStore } from '@/store/mapStore'
 import { useCorrectionStore } from '@/store/correctionStore'
-import OriginalMapSection from '@/features/mapa/OriginalMapSection'
-import EditableMapSection from '@/features/mapa/EditableMapSection'
 import CorrectionSection from '@/features/mapa/CorrectionSection'
-import { useMapSelection } from '@/features/mapa/useMapSelection'
+import { MapTableTab } from '@/features/mapa/MapTableTab'
 
 export function VETab() {
-  const originalMap     = useMapStore(s => s.originalMap)
-  const editableMap     = useMapStore(s => s.editableMap)
-  const updateCell      = useMapStore(s => s.updateCell)
-  const bulkUpdateCells = useMapStore(s => s.bulkUpdateCells)
-  const resetEditable   = useMapStore(s => s.resetEditable)
-  const isDirty         = useMapStore(s => s.isDirty)
-  const undo            = useMapStore(s => s.undo)
-  const redo            = useMapStore(s => s.redo)
-  const canUndo         = useMapStore(s => s.history.length > 0)
-  const canRedo         = useMapStore(s => s.future.length > 0)
-
   // Abrir a aba VE por qualquer caminho apaga o indicador de run novo em "Mapas".
   const markSeen = useCorrectionStore(s => s.markSeen)
   useEffect(() => { markSeen() }, [markSeen])
 
-  const { selection, setSelection, editKeyRef, delegateKey } = useMapSelection()
-
-  if (!originalMap?.cells || !editableMap) return null
-
   return (
-    <div className="max-w-screen-2xl mx-auto py-4 space-y-4">
-      <div className="flex justify-end px-4"><EcuReadButton tables={['ve']} /></div>
-      <OriginalMapSection
-        cells={originalMap.cells}
-        rpmBreakpoints={originalMap.rpmBreakpoints}
-        mapBreakpoints={originalMap.mapBreakpoints}
-        selection={selection}
-        onSelectionChange={setSelection}
-        onKeyDelegate={delegateKey}
-      />
-      <EditableMapSection
-        cells={editableMap}
-        originalCells={originalMap.cells}
-        rpmBreakpoints={originalMap.rpmBreakpoints}
-        mapBreakpoints={originalMap.mapBreakpoints}
-        isDirty={isDirty}
-        onCellChange={updateCell}
-        onBulkChange={bulkUpdateCells}
-        onReset={resetEditable}
-        onUndo={undo}
-        onRedo={redo}
-        canUndo={canUndo}
-        canRedo={canRedo}
-        selection={selection}
-        onSelectionChange={setSelection}
-        keyHandlerRef={editKeyRef}
-      />
-      <CorrectionSection
-        selection={selection}
-        onSelectionChange={setSelection}
-        onKeyDelegate={delegateKey}
-      />
-    </div>
+    <MapTableTab table="ve">
+      {({ selection, setSelection, delegateKey }) => (
+        <CorrectionSection selection={selection} onSelectionChange={setSelection} onKeyDelegate={delegateKey} />
+      )}
+    </MapTableTab>
   )
 }

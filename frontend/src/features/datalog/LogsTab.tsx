@@ -96,7 +96,6 @@ export function LogsTab() {
 
   const logs      = useLogStore(s => s.logs)
   const isUpload  = useLogStore(s => s.isUploading)
-  const lastError = useLogStore(s => s.lastError)
   const addLog    = useLogStore(s => s.addLog)
   const removeLog = useLogStore(s => s.removeLog)
   const toggleLog = useLogStore(s => s.toggleLog)
@@ -164,13 +163,6 @@ export function LogsTab() {
           </>
         )}
       </div>
-
-      {/* Error */}
-      {lastError && (
-        <p className="text-xs text-red-400 bg-red-950 border border-red-900 rounded px-3 py-2">
-          {lastError}
-        </p>
-      )}
 
       {/* Log list */}
       {logs.length === 0 ? (

@@ -7,7 +7,6 @@ import type { MapModel, ParsedMapFile, TableId } from '@/types/map'
 interface Props {
   file:      ParsedMapFile
   current:   MapModel | null
-  edited:    Record<TableId, boolean>
   onClose:   () => void
   onConfirm: (selection: ImportItem[]) => void
 }
@@ -24,11 +23,10 @@ function Notice({ tone, icon, children }: { tone: 'danger' | 'warning'; icon: Ic
 }
 
 /** Escolha do que entra do arquivo (eixos e tabelas); nada muda antes de "Importar". */
-export function ImportTablesDialog({ file, current, edited, onClose, onConfirm }: Props) {
+export function ImportTablesDialog({ file, current, onClose, onConfirm }: Props) {
   const [selection, setSelection] = useState<ImportItem[]>(() => ['axes', ...(Object.keys(file.tables) as TableId[])])
-  const view = importDialogView(current, file, selection, edited)
-  const fromEcu = file.source === 'ecu'
-  const title = fromEcu ? 'Aplicar leitura da ECU' : 'Importar mapa'
+  const view = importDialogView(current, file, selection)
+  const title = 'Importar mapa'
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -48,7 +46,7 @@ export function ImportTablesDialog({ file, current, edited, onClose, onConfirm }
       <div className="relative flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-card border border-gray-700 bg-gray-900 shadow-2xl">
         <div className="border-b border-gray-700 px-6 py-4">
           <h2 className="text-base font-semibold text-gray-100">{title}</h2>
-          {!fromEcu && <p className="break-all text-xs text-gray-500">{file.name}</p>}
+          <p className="break-all text-xs text-gray-500">{file.name}</p>
         </div>
 
         <div className="flex min-h-0 flex-col gap-2 overflow-y-auto px-6 py-4">
@@ -88,12 +86,11 @@ export function ImportTablesDialog({ file, current, edited, onClose, onConfirm }
 
           {view.blocked && <Notice tone="danger" icon="warning">{view.blocked}</Notice>}
           {view.warning && <Notice tone="warning" icon="warning">{view.warning}</Notice>}
-          {view.lostEdits && <Notice tone="warning" icon="edit">{view.lostEdits}</Notice>}
         </div>
 
         <div className="flex items-center justify-end gap-3 border-t border-gray-700 px-6 py-4">
           <Button variant="secondary" onClick={onClose}>Cancelar</Button>
-          <Button disabled={!view.canConfirm} onClick={() => onConfirm(selection)}>{fromEcu ? 'Aplicar' : 'Importar'}</Button>
+          <Button disabled={!view.canConfirm} onClick={() => onConfirm(selection)}>Importar</Button>
         </div>
       </div>
     </div>

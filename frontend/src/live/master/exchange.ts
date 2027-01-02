@@ -77,7 +77,8 @@ export function createExchange(handlers: Handlers) {
     },
     /** `true` quando a linha era a resposta esperada. */
     onLine(line: string): boolean {
-      if (!waiting || !line.startsWith(`${waiting.prefix};`)) return false
+      // `#D04` não tem valores: o eco é o próprio comando.
+      if (!waiting || (line.trim() !== waiting.prefix && !line.startsWith(`${waiting.prefix};`))) return false
       answer(line)
       return true
     },

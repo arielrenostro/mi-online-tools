@@ -48,9 +48,6 @@ interface HeatmapTableProps {
   canRedo?:            boolean
   /** Native tooltip text for a cell, shown regardless of the active color scale. */
   cellTitle?:          (row: number, col: number) => string | undefined
-  /** Renders a "Resetar" button in the same toolbar row as Undo/Redo/Ajuste/Interpolar. */
-  onReset?:            () => void
-  resetDisabled?:      boolean
 }
 
 // ── Color helpers ─────────────────────────────────────────────────────────────
@@ -152,8 +149,6 @@ export default function HeatmapTable({
   canUndo,
   canRedo,
   cellTitle,
-  onReset,
-  resetDisabled,
 }: HeatmapTableProps) {
   const cw      = cellWidth ?? 52
   const cellFs  = cw >= 48 ? 12 : cw >= 38 ? 11 : cw >= 30 ? 10 : 9
@@ -516,17 +511,6 @@ export default function HeatmapTable({
           >
             <IconRedo />
           </button>
-          {onReset && (
-            <button
-              type="button"
-              onClick={onReset}
-              onMouseDown={preventFocusSteal}
-              disabled={resetDisabled}
-              className="ml-auto px-2.5 py-1 rounded bg-gray-700 hover:bg-gray-600 text-xs text-gray-300 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              Resetar
-            </button>
-          )}
         </div>
       )}
       <div

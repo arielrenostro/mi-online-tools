@@ -2,25 +2,26 @@
 
 ## Purpose
 Describes the lambda-target map tab: manual-only editing with a decimal display scale, with
-its original values and charts.
+its reference values and charts.
 
 ## Requirements
 
 ### Requirement: Manual editing layout
-The Lambda tab SHALL present a read-only original map and an editable map, each with its chart, both
-following the `heatmap-editing` contract and sharing one selection, with no auto-tuning control.
+The Lambda tab SHALL present a read-only reference (see `map-reference`) and an editable map, each with
+its chart, both following the `heatmap-editing` contract and sharing one selection, with no auto-tuning
+control.
 
 #### Scenario: No auto-tuning control
 - **WHEN** the Lambda tab is open
-- **THEN** no auto-tuning control is present; only manual editing and Reset are available
+- **THEN** no auto-tuning control is present; only manual editing and copying from the reference are
+  available
 
 #### Scenario: Independent undo history
 - **WHEN** the user undoes an edit while on the Lambda tab
-- **THEN** only the Lambda table's own edit history is affected, independent of the VE and Ignition
-  tables' histories
+- **THEN** only the Lambda table's own edit history is affected
 
 #### Scenario: Shared selection
-- **WHEN** the user selects cells in the original table or in either chart
+- **WHEN** the user selects cells in the reference table or in either chart
 - **THEN** the same cells are selected in the editable table, and its shortcuts act on them
 
 ### Requirement: Decimal display with integer storage

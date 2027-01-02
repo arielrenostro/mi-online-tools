@@ -1,3 +1,4 @@
+import type { Axes } from '@/types/map'
 // `editableCells`/`editableIgnitionCells`/`editableLambdaCells` estão em ordem
 // descendente por MAP (índice 0 = maior kPa — ver `mapParser.ts`), enquanto o
 // arquivo (`#Fnn`/`#Inn`/`#Ann`) é sempre ascendente (`#F01` = menor kPa). O
@@ -15,6 +16,7 @@ const ROW_CODE = /^#([FIA])(0[1-9]|1[0-6])$/
  */
 export function exportMapCsv(
   rawLines:               string[],
+  axes:                   Axes,
   editableCells:          number[][] | null,
   editableIgnitionCells?: number[][] | null,
   editableLambdaCells?:   number[][] | null,
@@ -23,8 +25,18 @@ export function exportMapCsv(
     F: editableCells, I: editableIgnitionCells ?? null, A: editableLambdaCells ?? null,
   }
   const written = new Set<string>()
+  // O arquivo vem ascendente por MAP; a representação interna, descendente.
+  const axisValues: Record<string, number[]> = {
+    '#I20': axes.rpmBreakpoints, '#I21': [...axes.mapBreakpoints].reverse(),
+  }
   const out = rawLines.map(line => {
     const code  = line.trim().split(';')[0]?.trim() ?? ''
+    if (code in axisValues) {
+      written.add(code)
+      // Linha igual fica como está no arquivo base.
+      const same = line.trim().split(';').slice(1).filter(Boolean).map(Number).join() === axisValues[code].join()
+      return same ? line : `${code};${axisValues[code].join(';')}`
+    }
     const match = ROW_CODE.exec(code)
     if (!match) return line
     const cells = tables[match[1]]
@@ -34,7 +46,9 @@ export function exportMapCsv(
     return `${code};${cells[fileIdxToInternal(idx, cells.length)].join(';')}`
   })
 
-  const missing: string[] = []
+  const missing: string[] = Object.entries(axisValues)
+    .filter(([code]) => !written.has(code))
+    .map(([code, values]) => `${code};${values.join(';')}`)
   for (const [letter, cells] of Object.entries(tables)) {
     cells?.forEach((_, idx) => {
       const code = `#${letter}${String(idx + 1).padStart(2, '0')}`

@@ -54,7 +54,7 @@ function makeLog(hash = 'h'): LogEntry {
 
 function resetStores() {
   useCorrectionStore.setState({ runs: [], selectedRunId: null, hasUnseenRun: false })
-  useMapStore.setState({ originalMap: null, editableMap: null })
+  useMapStore.setState({ axes: null })
   useLogStore.setState({ logs: [], isUploading: false, lastError: null })
   useTimeStore.setState({ cursor_ms: null, selection: null, sparklineSensor: 'RPM' })
   useFilterStore.getState().hydrate({})
@@ -76,12 +76,12 @@ describe('generate', () => {
   })
 
   it('does nothing when no point qualifies', () => {
-    useMapStore.setState({ originalMap: makeMap() })
+    useMapStore.setState({ axes: makeMap() })
     expect(useCorrectionStore.getState().generate()).toBeNull()
   })
 
   it('creates a run from the active logs, selection and applied filter, selects it and flags it as unseen', () => {
-    useMapStore.setState({ originalMap: makeMap() })
+    useMapStore.setState({ axes: makeMap() })
     useLogStore.setState({ logs: [makeLog()] })
 
     const run = useCorrectionStore.getState().generate()!
@@ -98,7 +98,7 @@ describe('generate', () => {
   })
 
   it('uses the applied filter: a MAP range excluding every point yields no run', () => {
-    useMapStore.setState({ originalMap: makeMap() })
+    useMapStore.setState({ axes: makeMap() })
     useLogStore.setState({ logs: [makeLog()] })
     const f = cloneFilter(DEFAULT_FILTER)
     f.ranges['MAP'] = { enabled: true, min: 200, max: null }
@@ -107,7 +107,7 @@ describe('generate', () => {
   })
 
   it('uses the time selection: points outside it are left out', () => {
-    useMapStore.setState({ originalMap: makeMap() })
+    useMapStore.setState({ axes: makeMap() })
     useLogStore.setState({ logs: [makeLog()] })
     useTimeStore.setState({ selection: { start_ms: 50, end_ms: 200 } })
     const run = useCorrectionStore.getState().generate()!
@@ -116,7 +116,7 @@ describe('generate', () => {
   })
 
   it('ignores the time selection when useTimeSelection is false and records every log in full', () => {
-    useMapStore.setState({ originalMap: makeMap() })
+    useMapStore.setState({ axes: makeMap() })
     useLogStore.setState({ logs: [makeLog()] })
     useTimeStore.setState({ selection: { start_ms: 50, end_ms: 200 } })
     const run = useCorrectionStore.getState().generate({ useTimeSelection: false })!
@@ -125,7 +125,7 @@ describe('generate', () => {
   })
 
   it('keeps at most MAX_RUNS, dropping the oldest from the history and from storage', () => {
-    useMapStore.setState({ originalMap: makeMap() })
+    useMapStore.setState({ axes: makeMap() })
     useLogStore.setState({ logs: [makeLog()] })
     const ids: string[] = []
     for (let i = 0; i < MAX_RUNS + 2; i++) ids.push(useCorrectionStore.getState().generate()!.id)
@@ -139,7 +139,7 @@ describe('generate', () => {
   })
 
   it('gives the run the default date-and-time name', () => {
-    useMapStore.setState({ originalMap: makeMap() })
+    useMapStore.setState({ axes: makeMap() })
     useLogStore.setState({ logs: [makeLog()] })
     const run = useCorrectionStore.getState().generate()!
     expect(run.name).toMatch(/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/)
@@ -148,7 +148,7 @@ describe('generate', () => {
 
 describe('runs are never invalidated by ambient changes', () => {
   function generated() {
-    useMapStore.setState({ originalMap: makeMap() })
+    useMapStore.setState({ axes: makeMap() })
     useLogStore.setState({ logs: [makeLog()] })
     return useCorrectionStore.getState().generate()!
   }
@@ -173,16 +173,16 @@ describe('runs are never invalidated by ambient changes', () => {
 
   it('clearing or replacing the map does not delete any run', () => {
     const run = generated()
-    useMapStore.setState({ originalMap: makeMap({ mapBreakpoints: [100, 70] }) })
+    useMapStore.setState({ axes: makeMap({ mapBreakpoints: [100, 70] }) })
     expect(useCorrectionStore.getState().runs).toEqual([run])
-    useMapStore.setState({ originalMap: null })
+    useMapStore.setState({ axes: null })
     expect(useCorrectionStore.getState().runs).toEqual([run])
   })
 })
 
 describe('isRunCompatible', () => {
   it('requires identical MAP and RPM breakpoints', () => {
-    useMapStore.setState({ originalMap: makeMap() })
+    useMapStore.setState({ axes: makeMap() })
     useLogStore.setState({ logs: [makeLog()] })
     const run = useCorrectionStore.getState().generate()!
     expect(isRunCompatible(run, makeMap())).toBe(true)
@@ -194,7 +194,7 @@ describe('isRunCompatible', () => {
 
 describe('isRunUsable', () => {
   it('needs both a compatible grid and samples: a run without samples is never usable', () => {
-    useMapStore.setState({ originalMap: makeMap() })
+    useMapStore.setState({ axes: makeMap() })
     useLogStore.setState({ logs: [makeLog()] })
     const run = useCorrectionStore.getState().generate()!
     expect(isRunUsable(run, makeMap())).toBe(true)
@@ -206,7 +206,7 @@ describe('isRunUsable', () => {
 
 describe('rename', () => {
   it('stores the new name and persists it', () => {
-    useMapStore.setState({ originalMap: makeMap() })
+    useMapStore.setState({ axes: makeMap() })
     useLogStore.setState({ logs: [makeLog()] })
     const run = useCorrectionStore.getState().generate()!
     useCorrectionStore.getState().rename(run.id, '  Pós-troca de bico ')
@@ -215,7 +215,7 @@ describe('rename', () => {
   })
 
   it('an empty name goes back to the default date-and-time name', () => {
-    useMapStore.setState({ originalMap: makeMap() })
+    useMapStore.setState({ axes: makeMap() })
     useLogStore.setState({ logs: [makeLog()] })
     const run = useCorrectionStore.getState().generate()!
     const original = run.name
@@ -227,7 +227,7 @@ describe('rename', () => {
 
 describe('remove / select', () => {
   function threeRuns() {
-    useMapStore.setState({ originalMap: makeMap() })
+    useMapStore.setState({ axes: makeMap() })
     useLogStore.setState({ logs: [makeLog()] })
     const g = () => useCorrectionStore.getState().generate()!
     return [g(), g(), g()] // oldest → newest; history order is newest first
@@ -298,7 +298,7 @@ describe('markSeen / hydrate', () => {
   })
 
   it('hydrate sorts newest first, caps at MAX_RUNS and falls back to the newest when the saved selection is gone', () => {
-    useMapStore.setState({ originalMap: makeMap() })
+    useMapStore.setState({ axes: makeMap() })
     useLogStore.setState({ logs: [makeLog()] })
     const mk = (createdAt: number) => ({ ...useCorrectionStore.getState().generate()!, createdAt, id: `r${createdAt}` })
     const runs = [mk(1), mk(3), mk(2)]

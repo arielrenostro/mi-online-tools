@@ -1,3 +1,4 @@
+import { toastError } from './toastStore'
 import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
 import type { LogEntry, DatalogModel, DatalogRow } from '@/types/datalog'
@@ -60,6 +61,7 @@ export const useLogStore = create<LogState & LogActions>()(
     async addLog(file) {
       const hash = await computeHash(file)
       if (get().logs.some(l => l.hash === hash)) {
+        toastError(`Log já carregado: ${file.name}`)
         set({ lastError: `Log já carregado: ${file.name}` })
         return
       }
@@ -75,7 +77,9 @@ export const useLogStore = create<LogState & LogActions>()(
         persistOrder(newLogs)
         useTimeStore.getState().clearSelection()
       } catch (err) {
-        set({ isUploading: false, lastError: err instanceof Error ? err.message : 'Erro ao carregar log.' })
+        const lastError = err instanceof Error ? err.message : 'Erro ao carregar log.'
+        toastError(lastError)
+        set({ isUploading: false, lastError })
       }
     },
 

@@ -38,15 +38,11 @@ function makeMap(): FullMap {
 }
 
 function resetStore(map: FullMap) {
-  useMapStore.setState({
-    originalMap: map,
-    editableMap: map.cells.map(r => [...r]),
-    isDirty: false, isLoading: false, lastError: null,
-    history: [], future: [],
-    editableIgnitionMap: map.ignitionCells.map(r => [...r]),
-    isDirtyIgnition: false, historyIgnition: [], futureIgnition: [],
-    editableLambdaMap: map.lambdaCells.map(r => [...r]),
-    isDirtyLambda: false, historyLambda: [], futureLambda: [],
+  const copy = (m: number[][]) => m.map(r => [...r])
+  useMapStore.getState().hydrate({
+    fileMap: map, ecuMap: null,
+    axes: { rpmBreakpoints: map.rpmBreakpoints, mapBreakpoints: map.mapBreakpoints },
+    editableCells: copy(map.cells), editableIgnitionCells: copy(map.ignitionCells), editableLambdaCells: copy(map.lambdaCells),
   })
 }
 
@@ -81,12 +77,6 @@ describe('updateCell (VE)', () => {
   it('rounds fractional values to the nearest integer', () => {
     useMapStore.getState().updateCell(0, 0, 123.6)
     expect(useMapStore.getState().editableMap![0][0]).toBe(124)
-  })
-
-  it('marks isDirty once a value differs from the original', () => {
-    expect(useMapStore.getState().isDirty).toBe(false)
-    useMapStore.getState().updateCell(0, 0, 999)
-    expect(useMapStore.getState().isDirty).toBe(true)
   })
 
   it('records exactly one undo entry and clears the redo stack', () => {
@@ -181,47 +171,11 @@ describe('undo/redo (VE)', () => {
     expect(useMapStore.getState().editableMap![0][0]).toBe(999)
   })
 
-  it('undo/redo recompute isDirty against the original map', () => {
-    useMapStore.getState().updateCell(0, 0, 999)
-    expect(useMapStore.getState().isDirty).toBe(true)
-    useMapStore.getState().undo()
-    expect(useMapStore.getState().isDirty).toBe(false)
-    useMapStore.getState().redo()
-    expect(useMapStore.getState().isDirty).toBe(true)
-  })
-
   it('caps history at the 50 most recent actions', () => {
     for (let i = 0; i < 60; i++) {
       useMapStore.getState().updateCell(0, 0, 100 + i)
     }
     expect(useMapStore.getState().history.length).toBe(50)
-  })
-})
-
-describe('resetEditable', () => {
-  it('reverts to the original map, clears isDirty, and records one undo entry', () => {
-    useMapStore.getState().updateCell(0, 0, 999)
-    useMapStore.getState().resetEditable()
-
-    expect(useMapStore.getState().editableMap).toEqual(makeMap().cells)
-    expect(useMapStore.getState().isDirty).toBe(false)
-    expect(useMapStore.getState().history.length).toBe(2)
-  })
-})
-
-describe('hydrate', () => {
-  it('computes isDirty by comparing each editable map against the original', () => {
-    const model = makeMap()
-    useMapStore.getState().hydrate({
-      originalModel: model,
-      editableCells: model.cells.map(r => [...r]),
-      editableIgnitionCells: model.ignitionCells.map(r => [...r]),
-      editableLambdaCells: [[1, 2, 3], [4, 5, 6]],
-    })
-    const s = useMapStore.getState()
-    expect(s.isDirty).toBe(false)
-    expect(s.isDirtyIgnition).toBe(false)
-    expect(s.isDirtyLambda).toBe(true)
   })
 })
 
@@ -257,23 +211,16 @@ describe('Ignition/Lambda parity', () => {
 })
 
 describe('clear (Remover mapa)', () => {
-  it('zera mapa, tabelas editáveis, flags, históricos e erro', async () => {
+  it('zera referências, edição, históricos e erro', async () => {
     useMapStore.getState().updateCell(0, 0, 999)
-    useMapStore.getState().updateIgnitionCell(0, 0, 50)
-    useMapStore.getState().updateLambdaCell(0, 0, 1500)
     useMapStore.setState({ lastError: 'x' })
 
     await useMapStore.getState().clear()
 
     const s = useMapStore.getState()
-    expect(s.originalMap).toBeNull()
-    expect(s.editableMap).toBeNull()
-    expect(s.editableIgnitionMap).toBeNull()
-    expect(s.editableLambdaMap).toBeNull()
-    expect([s.isDirty, s.isDirtyIgnition, s.isDirtyLambda]).toEqual([false, false, false])
-    expect([s.history, s.historyIgnition, s.historyLambda].every(h => h.length === 0)).toBe(true)
-    expect([s.future, s.futureIgnition, s.futureLambda].every(h => h.length === 0)).toBe(true)
-    expect(s.lastError).toBeNull()
+    expect([s.fileMap, s.ecuMap, s.axes, s.editableMap, s.editableIgnitionMap, s.editableLambdaMap, s.lastError])
+      .toEqual([null, null, null, null, null, null, null])
+    expect([s.history, s.future].every(h => h.length === 0)).toBe(true)
   })
 
   it('apaga a cópia persistida do mapa', async () => {
@@ -310,11 +257,11 @@ describe('loadMap (Importar mapa)', () => {
     const s = useMapStore.getState()
     expect(s.lastError).toBe('CSV inválido')
     expect(s.isLoading).toBe(false)
-    expect(s.originalMap!.name).toBe('test.csv')
+    expect(s.fileMap!.name).toBe('test.csv')
     expect(s.editableMap![0][0]).toBe(999)
   })
 
-  it('importação bem-sucedida troca o mapa, descarta edições e limpa lastError', async () => {
+  it('importação troca a referência, mantém a edição e limpa lastError', async () => {
     useMapStore.getState().updateCell(0, 0, 999)
     useMapStore.setState({ lastError: 'antigo' })
     vi.mocked(parseMapClient).mockResolvedValueOnce(parsedFile('novo.csv'))
@@ -322,58 +269,55 @@ describe('loadMap (Importar mapa)', () => {
     await useMapStore.getState().loadMap(file)
 
     const s = useMapStore.getState()
-    expect(s.originalMap!.name).toBe('novo.csv')
-    expect(s.editableMap![0][0]).toBe(700)
-    expect(s.isDirty).toBe(false)
-    expect(s.history).toEqual([])
+    expect(s.fileMap!.name).toBe('novo.csv')
+    expect(s.fileMap!.cells![0][0]).toBe(700)
+    expect(s.editableMap![0][0]).toBe(999)
+    expect(s.history).toHaveLength(1)
     expect(s.lastError).toBeNull()
   })
+})
+
+const empty = () => useMapStore.setState({
+  fileMap: null, ecuMap: null, axes: null, editableMap: null, editableIgnitionMap: null, editableLambdaMap: null,
+  history: [], historyIgnition: [], historyLambda: [],
 })
 
 describe('importTables (importação por tabela)', () => {
   const state = () => useMapStore.getState()
 
-  it('troca só a tabela escolhida; as outras mantêm valores, histórico e origem', async () => {
-    state().updateIgnitionCell(0, 0, 50)
+  it('troca só a tabela escolhida da referência; a edição não muda', async () => {
     state().updateCell(0, 0, 999)
-
     await state().importTables(parsedFile('b.csv'), ['ve'])
-
-    expect(state().editableMap![0][0]).toBe(700)
-    expect(state().originalMap!.cells![0][0]).toBe(700)
-    expect(state().originalMap!.origins.ve).toMatchObject({ kind: 'file', fileName: 'b.csv' })
-    expect([state().isDirty, state().history.length]).toEqual([false, 0])
-    expect(state().editableIgnitionMap![0][0]).toBe(50)
-    expect([state().isDirtyIgnition, state().historyIgnition.length]).toEqual([true, 1])
-    expect(state().originalMap!.origins.ignition).toBeUndefined()
-    expect(state().originalMap!.name).toBe('test.csv') // base inalterada
+    expect(state().fileMap!.cells![0][0]).toBe(700)
+    expect(state().fileMap!.ignitionCells![0][0]).toBe(10)
+    expect(state().fileMap!.origins.ve).toMatchObject({ kind: 'file', fileName: 'b.csv' })
+    expect(state().editableMap![0][0]).toBe(999)
+    expect(state().fileMap!.name).toBe('test.csv') // base inalterada
   })
 
   it('o arquivo base só muda quando a seleção cobre tudo o que está carregado', async () => {
     await state().importTables(parsedFile('b.csv'), ['ve', 'ignition', 'lambda'])
-    expect([state().originalMap!.name, state().originalMap!.rawLines]).toEqual(['b.csv', ['b.csv']])
+    expect([state().fileMap!.name, state().fileMap!.rawLines]).toEqual(['b.csv', ['b.csv']])
   })
 
-  it('eixos com outros valores: importa a tabela e mantém os eixos atuais', async () => {
-    const rpm = state().originalMap!.rpmBreakpoints
-    await state().importTables(parsedFile('b.csv', ['ve'], [1, 2, 3]), ['ve'])
-    expect([state().originalMap!.rpmBreakpoints, state().editableMap![0][0]]).toEqual([rpm, 700])
-  })
-
-  it('outra quantidade de pontos com seleção parcial não muda nada', async () => {
-    const before = state().originalMap
-    await state().importTables(parsedFile('b.csv', ['ve'], [1, 2, 3, 4]), ['ve'])
-    expect(state().originalMap).toBe(before)
-  })
-
-  it('tabela ausente do arquivo lido sozinho fica como não carregada', async () => {
-    useMapStore.setState({ originalMap: null, editableMap: null, editableIgnitionMap: null, editableLambdaMap: null })
-    await state().importTables(parsedFile('ign.csv', ['ignition']), ['ignition'])
-    expect([state().originalMap!.cells, state().editableMap]).toEqual([null, null])
+  it('primeira importação preenche a edição', async () => {
+    empty()
+    await state().importTables(parsedFile('b.csv', ['ignition']), ['ignition'])
+    expect([state().fileMap!.cells, state().editableMap]).toEqual([null, null])
     expect(state().editableIgnitionMap![0][0]).toBe(33)
+    expect(state().axes!.rpmBreakpoints).toEqual([1000, 2000, 3000])
   })
 
-  it('uma edição ainda na fila não é gravada por cima da importação', async () => {
+  it('completa a edição só com os mesmos eixos', async () => {
+    empty()
+    await state().importTables(parsedFile('a.csv', ['ve']), ['axes', 've'])
+    await state().importTables(parsedFile('b.csv', ['ignition'], [1, 2, 3]), ['axes', 'ignition'])
+    expect(state().editableIgnitionMap).toBeNull()
+    await state().importTables(parsedFile('c.csv', ['lambda']), ['axes', 'lambda'])
+    expect(state().editableLambdaMap![0][0]).toBe(880)
+  })
+
+  it('uma edição ainda na fila é gravada junto com a importação', async () => {
     vi.useFakeTimers()
     try {
       vi.mocked(mapPersistence.updateEditableCells).mockClear()
@@ -382,7 +326,7 @@ describe('importTables (importação por tabela)', () => {
       vi.advanceTimersByTime(1000)
       expect(mapPersistence.updateEditableCells).not.toHaveBeenCalled()
       expect(mapPersistence.saveMap).toHaveBeenLastCalledWith(
-        state().originalMap, expect.objectContaining({ cells: state().editableMap }),
+        expect.objectContaining({ fileMap: state().fileMap, editableCells: state().editableMap }),
       )
     } finally {
       vi.useRealTimers()
@@ -390,9 +334,69 @@ describe('importTables (importação por tabela)', () => {
   })
 
   it('arquivo com tabela incompleta aberto pela Início avisa', async () => {
+    empty()
     vi.mocked(parseMapClient).mockResolvedValueOnce({ ...parsedFile('p.csv', ['ve']), incomplete: ['ignition'] })
     await state().loadMap(new File(['x'], 'p.csv'))
     expect(state().lastError).toContain('Ignição')
-    expect(state().originalMap!.ignitionCells).toBeNull()
+    expect(state().fileMap!.ignitionCells).toBeNull()
+  })
+})
+
+describe('leitura, cópia e gravação', () => {
+  const state = () => useMapStore.getState()
+  const reading = (ids: TableId[] = ['ve'], rpm = [1000, 2000, 3000]): ParsedMapFile =>
+    ({ ...parsedFile('ECU', ids, rpm), source: 'ecu' })
+
+  it('a leitura só muda a referência ECU', async () => {
+    state().updateCell(0, 0, 999)
+    await state().applyReading(reading())
+    expect(state().ecuMap!.cells![0][0]).toBe(700)
+    expect(state().ecuMap!.origins.ve?.kind).toBe('ecu')
+    expect(state().editableMap![0][0]).toBe(999)
+    expect(state().fileMap!.cells![0][0]).toBe(100)
+  })
+
+  it('outros eixos descartam as tabelas ECU não lidas', async () => {
+    await state().applyReading(reading(['ve', 'ignition']))
+    await state().applyReading(reading(['ve'], [1, 2, 3]))
+    expect(state().ecuMap!.ignitionCells).toBeNull()
+    expect(state().ecuMap!.rpmBreakpoints).toEqual([1, 2, 3])
+  })
+
+  it('copiar é um passo de desfazer', async () => {
+    await state().applyReading(reading())
+    await state().copyToEdit('ecu', ['ve'])
+    expect(state().editableMap![0][0]).toBe(700)
+    state().undo()
+    expect(state().editableMap![0][0]).toBe(100)
+  })
+
+  it('copiar com outros eixos traz os eixos e as outras tabelas ficam neles', async () => {
+    await state().applyReading(reading(['ve'], [1, 2, 3]))
+    await state().copyToEdit('ecu', ['ve'])
+    expect(state().axes!.rpmBreakpoints).toEqual([1, 2, 3])
+    expect(state().editableIgnitionMap![0][0]).toBe(10)
+  })
+
+  it('com outra quantidade de pontos as outras tabelas saem da edição', async () => {
+    await state().applyReading(reading(['ve'], [1, 2, 3, 4]))
+    await state().copyToEdit('ecu', ['ve'])
+    expect(state().editableMap![0]).toHaveLength(4)
+    expect([state().editableIgnitionMap, state().editableLambdaMap, state().history.length]).toEqual([null, null, 0])
+  })
+
+  it('o que a ECU confirmou vira a referência; linha sem eco fica como estava', async () => {
+    await state().applyReading(reading())
+    const axes = state().axes!
+    await state().applyWritten(axes, { ve: new Map([[0, [111, 111, 111]]]) })
+    expect(state().ecuMap!.cells).toEqual([[111, 111, 111], [700, 700, 700]])
+    expect(state().editableMap![0][0]).toBe(100)
+  })
+
+  it('tabela que a referência não tinha só entra inteira', async () => {
+    await state().applyWritten(state().axes!, { ve: new Map([[0, [1, 1, 1]]]) })
+    expect(state().ecuMap).toBeNull()
+    await state().applyWritten(state().axes!, { ve: new Map([[0, [1, 1, 1]], [1, [2, 2, 2]]]) })
+    expect(state().ecuMap!.cells).toEqual([[1, 1, 1], [2, 2, 2]])
   })
 })

@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { useMapStore } from '@/store/mapStore'
 import { undoTargetForPath } from '@/utils/undoTarget'
-import { EcuReadFeedback } from '@/features/mapa/EcuRead'
 import { MapaTabLink } from '@/components/MapaTabLink'
 import { useUIStore } from '@/store/uiStore'
 import { tabFromPath, MAPA_TABS } from '@/utils/lastTab'
@@ -45,14 +44,13 @@ export default function MapaPage() {
   return (
     <div className="flex flex-col h-full">
       <nav className="flex items-center gap-1 px-4 pt-2 border-b border-gray-800 flex-shrink-0">
-        <MapaTabLink to="arquivo" label="Arquivo" />
+        <MapaTabLink to="arquivo" label="Geral" />
         <MapaTabLink to="ve" label="Eficiência Volumétrica" />
         <MapaTabLink to="ignition" label="Ignition" />
         <MapaTabLink to="lambda" label="Lambda" />
       </nav>
 
       <div className="flex-1 overflow-auto">
-        <EcuReadFeedback />
         <Outlet />
       </div>
     </div>

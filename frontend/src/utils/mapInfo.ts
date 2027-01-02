@@ -1,55 +1,54 @@
-import type { MapModel, TableId, TableOrigin } from '@/types/map'
-import { tableCells } from '@/utils/mapImport'
+import type { Axes, MapModel, TableId } from '@/types/map'
+import { TABLE_IDS, tableCells } from '@/utils/mapImport'
+import type { EditTables } from '@/utils/mapReference'
+
+export interface TableInfo {
+  /** "arquivo (quando)" e "ECU (quando)"; `null` = a referência não tem a tabela. */
+  file:    { fileName: string; at: number } | null
+  ecu:     { at: number } | null
+  editing: boolean
+}
 
 export interface MapInfo {
-  name:        string
-  rpmCount:    number
-  mapCount:    number
-  rpmMin:      number
-  rpmMax:      number
-  mapMin:      number
-  mapMax:      number
-  /** Por tabela: origem e células que diferem do valor importado; `null` = não carregada. */
-  tables: Record<TableId, { origin: TableOrigin | null; edited: number } | null>
+  /** Grade da edição; `null` quando nada está em edição. */
+  grid: { rpmCount: number; mapCount: number; rpmMin: number; rpmMax: number; mapMin: number; mapMax: number } | null
+  tables: Record<TableId, TableInfo>
 }
 
-/** Quantas células de `editable` diferem de `original` (tabelas de mesmo formato). */
-export function countEditedCells(editable: number[][], original: number[][]): number {
-  let n = 0
-  for (let r = 0; r < original.length; r++) {
-    for (let c = 0; c < original[r].length; c++) {
-      if (editable[r]?.[c] !== original[r][c]) n++
+/** Resumo da aba Geral; faixas via min/max, sem depender da ordem dos breakpoints. */
+export function summarizeMap(fileMap: MapModel | null, ecuMap: MapModel | null, axes: Axes | null, edit: EditTables): MapInfo {
+  const table = (id: TableId): TableInfo => {
+    const origin = (map: MapModel | null) => (map && tableCells(map, id) ? map.origins[id] : undefined)
+    const file = origin(fileMap)
+    const ecu = origin(ecuMap)
+    return {
+      file:    file?.kind === 'file' ? { fileName: file.fileName, at: file.importedAt } : null,
+      ecu:     ecu?.kind === 'ecu' ? { at: ecu.readAt } : null,
+      editing: edit[id] !== null,
     }
   }
-  return n
+  return {
+    grid: axes && {
+      rpmCount: axes.rpmBreakpoints.length,
+      mapCount: axes.mapBreakpoints.length,
+      rpmMin:   Math.min(...axes.rpmBreakpoints),
+      rpmMax:   Math.max(...axes.rpmBreakpoints),
+      mapMin:   Math.min(...axes.mapBreakpoints),
+      mapMax:   Math.max(...axes.mapBreakpoints),
+    },
+    tables: Object.fromEntries(TABLE_IDS.map(id => [id, table(id)])) as MapInfo['tables'],
+  }
 }
 
-/** Resumo exibido na aba Arquivo; faixas via min/max, sem depender da ordem dos breakpoints. */
-export function summarizeMap(
-  originalMap: MapModel,
-  editableMap: number[][] | null,
-  editableIgnitionMap: number[][] | null,
-  editableLambdaMap: number[][] | null,
-): MapInfo {
-  const { rpmBreakpoints: rpm, mapBreakpoints: map } = originalMap
-  const table = (id: TableId, editable: number[][] | null) => {
-    const original = tableCells(originalMap, id)
-    return original
-      ? { origin: originalMap.origins[id] ?? null, edited: editable ? countEditedCells(editable, original) : 0 }
-      : null
-  }
-  return {
-    name:     originalMap.name,
-    rpmCount: rpm.length,
-    mapCount: map.length,
-    rpmMin:   Math.min(...rpm),
-    rpmMax:   Math.max(...rpm),
-    mapMin:   Math.min(...map),
-    mapMax:   Math.max(...map),
-    tables: {
-      ve:       table('ve', editableMap),
-      ignition: table('ignition', editableIgnitionMap),
-      lambda:   table('lambda', editableLambdaMap),
-    },
-  }
+/**
+ * A origem comum das tabelas de uma referência: `null` quando ela não tem nenhuma,
+ * `'mixed'` quando as tabelas vieram de arquivos ou leituras diferentes.
+ */
+export function sharedOrigin<S extends 'file' | 'ecu'>(
+  tables: MapInfo['tables'], source: S,
+): NonNullable<TableInfo[S]> | 'mixed' | null {
+  const origins = TABLE_IDS.map(id => tables[id][source]).filter(o => o !== null) as NonNullable<TableInfo[S]>[]
+  if (origins.length === 0) return null
+  const key = (o: NonNullable<TableInfo[S]>) => JSON.stringify(o)
+  return origins.every(o => key(o) === key(origins[0])) ? origins[0] : 'mixed'
 }

@@ -41,6 +41,8 @@ export type ChartLayout = ChartPanel | ChartSplit
 
 export interface UIState {
   originalMapCollapsed: boolean
+  referenceCollapsed:   boolean
+  referenceSource:      'file' | 'ecu'
   mapaAnalysisMode:     MapaAnalysisMode
   datalogTab:           DatalogTab
   /** Última aba aberta em Mapa (o destino "Mapas" reabre nela). */

@@ -75,7 +75,7 @@ beforeEach(() => {
   vi.mocked(mapPersistence.loadMap).mockResolvedValue(undefined)
   useCorrectionStore.setState({ runs: [], selectedRunId: null, hasUnseenRun: false })
   useFilterStore.getState().hydrate({})
-  useMapStore.setState({ originalMap: null, editableMap: null })
+  useMapStore.setState({ fileMap: null, ecuMap: null, axes: null, editableMap: null })
   useCorrectionSettingsStore.setState({ values: DEFAULT_CORRECTION_SETTINGS })
   useSignalRangesStore.setState({ overrides: {} })
 })
@@ -109,7 +109,7 @@ describe('restoreCorrection — runs', () => {
 
 describe('restoreCorrection — migrating the former single snapshot', () => {
   it('turns it into the first run, selected, with the map breakpoints, then deletes the old one', async () => {
-    useMapStore.setState({ originalMap: MAP })
+    useMapStore.setState({ axes: MAP })
     vi.mocked(legacy.loadLegacySnapshot).mockResolvedValue(LEGACY_SNAPSHOT)
 
     await restoreCorrection()
@@ -130,7 +130,7 @@ describe('restoreCorrection — migrating the former single snapshot', () => {
   })
 
   it('does not delete the old snapshot when saving the run fails', async () => {
-    useMapStore.setState({ originalMap: MAP })
+    useMapStore.setState({ axes: MAP })
     vi.mocked(legacy.loadLegacySnapshot).mockResolvedValue(LEGACY_SNAPSHOT)
     vi.mocked(runPersistence.saveRun).mockRejectedValueOnce(new Error('disk full'))
     await restoreCorrection()
@@ -147,14 +147,14 @@ describe('restoreCorrection — migrating the former single snapshot', () => {
   })
 
   it('without an old snapshot the history stays empty', async () => {
-    useMapStore.setState({ originalMap: MAP })
+    useMapStore.setState({ axes: MAP })
     await restoreCorrection()
     expect(useCorrectionStore.getState().runs).toEqual([])
     expect(runPersistence.saveRun).not.toHaveBeenCalled()
   })
 
   it('restoring again does not duplicate the migrated run', async () => {
-    useMapStore.setState({ originalMap: MAP })
+    useMapStore.setState({ axes: MAP })
     vi.mocked(legacy.loadLegacySnapshot).mockResolvedValueOnce(LEGACY_SNAPSHOT).mockResolvedValue(undefined)
     let saved: CorrectionRun[] = []
     vi.mocked(runPersistence.saveRun).mockImplementation(async r => { saved = [r] })
@@ -169,7 +169,7 @@ describe('restoreCorrection — migrating the former single snapshot', () => {
   })
 
   it('when runs already exist an old snapshot left behind is just cleared', async () => {
-    useMapStore.setState({ originalMap: MAP })
+    useMapStore.setState({ axes: MAP })
     vi.mocked(runPersistence.loadAllRuns).mockResolvedValue([aRun('a', 1)])
     vi.mocked(legacy.loadLegacySnapshot).mockResolvedValue(LEGACY_SNAPSHOT)
     await restoreCorrection()
@@ -250,7 +250,7 @@ describe('restoreSession — ordering', () => {
   it('migrates the old snapshot with the breakpoints of the map restored in the same session', async () => {
     vi.mocked(mapPersistence.loadMap).mockResolvedValue({
       originalModel: MAP, editableCells: null, editableIgnitionCells: null, editableLambdaCells: null,
-      csvBlob: new Blob(['']), savedAt: 0,
+      savedAt: 0,
     })
     vi.mocked(legacy.loadLegacySnapshot).mockResolvedValue(LEGACY_SNAPSHOT)
 
@@ -364,30 +364,49 @@ describe('gravações', () => {
   })
 })
 
-describe('restoreSession — origem das tabelas', () => {
-  const entry = { csvBlob: new Blob(['']), savedAt: 123 }
+describe('restoreSession — mapa salvo antes das referências', () => {
+  const entry = { savedAt: 123 }
+  const file = { kind: 'file' as const, fileName: 'm.csv', importedAt: 123 }
+  const ecu = { kind: 'ecu' as const, readAt: 456 }
+  const edits = { editableCells: [[600, 500], [500, 500]], editableIgnitionCells: MAP.ignitionCells, editableLambdaCells: MAP.lambdaCells }
 
-  it('mapa salvo sem origens: três tabelas do arquivo salvo, com as edições', async () => {
-    const { origins: _, ...old } = MAP
-    vi.mocked(mapPersistence.loadMap).mockResolvedValue({
-      ...entry, originalModel: old as MapModel,
-      editableCells: [[600, 500], [500, 500]], editableIgnitionCells: [], editableLambdaCells: [],
-    })
+  async function restore(originalModel: MapModel) {
+    vi.mocked(mapPersistence.loadMap).mockResolvedValue({ ...entry, ...edits, originalModel })
     await restoreSession()
-    const s = useMapStore.getState()
-    const origin = { kind: 'file', fileName: 'm.csv', importedAt: 123 }
-    expect(s.originalMap!.origins).toEqual({ ve: origin, ignition: origin, lambda: origin })
-    expect([s.editableMap![0][0], s.isDirty]).toEqual([600, true])
+    return useMapStore.getState()
+  }
+
+  it('sem origens: tudo vem do arquivo salvo, com as edições', async () => {
+    const { origins: _, ...old } = MAP
+    const s = await restore(old as MapModel)
+    expect(s.fileMap!.origins).toEqual({ ve: file, ignition: file, lambda: file })
+    expect(s.ecuMap).toBeNull()
+    expect(s.editableMap![0][0]).toBe(600)
+    expect(s.axes!.rpmBreakpoints).toEqual(MAP.rpmBreakpoints)
   })
 
-  it('mapa só com a VE continua só com a VE', async () => {
-    const partial: MapModel = { ...MAP, ignitionCells: null, lambdaCells: null }
+  it('só da ECU: não há referência de arquivo', async () => {
+    const lines = ['#I20;3200;3600', '#I21;80;90', '#F01;500;500']
+    const s = await restore({ ...MAP, name: 'ECU', rawLines: lines, origins: { ve: ecu, ignition: ecu, lambda: ecu } })
+    expect(s.fileMap).toBeNull()
+    expect(s.ecuMap!.rawLines).toEqual(lines.slice(0, 2))
+    expect(s.editableMap![0][0]).toBe(600)
+  })
+
+  it('misto: cada tabela na sua referência e todas as edições preservadas', async () => {
+    const s = await restore({ ...MAP, rawLines: ['outra linha'], origins: { ve: ecu, ignition: file, lambda: file } })
+    expect([s.fileMap!.cells, s.fileMap!.ignitionCells]).toEqual([null, MAP.ignitionCells])
+    expect([s.ecuMap!.cells, s.ecuMap!.ignitionCells]).toEqual([MAP.cells, null])
+    expect(s.editableMap![0][0]).toBe(600)
+    expect(s.editableIgnitionMap).toEqual(MAP.ignitionCells)
+  })
+
+  it('o formato novo volta como foi salvo', async () => {
     vi.mocked(mapPersistence.loadMap).mockResolvedValue({
-      ...entry, originalModel: partial,
-      editableCells: MAP.cells, editableIgnitionCells: null, editableLambdaCells: null,
+      ...entry, fileMap: null, ecuMap: MAP, axes: null,
+      editableCells: null, editableIgnitionCells: null, editableLambdaCells: null,
     })
     await restoreSession()
-    const s = useMapStore.getState()
-    expect([s.editableIgnitionMap, s.editableLambdaMap, s.isDirtyIgnition]).toEqual([null, null, false])
+    expect([useMapStore.getState().ecuMap, useMapStore.getState().editableMap]).toEqual([MAP, null])
   })
 })

@@ -58,15 +58,15 @@ export const useCorrectionStore = create<CorrectionState & CorrectionActions>()(
     hasUnseenRun:  false,
 
     generate({ useTimeSelection = true } = {}) {
-      const { originalMap } = useMapStore.getState()
-      if (!originalMap) return null
+      const { axes } = useMapStore.getState()
+      if (!axes) return null
 
       const run = generateCorrectionRun(
         useLogStore.getState().logs,
         useFilterStore.getState().filter,
         useTimeSelection ? useTimeStore.getState().selection : null,
-        originalMap.mapBreakpoints,
-        originalMap.rpmBreakpoints,
+        axes.mapBreakpoints,
+        axes.rpmBreakpoints,
       )
       if (!runHasSamples(run)) return null
 
@@ -101,7 +101,7 @@ export const useCorrectionStore = create<CorrectionState & CorrectionActions>()(
       const remaining = runs.filter(r => r.id !== id)
       let nextSelected = selectedRunId
       if (selectedRunId === id) {
-        const map = useMapStore.getState().originalMap
+        const map = useMapStore.getState().axes
         nextSelected = remaining.find(r => isRunUsable(r, map))?.id ?? null
       }
       set({ runs: remaining, selectedRunId: nextSelected })

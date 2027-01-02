@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useEcuReadStore } from './ecuReadStore'
+import { useEcuWriteStore } from './ecuWriteStore'
+import { useToastStore, type Toast } from './toastStore'
 import { useLiveStore } from './liveStore'
 import { useMapStore } from './mapStore'
 import { SIM_MASTER, SIM_PIN, SIM_STEP_MS } from '@/live/simulator/simulatorTransport'
@@ -11,7 +13,7 @@ vi.mock('@/persistence/mapPersistence', () => ({
 class FakeSocket { static OPEN = 1; readyState = 0; send() {} close() {} }
 
 describe('ler da ECU no simulador', () => {
-  beforeEach(() => { vi.useFakeTimers(); vi.stubGlobal('WebSocket', FakeSocket) })
+  beforeEach(() => { vi.useFakeTimers(); vi.stubGlobal('WebSocket', FakeSocket); void useMapStore.getState().clear(); useToastStore.setState({ toasts: [] }) })
   afterEach(() => { useLiveStore.getState().cancel(); vi.unstubAllGlobals(); vi.useRealTimers() })
 
   async function connect() {
@@ -24,27 +26,70 @@ describe('ler da ECU no simulador', () => {
     await vi.advanceTimersByTimeAsync(SIM_STEP_MS * 3)
   }
 
-  it('lê a VE em 18 linhas e marca a origem ECU', async () => {
+  // Os toasts de info somem sozinhos: guarda cada um quando aparece.
+  let shown: Toast[] = []
+  useToastStore.subscribe(s => { shown.push(...s.toasts.filter(t => !shown.includes(t))) })
+  beforeEach(() => { shown = [] })
+  const toasts = (tone: 'info' | 'error') => shown.filter(t => t.tone === tone).map(t => t.message)
+
+  async function run(action: () => Promise<unknown>) {
+    const done = action()
+    await vi.advanceTimersByTimeAsync(10_000)
+    await done
+  }
+
+  it('lê a VE em 18 linhas só para a referência ECU', async () => {
     await connect()
     const totals: number[] = []
     const off = useEcuReadStore.subscribe(s => { if (s.progress) totals.push(s.progress.done) })
-    const reading = useEcuReadStore.getState().read(['ve'])
-    await vi.advanceTimersByTimeAsync(2000)
-    await reading
+    await run(() => useEcuReadStore.getState().read(['ve']))
     off()
     expect(Math.max(...totals)).toBe(18)
-    expect(useEcuReadStore.getState().error).toBeNull()
-    expect(useMapStore.getState().originalMap?.origins.ve?.kind).toBe('ecu')
-    expect(useMapStore.getState().editableMap).toHaveLength(16)
+    expect(toasts('error')).toEqual([])
+    expect(useMapStore.getState().ecuMap?.origins.ve?.kind).toBe('ecu')
+    expect(useMapStore.getState().editableMap).toBeNull()
   })
 
-  it('com edição na tabela lida, espera a escolha', async () => {
+  it('copiar tudo: lê e substitui a edição', async () => {
     await connect()
+    await run(() => useEcuReadStore.getState().readAndCopy())
+    const s = useMapStore.getState()
+    expect([s.editableMap, s.editableIgnitionMap, s.editableLambdaMap].map(m => m?.length)).toEqual([16, 16, 16])
+    expect(toasts('info').join()).toContain('copiado')
+  })
+
+  it('copiar tudo com leitura incompleta não muda a edição', async () => {
+    await connect()
+    const readMap = useLiveStore.getState().readMap
+    useLiveStore.setState({
+      readMap: async (tables, onProgress) => {
+        const file = await readMap(tables, onProgress)
+        const { ignition: _, ...rest } = file.tables
+        return { ...file, tables: rest, incomplete: ['ignition'] }
+      },
+    })
+    try {
+      await run(() => useEcuReadStore.getState().readAndCopy())
+    } finally {
+      useLiveStore.setState({ readMap })
+    }
+    expect(useMapStore.getState().editableMap).toBeNull()
+    expect(useMapStore.getState().ecuMap?.cells).toHaveLength(16)
+    expect(toasts('error').join()).toContain('A edição não mudou')
+  })
+
+  it('grava, salva na memória e lê de volta os mesmos valores', async () => {
+    await connect()
+    await run(() => useEcuReadStore.getState().readAndCopy())
     useMapStore.getState().updateCell(0, 0, 999)
-    const reading = useEcuReadStore.getState().read(['ve'])
-    await vi.advanceTimersByTimeAsync(2000)
-    await reading
-    expect(useEcuReadStore.getState().pending?.source).toBe('ecu')
-    expect(useMapStore.getState().editableMap![0][0]).toBe(999)
+    await run(() => useEcuWriteStore.getState().write(['ve']))
+    expect(toasts('error')).toEqual([])
+    expect(useMapStore.getState().ecuMap!.cells![0][0]).toBe(999)
+    await run(() => useEcuWriteStore.getState().save())
+    expect(toasts('info')).toContain('Memória da ECU salva.')
+
+    useMapStore.setState({ ecuMap: null })
+    await run(() => useEcuReadStore.getState().read(['ve']))
+    expect(useMapStore.getState().ecuMap!.cells![0][0]).toBe(999)
   })
 })

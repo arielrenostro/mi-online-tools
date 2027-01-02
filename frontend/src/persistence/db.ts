@@ -1,13 +1,23 @@
 import { openDB, type IDBPDatabase } from 'idb'
-import type { MapModel } from '@/types/map'
+import type { Axes, MapModel } from '@/types/map'
 import type { DatalogModel } from '@/types/datalog'
 
 export interface MapDBEntry {
+  fileMap:               MapModel | null
+  ecuMap:                MapModel | null
+  axes:                  Axes | null
+  editableCells:         number[][] | null
+  editableIgnitionCells: number[][] | null
+  editableLambdaCells:   number[][] | null
+  savedAt:               number
+}
+
+/** Formato anterior às referências; lido e convertido em `mapMigration.ts`. */
+export interface LegacyMapDBEntry {
   originalModel:         MapModel
   editableCells:         number[][] | null
   editableIgnitionCells: number[][] | null
   editableLambdaCells:   number[][] | null
-  csvBlob:               Blob
   savedAt:               number
 }
 

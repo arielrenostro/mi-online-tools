@@ -17,6 +17,14 @@ describe('toastStore', () => {
     expect(useToastStore.getState().toasts).toEqual([])
   })
 
+  it('keeps an error toast until it is closed', () => {
+    const id = useToastStore.getState().show({ message: 'falhou', tone: 'error' })
+    vi.advanceTimersByTime(TOAST_DURATION_MS * 2)
+    expect(useToastStore.getState().toasts).toHaveLength(1)
+    useToastStore.getState().dismiss(id)
+    expect(useToastStore.getState().toasts).toEqual([])
+  })
+
   it('dismiss removes only the given toast', () => {
     const a = useToastStore.getState().show({ message: 'a' })
     useToastStore.getState().show({ message: 'b' })

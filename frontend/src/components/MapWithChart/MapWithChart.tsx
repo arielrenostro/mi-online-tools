@@ -22,8 +22,6 @@ interface MapWithChartProps {
   onRedo?:        () => void
   canUndo?:       boolean
   canRedo?:       boolean
-  onReset?:       () => void
-  resetDisabled?: boolean
   /** Selection shared with the other tables of the grid; the chart mirrors it and feeds it. */
   /** Optional: without it the table and chart keep a private selection. */
   selection?:         Selection
@@ -49,8 +47,6 @@ export default function MapWithChart({
   onRedo,
   canUndo,
   canRedo,
-  onReset,
-  resetDisabled,
   selection: sharedSelection,
   onSelectionChange: onSharedSelectionChange,
   onKeyDelegate,
@@ -161,8 +157,6 @@ export default function MapWithChart({
           onRedo={onRedo}
           canUndo={canUndo}
           canRedo={canRedo}
-          onReset={onReset}
-          resetDisabled={resetDisabled}
         />
       </div>
 

@@ -1,5 +1,6 @@
 import { lsGet, lsSet, lsClear } from './localStorage'
 import * as mapPersistence       from './mapPersistence'
+import { migrateMapEntry }       from './mapMigration'
 import * as logPersistence       from './logPersistence'
 import { upgradeLogEntry }       from './logMigration'
 import * as runPersistence from './runPersistence'
@@ -9,7 +10,6 @@ import { isLegacyCorrectionFilters, migrateLegacyCorrectionFilters } from '@/uti
 import type { CorrectionRun } from '@/types/correction'
 import type { LogEntry } from '@/types/datalog'
 import { canonicalSignalName } from '@/signals/signalRegistry'
-import type { MapModel } from '@/types/map'
 
 export async function restoreSession(): Promise<void> {
   await Promise.allSettled([
@@ -36,20 +36,7 @@ async function restoreMap(): Promise<void> {
   let entry
   try { entry = await mapPersistence.loadMap() } catch { return }
   if (!entry) return
-  const model = withOrigins(entry.originalModel, entry.savedAt)
-  useMapStore.getState().hydrate({
-    originalModel:         model,
-    editableCells:         entry.editableCells         ?? model.cells,
-    editableIgnitionCells: entry.editableIgnitionCells ?? model.ignitionCells,
-    editableLambdaCells:   entry.editableLambdaCells   ?? model.lambdaCells,
-  })
-}
-
-/** Mapa salvo antes das origens: as três tabelas vieram do arquivo salvo. */
-function withOrigins(model: MapModel, savedAt: number): MapModel {
-  if (model.origins) return model
-  const origin = { kind: 'file' as const, fileName: model.name, importedAt: savedAt }
-  return { ...model, origins: { ve: origin, ignition: origin, lambda: origin } }
+  useMapStore.getState().hydrate(migrateMapEntry(entry))
 }
 
 async function restoreLogs(): Promise<void> {
@@ -119,7 +106,7 @@ async function restoreRuns(): Promise<void> {
   let legacy
   try { legacy = await legacySnapshot.loadLegacySnapshot() } catch { legacy = undefined }
   if (legacy) {
-    const map = useMapStore.getState().originalMap
+    const map = useMapStore.getState().axes
     if (runs.length === 0 && map) {
       const run = legacySnapshotToRun(legacy, map)
       try {

@@ -1,47 +1,61 @@
+import { toastError } from './toastStore'
 import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
-import type { MapModel, ParsedMapFile, TableId } from '@/types/map'
+import type { Axes, MapModel, ParsedMapFile, TableId } from '@/types/map'
 import { parseMapClient }    from '@/parsers/mapParser'
 import * as mapPersistence   from '@/persistence/mapPersistence'
-import { deepEqual }         from '@/utils/deepEqual'
 import { debounce }          from '@/utils/debounce'
-import { TABLE_NAMES, mergeImport, planImport, type ImportItem } from '@/utils/mapImport'
+import { TABLE_IDS, TABLE_NAMES, mergeImport, planImport, tableCells, type ImportItem } from '@/utils/mapImport'
+import { axesOf, mergeReading, planCopy, sameAxes, type EditTables } from '@/utils/mapReference'
 
 const MAX_HISTORY = 50
 
 interface MapState {
-  originalMap: MapModel | null
+  /** Referência do arquivo importado; as linhas dele são a base da exportação. */
+  fileMap: MapModel | null
+  /** Referência do que foi lido (ou gravado) na ECU. */
+  ecuMap:  MapModel | null
+  /** Eixos do mapa em edição; `null` = nenhuma tabela em edição. */
+  axes:    Axes | null
+  isLoading: boolean
+  lastError: string | null
+
   editableMap: number[][] | null
-  isDirty:     boolean
-  isLoading:   boolean
-  lastError:   string | null
   history:     number[][][]
   future:      number[][][]
 
   editableIgnitionMap: number[][] | null
-  isDirtyIgnition:     boolean
   historyIgnition:     number[][][]
   futureIgnition:      number[][][]
 
-  editableLambdaMap:   number[][] | null
-  isDirtyLambda:       boolean
-  historyLambda:       number[][][]
-  futureLambda:        number[][][]
+  editableLambdaMap: number[][] | null
+  historyLambda:     number[][][]
+  futureLambda:      number[][][]
 }
 
+/** Linhas confirmadas pela ECU: índice interno (maior MAP primeiro) → valores. */
+export type WrittenRows = Partial<Record<TableId, Map<number, number[]>>>
+
 interface MapActions {
-  /** Carrega tudo o que o arquivo oferece, substituindo o mapa inteiro. */
+  /** Importa tudo o que o arquivo oferece. */
   loadMap(file: File): Promise<void>
-  /** Lê o arquivo sem mudar o mapa; `null` (com `lastError`) quando não é um mapa. */
+  /** Lê o arquivo sem mudar nada; `null` (com `lastError`) quando não é um mapa. */
   readMapFile(file: File): Promise<ParsedMapFile | null>
-  /** Substitui só as tabelas escolhidas; seleção não permitida é ignorada. */
+  /** Substitui as tabelas escolhidas da referência do arquivo; na edição entram só as que faltam. */
   importTables(file: ParsedMapFile, selection: ImportItem[]): Promise<void>
-  resetEditable(): void
+  /** Uma leitura da ECU entra só na referência ECU. */
+  applyReading(file: ParsedMapFile): Promise<void>
+  /** Copia as tabelas de uma referência para a edição (um passo de desfazer por tabela). */
+  copyToEdit(source: 'file' | 'ecu', tables: TableId[]): Promise<void>
+  /** O que a ECU confirmou de uma gravação passa a ser a referência ECU. */
+  applyWritten(axes: Axes, rows: WrittenRows): Promise<void>
   updateCell(row: number, col: number, value: number): void
   bulkUpdateCells(changes: { row: number; col: number; value: number }[]): void
   clear(): Promise<void>
   hydrate(data: {
-    originalModel:         MapModel
+    fileMap:               MapModel | null
+    ecuMap:                MapModel | null
+    axes:                  Axes | null
     editableCells:         number[][] | null
     editableIgnitionCells: number[][] | null
     editableLambdaCells:   number[][] | null
@@ -51,23 +65,21 @@ interface MapActions {
 
   updateIgnitionCell(row: number, col: number, value: number): void
   bulkUpdateIgnitionCells(changes: { row: number; col: number; value: number }[]): void
-  resetIgnition(): void
   undoIgnition(): void
   redoIgnition(): void
 
   updateLambdaCell(row: number, col: number, value: number): void
   bulkUpdateLambdaCells(changes: { row: number; col: number; value: number }[]): void
-  resetLambda(): void
   undoLambda(): void
   redoLambda(): void
 }
 
 const initial: MapState = {
-  originalMap: null, editableMap: null,
-  isDirty: false, isLoading: false, lastError: null,
-  history: [], future: [],
-  editableIgnitionMap: null, isDirtyIgnition: false, historyIgnition: [], futureIgnition: [],
-  editableLambdaMap:   null, isDirtyLambda:   false, historyLambda:   [], futureLambda:   [],
+  fileMap: null, ecuMap: null, axes: null,
+  isLoading: false, lastError: null,
+  editableMap: null, history: [], future: [],
+  editableIgnitionMap: null, historyIgnition: [], futureIgnition: [],
+  editableLambdaMap:   null, historyLambda:   [], futureLambda:   [],
 }
 
 const _saveVeDebounced = debounce(async (cells: number[][]) => {
@@ -96,35 +108,74 @@ function pushHistory(history: number[][][], current: number[][]): number[][][] {
   return next.length > MAX_HISTORY ? next.slice(next.length - MAX_HISTORY) : next
 }
 
-function clampVe(v: number)       { return Math.max(100,  Math.min(9999, Math.round(v))) }
-function clampIgnition(v: number) { return Math.max(0,    Math.min(100,  Math.round(v))) }
-function clampLambda(v: number)   { return Math.max(0,    Math.min(2000, Math.round(v))) }
+function clamp(min: number, max: number) {
+  return (v: number) => Math.max(min, Math.min(max, Math.round(v)))
+}
+
+/** Onde cada tabela em edição mora no estado. */
+const EDIT = {
+  ve:       { cells: 'editableMap',         history: 'history',         future: 'future',         clamp: clamp(100, 9999), save: _saveVeDebounced },
+  ignition: { cells: 'editableIgnitionMap', history: 'historyIgnition', future: 'futureIgnition', clamp: clamp(0, 100),    save: _saveIgnitionDebounced },
+  lambda:   { cells: 'editableLambdaMap',   history: 'historyLambda',   future: 'futureLambda',   clamp: clamp(0, 2000),   save: _saveLambdaDebounced },
+} as const
+
+export function editTables(s: Pick<MapState, 'editableMap' | 'editableIgnitionMap' | 'editableLambdaMap'>): EditTables {
+  return { ve: s.editableMap, ignition: s.editableIgnitionMap, lambda: s.editableLambdaMap }
+}
 
 export const useMapStore = create<MapState & MapActions>()(
   subscribeWithSelector((set, get) => {
-  async function apply(current: MapModel | null, file: ParsedMapFile, selection: ImportItem[]) {
-    cancelPendingSaves()
-    const model = mergeImport(current, file, selection, Date.now())
-    const fresh = (cells: number[][] | null) => (cells ? snap(cells) : null)
-    set({
-      originalMap: model,
-      lastError: null,
-      // Só as tabelas importadas (ou que deixaram de existir) recomeçam; as outras ficam como estão.
-      ...(selection.includes('ve') || !model.cells
-        ? { editableMap: fresh(model.cells), isDirty: false, history: [], future: [] } : {}),
-      ...(selection.includes('ignition') || !model.ignitionCells
-        ? { editableIgnitionMap: fresh(model.ignitionCells), isDirtyIgnition: false, historyIgnition: [], futureIgnition: [] } : {}),
-      ...(selection.includes('lambda') || !model.lambdaCells
-        ? { editableLambdaMap: fresh(model.lambdaCells), isDirtyLambda: false, historyLambda: [], futureLambda: [] } : {}),
-    })
-    const state = get()
+  /** Grava referências e edição de uma vez, depois de uma mudança que não é edição de célula. */
+  async function persist() {
+    const s = get()
     try {
-      await mapPersistence.saveMap(model, {
-        cells: state.editableMap, ignition: state.editableIgnitionMap, lambda: state.editableLambdaMap,
+      await mapPersistence.saveMap({
+        fileMap: s.fileMap, ecuMap: s.ecuMap, axes: s.axes,
+        editableCells: s.editableMap, editableIgnitionCells: s.editableIgnitionMap, editableLambdaCells: s.editableLambdaMap,
       })
     } catch (err) {
-      set({ lastError: err instanceof Error ? err.message : 'Não foi possível salvar o mapa.' })
+      fail(err instanceof Error ? err.message : 'Não foi possível salvar o mapa.')
     }
+  }
+
+  /** O erro fica no estado e é contado por toast. */
+  function fail(lastError: string) {
+    set({ lastError })
+    toastError(lastError)
+  }
+
+  function change(id: TableId, changes: { row: number; col: number; value: number }[]) {
+    const keys = EDIT[id]
+    const current = get()[keys.cells]
+    if (!current) return
+    const next = snap(current)
+    for (const { row, col, value } of changes) next[row][col] = keys.clamp(value)
+    set({ [keys.cells]: next, [keys.history]: pushHistory(get()[keys.history], current), [keys.future]: [] })
+    keys.save(next)
+  }
+
+  function undoTable(id: TableId) {
+    const keys = EDIT[id]
+    const current = get()[keys.cells]
+    const history = get()[keys.history]
+    if (!history.length || !current) return
+    const prev = history[history.length - 1]
+    set({
+      [keys.cells]:   prev,
+      [keys.history]: history.slice(0, -1),
+      [keys.future]:  [snap(current), ...get()[keys.future]].slice(0, MAX_HISTORY),
+    })
+    keys.save(prev)
+  }
+
+  function redoTable(id: TableId) {
+    const keys = EDIT[id]
+    const current = get()[keys.cells]
+    const future = get()[keys.future]
+    if (!future.length || !current) return
+    const next = future[0]
+    set({ [keys.cells]: next, [keys.history]: pushHistory(get()[keys.history], current), [keys.future]: future.slice(1) })
+    keys.save(next)
   }
 
   return {
@@ -133,10 +184,10 @@ export const useMapStore = create<MapState & MapActions>()(
     async loadMap(file) {
       const parsed = await get().readMapFile(file)
       if (!parsed) return
-      await apply(null, parsed, Object.keys(parsed.tables) as TableId[])
+      await get().importTables(parsed, ['axes', ...(Object.keys(parsed.tables) as TableId[])])
       if (parsed.incomplete.length > 0) {
         const names = parsed.incomplete.map(id => TABLE_NAMES[id]).join(', ')
-        set({ lastError: `Incompleta no arquivo e não carregada: ${names}.` })
+        fail(`Incompleta no arquivo e não carregada: ${names}.`)
       }
     },
 
@@ -147,165 +198,100 @@ export const useMapStore = create<MapState & MapActions>()(
         set({ isLoading: false })
         return parsed
       } catch (err) {
-        set({ isLoading: false, lastError: err instanceof Error ? err.message : 'Erro ao parsear mapa.' })
+        set({ isLoading: false })
+        fail(err instanceof Error ? err.message : 'Erro ao parsear mapa.')
         return null
       }
     },
 
     async importTables(file, selection) {
-      const current = get().originalMap
+      const current = get().fileMap
       if (!planImport(current, file, selection).allowed) return
-      await apply(current, file, selection)
-    },
-
-    // ── VE ───────────────────────────────────────────────────────────────────
-
-    resetEditable() {
-      const { originalMap, editableMap, history } = get()
-      if (!originalMap?.cells || !editableMap) return
-      const fresh = snap(originalMap.cells)
-      set({ editableMap: fresh, isDirty: false, history: pushHistory(history, editableMap), future: [] })
-      _saveVeDebounced(fresh)
-    },
-
-    updateCell(row, col, value) {
-      const { editableMap, originalMap, history } = get()
-      if (!editableMap || !originalMap) return
-      const clamped = clampVe(value)
-      const newMap  = editableMap.map((r, ri) =>
-        ri === row ? r.map((c, ci) => (ci === col ? clamped : c)) : r
-      )
-      set({ editableMap: newMap, isDirty: !deepEqual(newMap, originalMap.cells), history: pushHistory(history, editableMap), future: [] })
-      _saveVeDebounced(newMap)
-    },
-
-    bulkUpdateCells(changes) {
-      const { editableMap, originalMap, history } = get()
-      if (!editableMap || !originalMap) return
-      const newMap = snap(editableMap)
-      for (const { row, col, value } of changes) {
-        newMap[row][col] = clampVe(value)
+      cancelPendingSaves()
+      const fileMap = mergeImport(current, file, selection, Date.now())
+      const axes = get().axes ?? axesOf(fileMap)
+      // Na edição entram só as tabelas que ela não tem, e só se os pontos forem os mesmos.
+      const added: Record<string, unknown> = {}
+      if (sameAxes(axes, fileMap)) {
+        for (const id of TABLE_IDS) {
+          const cells = tableCells(fileMap, id)
+          if (selection.includes(id) && cells && !get()[EDIT[id].cells]) added[EDIT[id].cells] = snap(cells)
+        }
       }
-      set({ editableMap: newMap, isDirty: !deepEqual(newMap, originalMap.cells), history: pushHistory(history, editableMap), future: [] })
-      _saveVeDebounced(newMap)
+      const editing = Object.keys(added).length > 0
+      set({ fileMap, lastError: null, ...added, ...(editing ? { axes } : {}) })
+      await persist()
     },
 
-    undo() {
-      const { history, editableMap, originalMap, future } = get()
-      if (!history.length || !editableMap || !originalMap) return
-      const prev      = history[history.length - 1]
-      const newFuture = [snap(editableMap), ...future].slice(0, MAX_HISTORY)
-      set({ editableMap: prev, isDirty: !deepEqual(prev, originalMap.cells), history: history.slice(0, -1), future: newFuture })
-      _saveVeDebounced(prev)
+    async applyReading(file) {
+      cancelPendingSaves()
+      set({ ecuMap: mergeReading(get().ecuMap, file, Date.now()) })
+      await persist()
     },
 
-    redo() {
-      const { future, editableMap, originalMap, history } = get()
-      if (!future.length || !editableMap || !originalMap) return
-      const next = future[0]
-      set({ editableMap: next, isDirty: !deepEqual(next, originalMap.cells), history: pushHistory(history, editableMap), future: future.slice(1) })
-      _saveVeDebounced(next)
-    },
-
-    // ── Ignition ─────────────────────────────────────────────────────────────
-
-    updateIgnitionCell(row, col, value) {
-      const { editableIgnitionMap, originalMap, historyIgnition } = get()
-      if (!editableIgnitionMap || !originalMap) return
-      const clamped = clampIgnition(value)
-      const newMap  = editableIgnitionMap.map((r, ri) =>
-        ri === row ? r.map((c, ci) => (ci === col ? clamped : c)) : r
-      )
-      set({ editableIgnitionMap: newMap, isDirtyIgnition: !deepEqual(newMap, originalMap.ignitionCells), historyIgnition: pushHistory(historyIgnition, editableIgnitionMap), futureIgnition: [] })
-      _saveIgnitionDebounced(newMap)
-    },
-
-    bulkUpdateIgnitionCells(changes) {
-      const { editableIgnitionMap, originalMap, historyIgnition } = get()
-      if (!editableIgnitionMap || !originalMap) return
-      const newMap = snap(editableIgnitionMap)
-      for (const { row, col, value } of changes) {
-        newMap[row][col] = clampIgnition(value)
+    async copyToEdit(source, ids) {
+      const state = get()
+      const ref = source === 'file' ? state.fileMap : state.ecuMap
+      if (!ref) return
+      const plan = planCopy(state.axes, editTables(state), ref, ids)
+      if (plan.tables.length === 0) return
+      cancelPendingSaves()
+      const patch: Record<string, unknown> = { axes: axesOf(ref) }
+      for (const id of plan.tables) {
+        const keys = EDIT[id]
+        const current = state[keys.cells]
+        patch[keys.cells] = snap(tableCells(ref, id)!)
+        // Com outra quantidade de pontos o que havia antes não cabe mais: não há o que desfazer.
+        patch[keys.history] = current && !plan.resizes ? pushHistory(state[keys.history], current) : []
+        patch[keys.future] = []
       }
-      set({ editableIgnitionMap: newMap, isDirtyIgnition: !deepEqual(newMap, originalMap.ignitionCells), historyIgnition: pushHistory(historyIgnition, editableIgnitionMap), futureIgnition: [] })
-      _saveIgnitionDebounced(newMap)
-    },
-
-    resetIgnition() {
-      const { originalMap, editableIgnitionMap, historyIgnition } = get()
-      if (!originalMap?.ignitionCells || !editableIgnitionMap) return
-      const fresh = snap(originalMap.ignitionCells)
-      set({ editableIgnitionMap: fresh, isDirtyIgnition: false, historyIgnition: pushHistory(historyIgnition, editableIgnitionMap), futureIgnition: [] })
-      _saveIgnitionDebounced(fresh)
-    },
-
-    undoIgnition() {
-      const { historyIgnition, editableIgnitionMap, originalMap, futureIgnition } = get()
-      if (!historyIgnition.length || !editableIgnitionMap || !originalMap) return
-      const prev      = historyIgnition[historyIgnition.length - 1]
-      const newFuture = [snap(editableIgnitionMap), ...futureIgnition].slice(0, MAX_HISTORY)
-      set({ editableIgnitionMap: prev, isDirtyIgnition: !deepEqual(prev, originalMap.ignitionCells), historyIgnition: historyIgnition.slice(0, -1), futureIgnition: newFuture })
-      _saveIgnitionDebounced(prev)
-    },
-
-    redoIgnition() {
-      const { futureIgnition, editableIgnitionMap, originalMap, historyIgnition } = get()
-      if (!futureIgnition.length || !editableIgnitionMap || !originalMap) return
-      const next = futureIgnition[0]
-      set({ editableIgnitionMap: next, isDirtyIgnition: !deepEqual(next, originalMap.ignitionCells), historyIgnition: pushHistory(historyIgnition, editableIgnitionMap), futureIgnition: futureIgnition.slice(1) })
-      _saveIgnitionDebounced(next)
-    },
-
-    // ── Lambda ───────────────────────────────────────────────────────────────
-
-    updateLambdaCell(row, col, value) {
-      const { editableLambdaMap, originalMap, historyLambda } = get()
-      if (!editableLambdaMap || !originalMap) return
-      const clamped = clampLambda(value)
-      const newMap  = editableLambdaMap.map((r, ri) =>
-        ri === row ? r.map((c, ci) => (ci === col ? clamped : c)) : r
-      )
-      set({ editableLambdaMap: newMap, isDirtyLambda: !deepEqual(newMap, originalMap.lambdaCells), historyLambda: pushHistory(historyLambda, editableLambdaMap), futureLambda: [] })
-      _saveLambdaDebounced(newMap)
-    },
-
-    bulkUpdateLambdaCells(changes) {
-      const { editableLambdaMap, originalMap, historyLambda } = get()
-      if (!editableLambdaMap || !originalMap) return
-      const newMap = snap(editableLambdaMap)
-      for (const { row, col, value } of changes) {
-        newMap[row][col] = clampLambda(value)
+      for (const id of plan.removed) {
+        const keys = EDIT[id]
+        Object.assign(patch, { [keys.cells]: null, [keys.history]: [], [keys.future]: [] })
       }
-      set({ editableLambdaMap: newMap, isDirtyLambda: !deepEqual(newMap, originalMap.lambdaCells), historyLambda: pushHistory(historyLambda, editableLambdaMap), futureLambda: [] })
-      _saveLambdaDebounced(newMap)
+      set(patch)
+      await persist()
     },
 
-    resetLambda() {
-      const { originalMap, editableLambdaMap, historyLambda } = get()
-      if (!originalMap?.lambdaCells || !editableLambdaMap) return
-      const fresh = snap(originalMap.lambdaCells)
-      set({ editableLambdaMap: fresh, isDirtyLambda: false, historyLambda: pushHistory(historyLambda, editableLambdaMap), futureLambda: [] })
-      _saveLambdaDebounced(fresh)
+    async applyWritten(axes, rows) {
+      cancelPendingSaves()
+      const previous = get().ecuMap
+      // Outra quantidade de pontos: o que estava guardado não serve mais.
+      const base = previous && previous.rpmBreakpoints.length === axes.rpmBreakpoints.length
+        && previous.mapBreakpoints.length === axes.mapBreakpoints.length ? previous : null
+      const ecuMap: MapModel = base ? { ...base, ...axesOf(axes) } : {
+        name: 'ECU', rawLines: [], ...axesOf(axes),
+        cells: null, ignitionCells: null, lambdaCells: null, origins: {},
+      }
+      const keys = { ve: 'cells', ignition: 'ignitionCells', lambda: 'lambdaCells' } as const
+      for (const id of TABLE_IDS) {
+        const written = rows[id]
+        if (!written || written.size === 0) continue
+        const current = tableCells(ecuMap, id)
+        // Uma tabela que a referência não tinha só entra inteira.
+        if (!current && written.size < axes.mapBreakpoints.length) continue
+        ecuMap[keys[id]] = axes.mapBreakpoints.map((_, i) => [...(written.get(i) ?? current![i])])
+        ecuMap.origins = { ...ecuMap.origins, [id]: { kind: 'ecu', readAt: Date.now() } }
+      }
+      if (TABLE_IDS.every(id => tableCells(ecuMap, id) === null)) return
+      set({ ecuMap })
+      await persist()
     },
 
-    undoLambda() {
-      const { historyLambda, editableLambdaMap, originalMap, futureLambda } = get()
-      if (!historyLambda.length || !editableLambdaMap || !originalMap) return
-      const prev      = historyLambda[historyLambda.length - 1]
-      const newFuture = [snap(editableLambdaMap), ...futureLambda].slice(0, MAX_HISTORY)
-      set({ editableLambdaMap: prev, isDirtyLambda: !deepEqual(prev, originalMap.lambdaCells), historyLambda: historyLambda.slice(0, -1), futureLambda: newFuture })
-      _saveLambdaDebounced(prev)
-    },
+    updateCell:      (row, col, value) => change('ve', [{ row, col, value }]),
+    bulkUpdateCells: changes => change('ve', changes),
+    undo:            () => undoTable('ve'),
+    redo:            () => redoTable('ve'),
 
-    redoLambda() {
-      const { futureLambda, editableLambdaMap, originalMap, historyLambda } = get()
-      if (!futureLambda.length || !editableLambdaMap || !originalMap) return
-      const next = futureLambda[0]
-      set({ editableLambdaMap: next, isDirtyLambda: !deepEqual(next, originalMap.lambdaCells), historyLambda: pushHistory(historyLambda, editableLambdaMap), futureLambda: futureLambda.slice(1) })
-      _saveLambdaDebounced(next)
-    },
+    updateIgnitionCell:      (row, col, value) => change('ignition', [{ row, col, value }]),
+    bulkUpdateIgnitionCells: changes => change('ignition', changes),
+    undoIgnition:            () => undoTable('ignition'),
+    redoIgnition:            () => redoTable('ignition'),
 
-    // ── General ──────────────────────────────────────────────────────────────
+    updateLambdaCell:      (row, col, value) => change('lambda', [{ row, col, value }]),
+    bulkUpdateLambdaCells: changes => change('lambda', changes),
+    undoLambda:            () => undoTable('lambda'),
+    redoLambda:            () => redoTable('lambda'),
 
     async clear() {
       cancelPendingSaves()
@@ -313,19 +299,13 @@ export const useMapStore = create<MapState & MapActions>()(
       await mapPersistence.clearMap()
     },
 
-    hydrate({ originalModel, editableCells, editableIgnitionCells, editableLambdaCells }) {
+    hydrate({ fileMap, ecuMap, axes, editableCells, editableIgnitionCells, editableLambdaCells }) {
       set({
-        originalMap:         originalModel,
+        ...initial,
+        fileMap, ecuMap, axes,
         editableMap:         editableCells,
-        isDirty:             !deepEqual(editableCells, originalModel.cells),
         editableIgnitionMap: editableIgnitionCells,
-        isDirtyIgnition:     !deepEqual(editableIgnitionCells, originalModel.ignitionCells),
         editableLambdaMap:   editableLambdaCells,
-        isDirtyLambda:       !deepEqual(editableLambdaCells, originalModel.lambdaCells),
-        isLoading: false, lastError: null,
-        history: [], future: [],
-        historyIgnition: [], futureIgnition: [],
-        historyLambda:   [], futureLambda:   [],
       })
     },
   }

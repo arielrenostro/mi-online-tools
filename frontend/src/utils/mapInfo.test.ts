@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { countEditedCells, summarizeMap } from './mapInfo'
+import { sharedOrigin, summarizeMap } from './mapInfo'
 import type { MapModel } from '@/types/map'
 
 type FullMap = MapModel & { cells: number[][]; ignitionCells: number[][]; lambdaCells: number[][] }
@@ -12,79 +12,35 @@ function makeMap(rpm = [1000, 2000, 3000], map = [40, 20]): FullMap {
   }
 }
 
-const clone = (g: number[][]) => g.map(r => [...r])
 
-describe('countEditedCells', () => {
-  it('é 0 para tabelas iguais', () => {
-    const m = makeMap()
-    expect(countEditedCells(clone(m.cells), m.cells)).toBe(0)
+describe('summarizeMap', () => {
+  const origin = { kind: 'ecu' as const, readAt: 5 }
+  const none = { ve: null, ignition: null, lambda: null }
+
+  it('só lido da ECU: nada em edição e sem grade', () => {
+    const ecu = { ...makeMap(), origins: { ve: origin } }
+    const info = summarizeMap(null, ecu, null, none)
+    expect(info.grid).toBeNull()
+    expect(info.tables.ve).toEqual({ file: null, ecu: { at: 5 }, editing: false })
   })
 
-  it('conta cada célula diferente', () => {
+  it('grade e faixas são as da edição', () => {
     const m = makeMap()
-    const e = clone(m.cells)
-    e[0][0] = 150; e[1][2] = 90
-    expect(countEditedCells(e, m.cells)).toBe(2)
-  })
-
-  it('voltar ao valor original deixa de contar', () => {
-    const m = makeMap()
-    const e = clone(m.cells)
-    e[0][1] = 999
-    e[0][1] = 100
-    expect(countEditedCells(e, m.cells)).toBe(0)
+    const info = summarizeMap(null, null, m, { ...none, ve: m.cells })
+    expect(info.grid!.rpmCount).toBe(m.rpmBreakpoints.length)
+    expect(info.grid!.mapMax).toBe(Math.max(...m.mapBreakpoints))
+    expect(info.tables.ve!.editing).toBe(true)
   })
 })
 
-const edited = (info: ReturnType<typeof summarizeMap>) =>
-  [info.tables.ve?.edited, info.tables.ignition?.edited, info.tables.lambda?.edited]
+describe('sharedOrigin', () => {
+  const none = { ve: null, ignition: null, lambda: null }
+  const at = (readAt: number) => ({ kind: 'ecu' as const, readAt })
+  const info = (origins: MapModel['origins']) => summarizeMap(null, { ...makeMap(), origins }, null, none).tables
 
-describe('summarizeMap', () => {
-  it('mapa sem edições: tudo zero, grade e faixas do arquivo', () => {
-    const m = makeMap()
-    const info = summarizeMap(m, clone(m.cells), clone(m.ignitionCells), clone(m.lambdaCells))
-    expect(info).toMatchObject({
-      name: 'a.csv', rpmCount: 3, mapCount: 2,
-      rpmMin: 1000, rpmMax: 3000, mapMin: 20, mapMax: 40,
-    })
-    expect(edited(info)).toEqual([0, 0, 0])
-  })
-
-  it('conta edições por tabela (7 VE, 2 ignição)', () => {
-    const rpm = [1000, 2000, 3000, 4000]
-    const m = makeMap(rpm, [60, 40, 20])
-    const ve = clone(m.cells)
-    for (let i = 0; i < 7; i++) ve[Math.floor(i / 4)][i % 4] += 5
-    const ign = clone(m.ignitionCells)
-    ign[2][0] = 1; ign[2][3] = 2
-    const info = summarizeMap(m, ve, ign, clone(m.lambdaCells))
-    expect(edited(info)).toEqual([7, 2, 0])
-  })
-
-  it('faixas não dependem da ordem dos breakpoints', () => {
-    const m = makeMap([3000, 1000, 2000], [20, 60, 40])
-    const info = summarizeMap(m, m.cells, m.ignitionCells, m.lambdaCells)
-    expect([info.rpmMin, info.rpmMax, info.mapMin, info.mapMax]).toEqual([1000, 3000, 20, 60])
-  })
-
-  it('grade fora do padrão (16×16)', () => {
-    const rpm = Array.from({ length: 16 }, (_, i) => 500 + i * 500)
-    const map = Array.from({ length: 16 }, (_, i) => 160 - i * 10)
-    const m = makeMap(rpm, map)
-    const info = summarizeMap(m, m.cells, m.ignitionCells, m.lambdaCells)
-    expect([info.rpmCount, info.mapCount]).toEqual([16, 16])
-  })
-
-  it('tabelas editáveis ausentes contam 0', () => {
-    const m = makeMap()
-    const info = summarizeMap(m, null, null, null)
-    expect(edited(info)).toEqual([0, 0, 0])
-  })
-
-  it('tabela não carregada é null e a carregada traz a origem', () => {
-    const origin = { kind: 'file' as const, fileName: 'b.csv', importedAt: 5 }
-    const m: MapModel = { ...makeMap(), ignitionCells: null, lambdaCells: null, origins: { ve: origin } }
-    const info = summarizeMap(m, m.cells, null, null)
-    expect(info.tables).toEqual({ ve: { origin, edited: 0 }, ignition: null, lambda: null })
+  it('uma origem só, várias ou nenhuma', () => {
+    expect(sharedOrigin(info({ ve: at(1), ignition: at(1) }), 'ecu')).toEqual({ at: 1 })
+    expect(sharedOrigin(info({ ve: at(1), ignition: at(2) }), 'ecu')).toBe('mixed')
+    expect(sharedOrigin(info({}), 'ecu')).toBeNull()
   })
 })

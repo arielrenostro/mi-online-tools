@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { ConnectionHelp } from '@/features/live/ConnectionHelp'
+import { CopyFromEcuCard } from '@/features/live/CopyFromEcuCard'
 import { DeviceSearch } from '@/features/live/DeviceSearch'
 import { EnginePhaseRow } from '@/features/live/EnginePhaseRow'
 import { PairingPanel } from '@/features/live/PairingPanel'
@@ -31,6 +32,7 @@ export default function EcuPage() {
                       request={request} reply={view.pairing.reply} />
       )}
       {view.phase && <EnginePhaseRow />}
+      <CopyFromEcuCard />
       {view.help && <ConnectionHelp />}
 
       {/* No fim da tela: não disputa espaço com a conexão real. */}

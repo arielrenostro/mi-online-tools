@@ -47,8 +47,8 @@ export function RecordingList() {
 
   const open = (meta: RecordingMeta) => run(meta.id, async () => {
     await useLogStore.getState().addLog(await buildFile(meta))
-    // A lista de logs e o erro dela ficam acima, talvez fora da tela.
-    toast(useLogStore.getState().lastError ?? 'Gravação adicionada aos logs.')
+    // A lista de logs fica acima, talvez fora da tela; o erro já é um toast.
+    if (!useLogStore.getState().lastError) toast('Gravação adicionada aos logs.')
   })
 
   const exportFile = (meta: RecordingMeta) => run(meta.id, async () => {

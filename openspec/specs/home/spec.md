@@ -37,7 +37,7 @@ logs are active and loaded.
 ### Requirement: Opening files from Início
 Início SHALL let the user import datalog CSVs and, while no map is loaded, a map CSV, by dragging and
 dropping them on the Telemetria or Mapas card, without leaving the screen. It SHALL NOT show import
-buttons: files are picked in the Logs and Arquivo tabs. A loaded map is replaced only from the Arquivo
+buttons: files are picked in the Logs and Geral tabs. A loaded map is replaced only from the Geral
 tab.
 
 #### Scenario: Importing a map

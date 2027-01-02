@@ -1,23 +1,8 @@
-import { getDB, type MapDBEntry } from './db'
-import type { MapModel } from '@/types/map'
+import { getDB, type LegacyMapDBEntry, type MapDBEntry } from './db'
 
-export interface EditableTables {
-  cells:    number[][] | null
-  ignition: number[][] | null
-  lambda:   number[][] | null
-}
-
-export async function saveMap(originalModel: MapModel, editable: EditableTables): Promise<void> {
+export async function saveMap(entry: Omit<MapDBEntry, 'savedAt'>): Promise<void> {
   const db = await getDB()
-  const entry: MapDBEntry = {
-    originalModel,
-    editableCells:         editable.cells,
-    editableIgnitionCells: editable.ignition,
-    editableLambdaCells:   editable.lambda,
-    csvBlob: new Blob([originalModel.rawLines.join('\n')]),
-    savedAt: Date.now(),
-  }
-  await db.put('map', entry, 'current')
+  await db.put('map', { ...entry, savedAt: Date.now() }, 'current')
 }
 
 /** Lê e grava na mesma transação: uma importação nunca fica no meio e é sobrescrita. */
@@ -33,7 +18,7 @@ export const updateEditableCells = (cells: number[][]) => patchEntry({ editableC
 export const updateIgnitionCells = (cells: number[][]) => patchEntry({ editableIgnitionCells: cells })
 export const updateLambdaCells   = (cells: number[][]) => patchEntry({ editableLambdaCells: cells })
 
-export async function loadMap(): Promise<MapDBEntry | undefined> {
+export async function loadMap(): Promise<MapDBEntry | LegacyMapDBEntry | undefined> {
   const db = await getDB()
   return db.get('map', 'current')
 }

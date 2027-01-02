@@ -18,7 +18,7 @@ export const SIM_DEVICES: BridgeDevice[] = [
 ]
 
 /**
- * Faz o papel do ESP32 (ADR 0001) e, pelos quadros binários, o da Master (`#D50`, `#D01`, `#D00`, `#X02` e a leitura do mapa).
+ * Faz o papel do ESP32 (ADR 0001) e, pelos quadros binários, o da Master (`#D50`, `#D01`, `#D00`, `#X02`, a leitura e a gravação do mapa e `#D04`).
  * O pareamento vale enquanto esta fábrica existir, como o vínculo salvo na placa.
  */
 export function simulatorTransport(cycles: SimCycle[] = logToCycles(demoLog)): TransportFactory {
@@ -26,6 +26,8 @@ export function simulatorTransport(cycles: SimCycle[] = logToCycles(demoLog)): T
   let device: BridgeDevice | undefined
   let paired = false
   let parameters = SIM_X02
+  /** A RAM simulada: o mapa de exemplo, com o que for gravado. */
+  const map = new Map(SIM_MAP)
 
   return (handlers) => {
     const timers = new Set<ReturnType<typeof setTimeout>>()
@@ -113,7 +115,9 @@ export function simulatorTransport(cycles: SimCycle[] = logToCycles(demoLog)): T
       if (line === '#D50') bytes('#D50;ME7.4.4\n')
       else if (line === '#D01' && streamTimer === undefined) stream()
       else if (line === '#D00') stopStream()
-      else if (SIM_MAP.has(line)) bytes(`${SIM_MAP.get(line)}\n`)
+      else if (map.has(line)) bytes(`${map.get(line)}\n`)
+      else if (map.has(line.split(';')[0])) { map.set(line.split(';')[0], line); bytes(`${line}\n`) } // a ECU ecoa a escrita
+      else if (line === '#D04') bytes(`${line}\n`)
       else if (line === '#X02') bytes(`${parameters}\n`)
       else if (line.startsWith('#X02;')) { parameters = line; bytes(`${parameters}\n`) } // a ECU ecoa a escrita
     }

@@ -1,0 +1,71 @@
+# Spec Delta
+
+## Purpose
+
+Writes the edited map to the ECU RAM and, as a separate action, saves the RAM to the ECU memory.
+
+## ADDED Requirements
+
+### Requirement: Writing the edited map
+Each map tab SHALL offer "Gravar na ECU", which after a confirmation writes the edited RPM and MAP
+axes and that tab's table to the ECU RAM. It SHALL NOT read or compare the ECU before writing, and
+SHALL be enabled only while the Master is streaming and the table is being edited.
+
+#### Scenario: Writing VE
+- **WHEN** the user confirms "Gravar na ECU" on the VE tab
+- **THEN** the 2 axis lines and the 16 VE lines are sent in a single pause of the streaming
+
+#### Scenario: Confirmation
+- **WHEN** the confirmation is shown
+- **THEN** it says that the axes are written too and apply to every table in the ECU
+
+#### Scenario: Not connected
+- **WHEN** the Master is not streaming
+- **THEN** the action is disabled
+
+### Requirement: Each line is confirmed
+A line SHALL count as written only when the ECU echoes the same values. The app SHALL report the lines
+not confirmed, and SHALL NOT send table lines after an axis line that was not confirmed.
+
+#### Scenario: A table line without echo
+- **WHEN** one VE line is not echoed
+- **THEN** the other lines are still sent and the app names the one that failed
+
+#### Scenario: An axis without echo
+- **WHEN** an axis line is not echoed
+- **THEN** no table line is sent and the user is told
+
+#### Scenario: Connection lost
+- **WHEN** the connection drops during a write
+- **THEN** the user is told that the writing did not finish
+
+### Requirement: ECU reference follows a write
+Confirmed lines SHALL update the ECU reference. The edit SHALL NOT change.
+
+#### Scenario: After writing
+- **WHEN** all VE lines are confirmed
+- **THEN** the ECU reference shows the written VE
+
+### Requirement: Saving to the ECU memory
+The app SHALL offer "Salvar na memória" next to the write action, separate from it. After a
+confirmation saying that everything in the ECU RAM is saved, including a phase inversion, it sends
+`#D04`. It SHALL report success only when the ECU echoes it.
+
+#### Scenario: Writing does not save
+- **WHEN** the map is written
+- **THEN** `#D04` is not sent
+
+#### Scenario: Echo received
+- **WHEN** the user confirms and the ECU echoes `#D04`
+- **THEN** the app says the memory was saved
+
+#### Scenario: No echo
+- **WHEN** the ECU does not answer
+- **THEN** the app says the save was not confirmed
+
+### Requirement: Simulated writing
+The simulator SHALL keep written lines, echo them and echo `#D04`.
+
+#### Scenario: Reading back
+- **WHEN** VE is written and then read in the simulator
+- **THEN** the written values come back

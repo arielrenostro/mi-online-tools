@@ -32,18 +32,18 @@ visible across every route, except in immersive mode (see `app-shell`).
 
 ### Requirement: Map prerequisite guard
 The Eficiência Volumétrica, Ignition and Lambda routes under Mapa SHALL each require their own table
-to be loaded; without it they SHALL render a notice with a link to the Arquivo tab instead of their
-content. The Arquivo tab (`/mapa/arquivo`) SHALL NOT have this requirement, and the Mapa tab bar
-SHALL remain visible regardless of what is loaded.
+in the edit or in a reference; without it they SHALL render a notice with a link to the Arquivo tab
+instead of their content. The Arquivo tab (`/mapa/arquivo`) SHALL NOT have this requirement, and the
+Mapa tab bar SHALL remain visible regardless of what is loaded.
 
 #### Scenario: Accessing Mapa without a map
-- **WHEN** the user navigates to `/mapa/ve`, `/mapa/ignition` or `/mapa/lambda` without a map
-  imported
+- **WHEN** the user navigates to `/mapa/ve`, `/mapa/ignition` or `/mapa/lambda` with nothing imported
+  or read
 - **THEN** the route renders a "no map loaded" notice with a link to `/mapa/arquivo`, the URL does
   not change, and the Mapa tab bar is still shown
 
 #### Scenario: Table not loaded
-- **WHEN** a map is loaded without the VE table and the user navigates to `/mapa/ve`
+- **WHEN** no source and no edit has the VE table and the user navigates to `/mapa/ve`
 - **THEN** the route renders a notice that the VE table is not loaded, with a link to the Arquivo tab
 
 #### Scenario: Arquivo tab has no prerequisite

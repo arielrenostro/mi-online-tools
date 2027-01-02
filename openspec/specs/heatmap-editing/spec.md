@@ -213,7 +213,7 @@ A cell SHALL visually indicate, simultaneously if applicable, whether it has bee
 warning, has no underlying data, or was filled in by an extrapolation rule.
 
 #### Scenario: Modified cell
-- **WHEN** a cell's current value differs from its original imported value
+- **WHEN** a cell's current value differs from the chosen reference's (same axes)
 - **THEN** the cell shows a modified indicator
 
 #### Scenario: Cell with a warning
@@ -386,7 +386,7 @@ Escape keep operating on the selection from whichever table has focus.
 
 ### Requirement: Editable tables show original, current and difference on hover
 Every editable map table that follows this contract — the VE, Ignição and Lambda tables — SHALL show,
-when the pointer rests on a cell, a tooltip with three lines: the cell's original value (as imported),
+when the pointer rests on a cell, a tooltip with three lines: the cell's reference value (the chosen source, labeled "Original"),
 its current value, and the difference between them as a signed percentage of the original
 (`+5.0%`, `-5.0%`, `0.0%`). Values SHALL be formatted as the table formats them, except that the Lambda
 table SHALL show three decimals so small differences are visible. When the original value is zero and
@@ -411,6 +411,10 @@ the cell changed, there is no base for a percentage and the difference SHALL be 
 #### Scenario: Ignition and Lambda tables
 - **WHEN** the user hovers a cell in the Ignição or Lambda editable table
 - **THEN** the same three lines appear, with the Lambda values shown with three decimals
+
+#### Scenario: No comparable reference
+- **WHEN** there is no reference for the table or its axes differ from the edit's
+- **THEN** no cell is marked as modified and no tooltip of difference is shown
 
 #### Scenario: Original value zero
 - **WHEN** an Ignição cell imported as 0 is now 4 and the user hovers it

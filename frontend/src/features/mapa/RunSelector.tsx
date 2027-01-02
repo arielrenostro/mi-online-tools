@@ -25,7 +25,7 @@ export function RunSelector() {
   const select        = useCorrectionStore(s => s.select)
   const rename        = useCorrectionStore(s => s.rename)
   const remove        = useCorrectionStore(s => s.remove)
-  const originalMap   = useMapStore(s => s.originalMap)
+  const axes          = useMapStore(s => s.axes)
 
   const selected = runs.find(r => r.id === selectedRunId) ?? null
 
@@ -58,7 +58,7 @@ export function RunSelector() {
       >
         {selected === null && <option value="">Selecione um run…</option>}
         {runs.map(r => (
-          <option key={r.id} value={r.id}>{runLabel(r, isRunCompatible(r, originalMap))}</option>
+          <option key={r.id} value={r.id}>{runLabel(r, isRunCompatible(r, axes))}</option>
         ))}
       </select>
 

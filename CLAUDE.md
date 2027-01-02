@@ -6,6 +6,13 @@ App web de auto-tuning de mapas de ECU MasterInjection: importa mapa + datalogs 
 
 **Sempre que alterar um trecho de código, atualize na MESMA mudança a(s) spec(s) correspondente(s) em `specs/` para refletir o novo comportamento.** Specs e código DEVEM permanecer sincronizados — uma spec desatualizada é um bug. Antes de mexer em qualquer código, **localize a spec relevante no índice abaixo e leia-a**; depois de mexer, verifique se a spec ainda descreve a realidade e edite-a se necessário.
 
+## IMPORTANT — Avisos são toasts
+
+Toda informação ao usuário (resultado de uma ação, sucesso ou erro) é um **toast**
+(`toastInfo`/`toastError` em `frontend/src/store/toastStore.ts`). NÃO crie cards ou faixas na tela
+para informar algo. Uma exceção pode ser proposta, mas precisa da autorização do usuário, caso a caso.
+As exceções já autorizadas estão na spec `design-system`, requisito "Messages are toasts".
+
 ## Índice de specs
 
 Mapa "assunto / área de código → arquivo(s) de spec". Use-o para achar a spec certa antes de codar.
@@ -37,8 +44,10 @@ dependências e tipos TypeScript não são duplicados como spec — são derivá
 | `datalog-dyno` | Aba Dinamômetro: curva potência/torque × RPM (Roda/Motor, Bruto/Suavizado, filtros próprios) |
 | `datalog-xy` | Aba XY: nuvem de pontos de um sinal X contra um ou mais Y (eixo por sinal), com o filtro único, a seleção da TimeRail e o cursor |
 | `heatmap-editing` | Contrato compartilhado de edição de tabela N×M (seleção, atalhos, undo/redo) |
-| `mapa-arquivo` | Aba Arquivo do Mapa: subir/substituir, exportar e remover o mapa, informações do mapa (livre de guard) |
-| `mapa-ve` | Aba VE: edição manual, mapa original, seção de correção (sempre presente, com estado vazio explicativo) |
+| `mapa-arquivo` | Aba Geral do Mapa (rota `/mapa/arquivo`): importar, copiar tudo, gravar tudo, exportar, remover e informações (livre de guard) |
+| `map-reference` | Referências ECU e arquivo, separadas da edição; seletor de origem, "Copiar referência", "Copiar tudo" na tela ECU |
+| `ecu-map-write` | Gravar a edição na RAM da ECU (com eco) e, à parte, salvar na memória (`#D04`) |
+| `mapa-ve` | Aba VE: edição manual, referência, seção de correção (sempre presente, com estado vazio explicativo) |
 | `mapa-ve-correction` | Atribuição bilinear + estatísticas por célula, heatmaps de correção (Direta/Ponderado/Amostras), proveniência e aplicação no mapa VE |
 | `mapa-ignition` | Aba Ignition: edição manual e gráfico |
 | `mapa-lambda` | Aba Lambda: edição manual em λ e gráfico |
@@ -49,7 +58,7 @@ dependências e tipos TypeScript não são duplicados como spec — são derivá
 | `live-dashboard` | Painéis: grades de widgets (valor, gauge, barra, gráfico, indicador), painéis padrão, deslizar, sem dados, showcase |
 | `live-dashboard-editing` | Lista de painéis (criar, renomear, reordenar, apagar) e editor (widgets, grade, salvar/descartar) |
 | `live-recording` | Gravação do datalog ao vivo: controles, automático, continuidade, formato do CSV |
-| `ecu-map-read` | Ler da ECU (por tela e tudo): quando aplica direto ou abre a seleção, origem ECU, simulador |
+| `ecu-map-read` | Ler da ECU (por tela e tudo) para a referência ECU, sem tocar na edição; simulador |
 | `live-phase` | Tela ECU: leitura e inversão da fase do motor (única escrita na ECU, sem gravar na memória) |
 | `live-alarms` | Alarmes: condições, duração, silêncio, cartões sobre qualquer tela, som, tela Alarmes (Telemetria) |
 | `pwa` | App instalável (manifest), service worker offline, aviso de versão nova, cache dos arquivos de update |

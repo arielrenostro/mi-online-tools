@@ -26,13 +26,12 @@ function DropArea({ onFiles, children }: { onFiles: (files: File[]) => void; chi
 
 export default function HomePage() {
   const isRestoring = useSessionStore(s => s.isRestoring)
-  const originalMap = useMapStore(s => s.originalMap)
+  // O arquivo dá o nome; sem ele, o mapa veio da ECU.
+  const mapName     = useMapStore(s => s.fileMap?.name ?? (s.ecuMap || s.axes ? 'Mapa da ECU' : null))
   const loadMap     = useMapStore(s => s.loadMap)
-  const mapError    = useMapStore(s => s.lastError)
   const activeLogs  = useLogStore(selectActiveLogs).length
   const totalLogs   = useLogStore(s => s.logs.length)
   const addLog      = useLogStore(s => s.addLog)
-  const logError    = useLogStore(s => s.lastError)
   const connection  = useConnectionStatus()
 
   if (isRestoring) return <SessionRestoringSpinner />
@@ -54,13 +53,11 @@ export default function HomePage() {
       <DropArea onFiles={async files => { for (const f of files) await addLog(f) }}>
         <NavCard to="/telemetria" icon="telemetry" title="Telemetria" description={`Painéis e datalog · ${logs}`} />
       </DropArea>
-      {logError && <p role="alert" className="text-sm text-warning">{logError}</p>}
 
-      {/* Com um mapa carregado, trocar fica na aba Arquivo, que pede confirmação. */}
-      <DropArea onFiles={files => { if (files[0] && !originalMap) void loadMap(files[0]) }}>
-        <NavCard to="/mapa" icon="maps" title="Mapas" description={originalMap ? originalMap.name : 'Nenhum mapa carregado'} />
+      {/* Com um mapa carregado, trocar fica na aba Geral, que pede confirmação. */}
+      <DropArea onFiles={files => { if (files[0] && !mapName) void loadMap(files[0]) }}>
+        <NavCard to="/mapa" icon="maps" title="Mapas" description={mapName ?? 'Nenhum mapa carregado'} />
       </DropArea>
-      {mapError && <p role="alert" className="text-sm text-warning">{mapError}</p>}
 
       <NavCard to="/settings" icon="settings" title="Ajustes" description="Constantes do motor e faixas dos sinais" />
     </div>

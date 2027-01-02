@@ -28,4 +28,8 @@ export interface MapModel {
   rawLines:       string[]         // linhas do arquivo base (ordem do arquivo, ascendente), para exportar
 }
 
+export type Axes = Pick<MapModel, 'rpmBreakpoints' | 'mapBreakpoints'>
+
+export type ReferenceSource = 'file' | 'ecu'
+
 export type MapType = 'fuel_ve' | 'ignition' | 'lambda' | 'boost'

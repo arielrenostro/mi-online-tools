@@ -55,24 +55,6 @@ SHALL be applied without both axes.
 - **WHEN** the connection drops during a reading
 - **THEN** nothing is applied and the user is told
 
-### Requirement: Applying a reading
-A reading SHALL be applied directly when the ECU axes equal the loaded map's and no read table has
-edits, and also when no map is loaded. Otherwise the app SHALL open the same selection used to import
-a file, with its axes and tables rules, and SHALL change nothing until the user confirms. Each applied
-table SHALL record the ECU and the time of the reading as its origin.
-
-#### Scenario: Same axes, no edits
-- **WHEN** the ECU axes equal the loaded ones and VE has no edits
-- **THEN** VE is replaced without a dialog and shows the ECU origin
-
-#### Scenario: Read table with edits
-- **WHEN** VE has edits and VE is read
-- **THEN** the selection says those edits will be lost before anything changes
-
-#### Scenario: Different axes
-- **WHEN** the ECU axes differ from the loaded ones
-- **THEN** the selection opens with the axes and the tables read, with the warning about the axes
-
 ### Requirement: Progress and one reading at a time
 While reading, the app SHALL show the progress and SHALL NOT start another reading.
 
@@ -86,3 +68,16 @@ The simulator SHALL answer the axis and table lines with a sample map.
 #### Scenario: Reading in the simulator
 - **WHEN** the simulator is active and the user reads VE
 - **THEN** 18 lines are answered in a single pause and VE shows the ECU origin
+
+### Requirement: A reading updates the ECU reference
+A complete reading SHALL be stored directly in the ECU reference, without any dialog, recording the
+time per table. It SHALL NOT change the file reference or the edit. When the ECU axes differ from the
+stored ones, ECU tables not read in it SHALL be discarded.
+
+#### Scenario: Reading over edits
+- **WHEN** VE has edits and VE is read
+- **THEN** the ECU reference gets the new VE and the edits stay
+
+#### Scenario: Axes changed
+- **WHEN** the ECU reference has Ignition, the ECU axes changed and VE is read
+- **THEN** the ECU reference has VE on the new axes and no Ignition

@@ -65,13 +65,13 @@ export function planImport(current: MapModel | null, file: ParsedMapFile, select
   let blocked: string | null = null
   let warning: string | null = null
   let required: ImportItem[] = []
-  const source = file.source === 'ecu' ? 'na ECU' : 'no arquivo'
+  const source = 'no arquivo'
   const coversAll = kept.length === 0 && takesAxes
   // Com outra quantidade de pontos, tabela e eixos de fontes diferentes não se encaixam.
   if (!sameSize && chosen && !coversAll) {
     const absent = kept.filter(id => !file.tables[id])
     const size = (m: { rpmBreakpoints: number[]; mapBreakpoints: number[] }) => `${m.rpmBreakpoints.length} × ${m.mapBreakpoints.length}`
-    const why = `${file.source === 'ecu' ? 'A ECU' : 'O arquivo'} tem ${size(file)} pontos de RPM × MAP e o mapa carregado tem ${size(current!)}, então não dá para misturar.`
+    const why = `O arquivo tem ${size(file)} pontos de RPM × MAP e o mapa carregado tem ${size(current!)}, então não dá para misturar.`
     if (absent.length > 0) {
       blocked = `${why} Falta ${source}: ${names(absent)}. Para usar estes dados, remova o mapa atual antes.`
     } else {
@@ -81,7 +81,7 @@ export function planImport(current: MapModel | null, file: ParsedMapFile, select
   } else if (!sameGrid && chosen) {
     const mixed = takesAxes ? kept : tables
     if (mixed.length > 0) {
-      warning = `Os eixos RPM/MAP ${file.source === 'ecu' ? 'da ECU' : 'do arquivo'} são diferentes dos do mapa carregado. ${names(mixed)}: ${
+      warning = `Os eixos RPM/MAP do arquivo são diferentes dos do mapa carregado. ${names(mixed)}: ${
         takesAxes ? 'os valores atuais passam a valer nos eixos novos' : 'os valores novos entram nos eixos atuais'
       }, sem interpolação. Importe por sua conta e risco.`
     }
@@ -102,10 +102,8 @@ export function importDialogView(
   current: MapModel | null,
   file: ParsedMapFile,
   selection: ImportItem[],
-  edited: Record<TableId, boolean>,
 ) {
   const plan = planImport(current, file, selection)
-  const lost = TABLE_IDS.filter(id => selection.includes(id) && edited[id])
   const available: ImportItem[] = ['axes', ...TABLE_IDS.filter(id => file.tables[id] !== undefined)]
   const sameGrid = current !== null && breakpointsEqual(
     { map: current.mapBreakpoints, rpm: current.rpmBreakpoints },
@@ -119,14 +117,13 @@ export function importDialogView(
 
   function tableStatus(id: TableId): string {
     if (!file.tables[id]) {
-      if (file.source === 'ecu') return file.incomplete.includes(id) ? 'A ECU não respondeu' : 'Não foi lida'
       return file.incomplete.includes(id) ? 'Incompleta no arquivo' : 'Não está no arquivo'
     }
     if (plan.required.includes(id)) return 'Falta marcar'
     const loaded = current !== null && tableCells(current, id) !== null
     if (!selection.includes(id)) return loaded ? 'Mantém a atual' : 'Não será importada'
     if (!loaded) return 'Será importada'
-    return edited[id] ? 'Substitui (há edições)' : 'Substitui a atual'
+    return 'Substitui a atual'
   }
 
   return {
@@ -154,7 +151,6 @@ export function importDialogView(
         status:    tableStatus(id),
       })),
     ],
-    lostEdits:  lost.length > 0 ? `As edições destas tabelas serão perdidas: ${names(lost)}. Exporte antes se quiser guardá-las.` : null,
     blocked:    plan.blocked,
     warning:    plan.warning,
     canConfirm: plan.allowed,
@@ -188,24 +184,11 @@ export function mergeImport(current: MapModel | null, file: ParsedMapFile, selec
   return next
 }
 
-/**
- * Uma leitura da ECU entra direto quando não há o que decidir; com eixos diferentes ou edição numa
- * tabela lida, abre a mesma janela da importação.
- */
-export function readingNeedsChoice(current: MapModel | null, file: ParsedMapFile, edited: Record<TableId, boolean>): boolean {
-  if (!current) return false
-  const sameGrid = breakpointsEqual(
-    { map: current.mapBreakpoints, rpm: current.rpmBreakpoints },
-    { map: file.mapBreakpoints, rpm: file.rpmBreakpoints },
-  )
-  return !sameGrid || TABLE_IDS.some(id => file.tables[id] !== undefined && edited[id])
-}
-
-/** O aviso de uma aba que precisa de uma tabela que não está carregada; `null` quando está. */
-export function mapNotice(map: MapModel | null, id: TableId): { title: string; message: string } | null {
-  if (!map) {
-    return { title: 'Nenhum mapa carregado', message: 'Importe um arquivo CSV da MasterInjection na aba Arquivo para usar esta aba.' }
+/** O aviso de uma aba sem a tabela dela, nem em edição nem em referência; `null` quando há. */
+export function mapNotice(loaded: boolean, hasTable: boolean, id: TableId): { title: string; message: string } | null {
+  if (hasTable) return null
+  if (!loaded) {
+    return { title: 'Nenhum mapa carregado', message: 'Importe um arquivo CSV da MasterInjection na aba Geral, ou leia da ECU, para usar esta aba.' }
   }
-  if (tableCells(map, id)) return null
-  return { title: `Tabela ${TABLE_NAMES[id]} não carregada`, message: 'Importe essa tabela de um arquivo CSV na aba Arquivo para usar esta aba.' }
+  return { title: `Tabela ${TABLE_NAMES[id]} não carregada`, message: 'Importe essa tabela de um arquivo CSV na aba Geral, ou leia da ECU, para usar esta aba.' }
 }

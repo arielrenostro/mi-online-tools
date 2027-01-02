@@ -6,6 +6,7 @@ import type { PairReply } from '@/live/ecuView'
 import type { EnginePhase } from '@/live/master/phase'
 import { createMasterSession, STOP_SETTLE_MS } from '@/live/master/session'
 import { readMap, type Progress } from '@/live/master/readMap'
+import { saveMemory, writeMap, type WriteRequest, type WriteResult } from '@/live/master/writeMap'
 import type { ParsedMapFile, TableId } from '@/types/map'
 import { BRIDGE_URL, type PairRequestEvent } from '@/live/protocol'
 import { webSocketTransport, type TransportFactory } from '@/live/transport'
@@ -34,6 +35,8 @@ interface LiveActions {
   replyPairing(accept: boolean, pin?: string): void
   readPhase(): void
   readMap(tables: TableId[], onProgress: Progress): Promise<ParsedMapFile>
+  writeMap(request: WriteRequest, onProgress: Progress): Promise<WriteResult>
+  saveMemory(): Promise<boolean>
   invertPhase(target: EnginePhase): void
 }
 
@@ -170,6 +173,8 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
     },
     readPhase:    () => master.readPhase(),
     readMap: (tables, onProgress) => master.exchange(ask => readMap(ask, tables, onProgress)),
+    writeMap: (request, onProgress) => master.exchange(ask => writeMap(ask, request, onProgress)),
+    saveMemory: () => master.exchange(saveMemory),
     invertPhase:  (target) => master.invertPhase(target),
   }
 })

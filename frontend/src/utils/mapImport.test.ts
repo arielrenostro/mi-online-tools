@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { importDialogView, mapNotice, mergeImport, planImport, readingNeedsChoice } from './mapImport'
+import { importDialogView, mapNotice, mergeImport, planImport } from './mapImport'
 import type { MapModel, ParsedMapFile, TableId } from '@/types/map'
 
 const grid = [[1, 1], [1, 1]]
@@ -20,7 +20,7 @@ describe('janela de seleção', () => {
   const statuses = (view: ReturnType<typeof importDialogView>) => view.options.map(o => o.status)
 
   it('oferece o que o arquivo tem e diz por que o resto não dá', () => {
-    const view = importDialogView(null, file(['ve'], [1, 2], ['ignition']), ['axes', 've'], clean)
+    const view = importDialogView(null, file(['ve'], [1, 2], ['ignition']), ['axes', 've'])
     expect(view.options.map(o => [o.id, o.available, o.selected])).toEqual([
       ['axes', true, true], ['ve', true, true], ['ignition', false, false], ['lambda', false, false],
     ])
@@ -29,32 +29,27 @@ describe('janela de seleção', () => {
   })
 
   it('sem mapa os eixos são obrigatórios e sozinhos não confirmam', () => {
-    const view = importDialogView(null, file(), [], clean)
+    const view = importDialogView(null, file(), [])
     expect(view.options[0]).toMatchObject({ locked: true, selected: true })
     expect([view.noneSelected, view.canConfirm]).toEqual([true, false])
   })
 
   it('diz o que acontece com cada item', () => {
-    const view = importDialogView(loaded(), file(), ['ve', 'lambda'], { ve: true, ignition: false, lambda: false })
-    expect(statuses(view)).toEqual(['Iguais aos atuais', 'Substitui (há edições)', 'Mantém a atual', 'Será importada'])
+    const view = importDialogView(loaded(), file(), ['ve', 'lambda'])
+    expect(statuses(view)).toEqual(['Iguais aos atuais', 'Substitui a atual', 'Mantém a atual', 'Será importada'])
   })
 
   it('selecionar todos marca os eixos e só o que o arquivo tem', () => {
-    const view = importDialogView(loaded(), file(['ve', 'lambda']), ['ve'], clean)
+    const view = importDialogView(loaded(), file(['ve', 'lambda']), ['ve'])
     expect(view.available).toEqual(['axes', 've', 'lambda'])
     expect([view.allSelected, view.noneSelected]).toEqual([false, false])
-    expect(importDialogView(loaded(), file(['ve', 'lambda']), view.available, clean).allSelected).toBe(true)
+    expect(importDialogView(loaded(), file(['ve', 'lambda']), view.available).allSelected).toBe(true)
   })
 
   it('nada marcado não confirma', () => {
-    expect(importDialogView(loaded(), file(), [], clean).canConfirm).toBe(false)
+    expect(importDialogView(loaded(), file(), []).canConfirm).toBe(false)
   })
 
-  it('avisa só das edições das tabelas marcadas', () => {
-    const edited = { ve: false, ignition: true, lambda: false }
-    expect(importDialogView(loaded(), file(), ['ve'], edited).lostEdits).toBeNull()
-    expect(importDialogView(loaded(), file(), ['ignition'], edited).lostEdits).toContain('Ignição')
-  })
 })
 
 describe('eixos diferentes', () => {
@@ -110,28 +105,8 @@ describe('origens', () => {
 
 describe('mapNotice', () => {
   it('distingue sem mapa de tabela não carregada', () => {
-    expect(mapNotice(null, 've')?.title).toBe('Nenhum mapa carregado')
-    expect(mapNotice(loaded(), 'lambda')?.title).toBe('Tabela Lambda alvo não carregada')
-    expect(mapNotice(loaded(), 've')).toBeNull()
-  })
-})
-
-describe('leitura da ECU', () => {
-  const ecu = (ids: TableId[] = ['ve'], rpm = [1, 2]): ParsedMapFile => ({ ...file(ids, rpm), name: 'ECU', source: 'ecu' })
-
-  it('entra direto, a não ser com eixos diferentes ou edição numa tabela lida', () => {
-    expect(readingNeedsChoice(null, ecu(), { ve: true, ignition: true, lambda: true })).toBe(false)
-    expect(readingNeedsChoice(loaded(), ecu(), { ve: false, ignition: true, lambda: false })).toBe(false)
-    expect(readingNeedsChoice(loaded(), ecu(), { ve: true, ignition: false, lambda: false })).toBe(true)
-    expect(readingNeedsChoice(loaded(), ecu(['ve'], [3, 4]), clean)).toBe(true)
-  })
-
-  it('mantém o arquivo base mesmo cobrindo todas as tabelas, e marca a origem ECU', () => {
-    const merged = mergeImport(loaded({ rawLines: ['#X;a'] }), ecu(ALL), ['axes', ...ALL], 5)
-    expect([merged.name, merged.rawLines, merged.origins.ve]).toEqual(['a.csv', ['#X;a'], { kind: 'ecu', readAt: 5 }])
-  })
-
-  it('sem mapa, a leitura vira a base', () => {
-    expect(mergeImport(null, ecu(), ['axes', 've'], 1).name).toBe('ECU')
+    expect(mapNotice(false, false, 've')?.title).toBe('Nenhum mapa carregado')
+    expect(mapNotice(true, false, 'lambda')?.title).toBe('Tabela Lambda alvo não carregada')
+    expect(mapNotice(true, true, 've')).toBeNull()
   })
 })

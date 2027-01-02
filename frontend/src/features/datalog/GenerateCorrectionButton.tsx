@@ -12,7 +12,7 @@ import { GenerateCorrectionDialog } from './GenerateCorrectionDialog'
 export function GenerateCorrectionButton() {
   const [open, setOpen] = useState(false)
   const logs   = useLogStore(s => s.logs)
-  const hasMap = useMapStore(s => s.originalMap !== null)
+  const hasMap = useMapStore(s => s.axes !== null)
   const mask   = useFilterMask()
 
   // Bloqueio só pelo filtro (sem intervalo): o diálogo trata o caso do intervalo vazio.

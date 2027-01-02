@@ -2,17 +2,19 @@
 
 ## Purpose
 Describes the ignition (spark advance) map tab: manual-only editing of the ignition table, with its
-original values and charts.
+reference values and charts.
 
 ## Requirements
 
 ### Requirement: Manual editing layout
-The Ignition tab SHALL present a read-only original map and an editable map, each with its chart, both
-following the `heatmap-editing` contract and sharing one selection, with no auto-tuning control.
+The Ignition tab SHALL present a read-only reference (see `map-reference`) and an editable map, each with
+its chart, both following the `heatmap-editing` contract and sharing one selection, with no auto-tuning
+control.
 
 #### Scenario: No auto-tuning control
 - **WHEN** the Ignition tab is open
-- **THEN** no auto-tuning control is present; only manual editing and Reset are available
+- **THEN** no auto-tuning control is present; only manual editing and copying from the reference are
+  available
 
 #### Scenario: Editing follows the shared contract
 - **WHEN** the user edits an ignition cell
@@ -21,11 +23,10 @@ following the `heatmap-editing` contract and sharing one selection, with no auto
 
 #### Scenario: Independent undo history
 - **WHEN** the user undoes an edit while on the Ignition tab
-- **THEN** only the Ignition table's own edit history is affected, independent of the VE and Lambda
-  tables' histories
+- **THEN** only the Ignition table's own edit history is affected
 
 #### Scenario: Shared selection
-- **WHEN** the user selects cells in the original table or in either chart
+- **WHEN** the user selects cells in the reference table or in either chart
 - **THEN** the same cells are selected in the editable table, and its shortcuts act on them
 
 ### Requirement: Values are raw integers with no scale conversion

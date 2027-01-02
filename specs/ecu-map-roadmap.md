@@ -2,24 +2,26 @@
 
 Levantamento feito em 2026-12-30. Cada entregável vira uma mudança OpenSpec própria
 (`openspec/changes/<nome>`), analisada antes de implementar. A E1 (`add-partial-map-import`), a E2 (`unlock-ignition-lambda`) e a E3 (`add-ecu-map-read`, testada
-só no simulador) estão implementadas; as demais, não.
+só no simulador) estão implementadas, assim como a E4 (`add-ecu-map-write`, também só no simulador); as demais, não.
 
 ## Objetivo
 
-Trazer para o web a edição de mapa do app Android: ler da ECU (geral ou por tela), editar, enviar,
-gravar na flash com controle de alteração, e importar de arquivo só as partes escolhidas. No celular,
+Trazer para o web a edição de mapa do app Android: ler da ECU (geral ou por tela), editar, gravar na RAM,
+salvar na memória e importar de arquivo só as partes escolhidas. No celular,
 a experiência de edição segue a do Android; no computador, o layout atual continua.
 
 ## Decisões
 
-- **Um mapa só.** Arquivo e ECU alimentam o mesmo mapa; cada tabela (VE, Ignição, Lambda) guarda a
-  própria origem (nome do arquivo, ou ECU com horário da leitura).
+- **Referências separadas da edição.** O mapa da ECU e o do arquivo são referências somente leitura;
+  a edição é um terceiro mapa, que só muda quando o usuário edita ou copia de uma referência.
+- **Gravar sem conferir.** "Gravar na ECU" escreve a edição na RAM sem ler nem comparar antes;
+  "Salvar na memória" (`#D04`) é um botão separado. Sem marcas de não enviado, desfazer de escrita,
+  baseline da flash ou tela de conflitos.
 - **Sem leitura completa ao conectar.** Conectar não lê mapa nenhum. A fase continua sendo lida como
   hoje.
 - **Leitura por tela e geral.** A tela busca só os eixos e a tabela que mostra; "Ler tudo" busca as três.
 - **A transmissão pausa** durante a troca de comandos, como no Android, com envio em lote.
-- **`#D04` espera o eco.** Sem eco, o app informa que a gravação não foi confirmada e mantém as
-  alterações pendentes. O Android hoje não espera (`expectsEcho = false`). O eco **precisa ser
+- **`#D04` espera o eco.** Sem eco, o app informa que não foi confirmado. O eco **precisa ser
   confirmado na ECU real**.
 - **Faixas do web** continuam (ver abaixo).
 
@@ -52,12 +54,11 @@ Leituras por tela: 2 eixos + 16 linhas = 18. Ler tudo: 2 + 48 = 50.
 | E1 | `add-partial-map-import` | Importar só as tabelas escolhidas, origem por tabela | — | M |
 | E2 | `unlock-ignition-lambda` | Telas Ignition e Lambda liberadas | — | P |
 | E3 | `add-ecu-map-read` | Fila com pausa e lote, ler por tela e tudo | E1, E2 | G |
-| E4 | `add-ecu-map-send` | Enviar para a RAM, marcas de não enviado, desfazer | E3 | M |
-| E5 | `add-ecu-map-commit` | Gravar (`#D04`), baseline da flash, conflitos | E4 | G |
-| E6 | `add-mobile-map-editor` | Edição no celular como no Android | E2 | G |
-| E7 | `add-live-map-tuning` | Cursor ao vivo e envio automático | E4, E6 | M |
+| E4 | `add-ecu-map-write` | Referências ECU/arquivo, gravar na RAM, salvar na memória | E3 | G |
+| E5 | `add-mobile-map-editor` | Edição no celular como no Android | E2 | G |
+| E6 | `add-live-map-tuning` | Cursor ao vivo e envio automático | E4, E5 | M |
 
-Tamanho relativo: P, M, G. E1 e E2 funcionam sem carro. E6 não depende da ECU e pode ser feito em
+Tamanho relativo: P, M, G. E1 e E2 funcionam sem carro. E5 não depende da ECU e pode ser feito em
 paralelo a partir do E2.
 
 ### E1 — Importação parcial
@@ -128,54 +129,12 @@ Mapa lido só da ECU exporta só eixos e tabelas, com aviso.
   `SyncExchangeBatchTest.kt`, `LinkLostWhileGatedTest.kt`
 - Dados para o simulador: `../mi-dashboard-android/app/src/main/assets/mock/map.csv`
 
-### E4 — Enviar para a RAM
+### E4 — Referências e gravação
 
-**Escopo**
+Implementada em `openspec/changes/archive/2026-12-30-add-ecu-map-write` (junta os antigos "enviar para a RAM" e "gravar na
+flash").
 
-- Gravar na RAM só as linhas alteradas, em um lote; cada linha conta com o eco.
-- Falha numa linha não interrompe as outras; informar quais falharam.
-- Três estados visíveis por célula e tabela: não enviado, enviado e não gravado, igual à flash.
-- Registro de cada escrita com o valor anterior, para desfazer.
-- Edições não enviadas sobrevivem a reload.
-
-**Pronto quando:** enviar, recarregar a página e desfazer funciona no simulador.
-
-**Referências**
-
-- Android: `openspec/specs/ecu-map-editing` ("Writing the map to the ECU", "unsent edits"),
-  `ecu-shadow-state` ("Every write is a tracked, undoable change", "Send all pending"),
-  `shadow/ShadowStore.kt`, `shadow/Address.kt`, `vehicle/VehicleRepository.kt` (`writeMapRows`)
-- Testes: `shadow/ShadowStoreTest.kt`, `vehicle/WriteMapRowsRepositoryTest.kt`
-
-### E5 — Gravar na flash e conflitos
-
-**Escopo**
-
-- "Gravar" com confirmação; `#D04` esperando o eco.
-- Baseline da flash mantida pelo app (a ECU só informa a RAM).
-- Comparar com a ECU **tabela a tabela, no momento da leitura** (o Android compara tudo ao conectar).
-- Tela de conflitos: reaplicar ou descartar, com seleção e confirmação em lote.
-- Avisar que o `#D04` grava também a fase invertida e qualquer outra mudança na RAM.
-
-**Pronto quando:** desligar e religar o simulador antes de gravar gera conflito na próxima leitura, e
-nenhuma alteração se perde sem o usuário decidir.
-
-**Decidir na análise**
-
-- Alteração pendente de tabela ainda não lida nesta conexão: o "Gravar" lê antes ou avisa.
-- Se a ECU real não ecoar o `#D04`, como confirmar.
-
-**Referências**
-
-- Android: `openspec/specs/ecu-shadow-state`, `shadow/Reconciliation.kt`, `shadow/ShadowDocs.kt`,
-  `openspec/changes/archive/2026-09-16-rework-ecu-pending-state`,
-  `2026-09-16-sync-ram-with-ecu-reads`, `2026-09-24-fix-stale-reconciliation-conflicts`,
-  `2026-09-25-redesign-reconciliation-review`
-- Testes: `shadow/ReconciliationTest.kt`, `vehicle/ResolveConflictsRepositoryTest.kt`,
-  `UnpersistedStateTest.kt`
-- Web: `openspec/specs/live-phase` (muda o aviso de "não gravada na memória")
-
-### E6 — Editor no celular
+### E5 — Editor no celular
 
 **Escopo**
 
@@ -196,7 +155,7 @@ nenhuma alteração se perde sem o usuário decidir.
 - Web: `frontend/src/components/HeatmapTable.tsx`, `MapWithChart/`, `utils/mapEditOps.ts`,
   specs `heatmap-editing`, `design-system`
 
-### E7 — Cursor ao vivo e envio automático
+### E6 — Cursor ao vivo e envio automático
 
 **Escopo**
 

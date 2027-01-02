@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
 import type { UIState, MapaAnalysisMode, DatalogTab, MapaTab, TelemetryScreen, ChartLayout, ChartPanel, ChartSplit } from '@/types/ui'
+import type { ReferenceSource } from '@/types/map'
 import { lsSet } from '@/persistence/localStorage'
 import { buildDefaultChartLayout, findPanel, resizePanelHeight, resizePanelWidth } from '@/utils/chartLayoutSize'
 import { migrateChartLayout } from '@/utils/chartLayoutMigration'
@@ -8,6 +9,8 @@ import { canonicalSignalName } from '@/signals/signalRegistry'
 
 const initialState: UIState = {
   originalMapCollapsed: false,
+  referenceCollapsed:   true,
+  referenceSource:      'ecu',
   mapaAnalysisMode:     've_lambda',
   datalogTab:           'logs',
   mapaTab:              've',
@@ -19,6 +22,8 @@ const initialState: UIState = {
 
 interface UIActions {
   setOriginalMapCollapsed(v: boolean): void
+  setReferenceCollapsed(v: boolean): void
+  setReferenceSource(source: ReferenceSource): void
   setMapaAnalysisMode(mode: MapaAnalysisMode): void
   setDatalogTab(tab: DatalogTab): void
   setMapaTab(tab: MapaTab): void
@@ -42,6 +47,8 @@ export const useUIStore = create<UIState & UIActions>()(
     ...initialState,
 
     setOriginalMapCollapsed(v) { set({ originalMapCollapsed: v }); persist() },
+    setReferenceCollapsed(v) { set({ referenceCollapsed: v }); persist() },
+    setReferenceSource(source) { set({ referenceSource: source }); persist() },
     setMapaAnalysisMode(mode) { set({ mapaAnalysisMode: mode }); persist() },
     setDatalogTab(tab) { if (get().datalogTab !== tab) { set({ datalogTab: tab }); persist() } },
     setMapaTab(tab) { if (get().mapaTab !== tab) { set({ mapaTab: tab }); persist() } },
@@ -118,6 +125,8 @@ function persist() {
   const s = useUIStore.getState()
   lsSet<UIState>('miot:ui', {
     originalMapCollapsed: s.originalMapCollapsed,
+    referenceCollapsed:   s.referenceCollapsed,
+    referenceSource:      s.referenceSource,
     mapaAnalysisMode:     s.mapaAnalysisMode,
     datalogTab:           s.datalogTab,
     mapaTab:              s.mapaTab,

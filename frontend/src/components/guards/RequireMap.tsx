@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
-import { useMapStore } from '@/store/mapStore'
+import { editTables, useMapStore } from '@/store/mapStore'
 import { useSessionStore } from '@/store/sessionStore'
 import { SessionRestoringSpinner } from './SessionRestoringSpinner'
-import { mapNotice } from '@/utils/mapImport'
+import { mapNotice, tableCells } from '@/utils/mapImport'
 import { EcuReadButton } from '@/features/mapa/EcuRead'
 import type { TableId } from '@/types/map'
 
@@ -22,7 +22,7 @@ function NoMapNotice({ title, message, table }: { title: string; message: string
         to="/mapa/arquivo"
         className="px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-surface text-sm font-medium transition-colors"
       >
-        Ir para Arquivo
+        Ir para Geral
       </Link>
       <EcuReadButton tables={[table]} />
     </div>
@@ -31,10 +31,12 @@ function NoMapNotice({ title, message, table }: { title: string; message: string
 
 export function RequireMap({ table, children }: Props) {
   const isRestoring = useSessionStore((s) => s.isRestoring)
-  const originalMap = useMapStore((s) => s.originalMap)
+  const loaded   = useMapStore((s) => !!(s.fileMap || s.ecuMap || s.axes))
+  const hasTable = useMapStore((s) =>
+    !!editTables(s)[table] || [s.fileMap, s.ecuMap].some(map => !!map && !!tableCells(map, table)))
 
   if (isRestoring) return <SessionRestoringSpinner />
-  const notice = mapNotice(originalMap, table)
+  const notice = mapNotice(loaded, hasTable, table)
   if (notice) return <NoMapNotice {...notice} table={table} />
   return <>{children}</>
 }

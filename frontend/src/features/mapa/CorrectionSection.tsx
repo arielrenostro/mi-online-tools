@@ -70,7 +70,7 @@ interface CorrectionSectionProps {
 export default function CorrectionSection({ selection, onSelectionChange, onKeyDelegate }: CorrectionSectionProps) {
   const runs            = useCorrectionStore(s => s.runs)
   const run             = useCorrectionStore(selectSelectedRun)
-  const originalMap     = useMapStore(s => s.originalMap)
+  const axes            = useMapStore(s => s.axes)
   const editableMap     = useMapStore(s => s.editableMap)
   const bulkUpdateCells = useMapStore(s => s.bulkUpdateCells)
   const confidenceK     = useCorrectionSettingsStore(s => s.values.confidenceK)
@@ -80,10 +80,10 @@ export default function CorrectionSection({ selection, onSelectionChange, onKeyD
   const [colorBy, setColorBy] = useState<ColorBy>('samples')
   const [confirmMode, setConfirmMode] = useState<ValueMode | null>(null)
 
-  const nCols = originalMap?.rpmBreakpoints.length ?? 0
+  const nCols = axes?.rpmBreakpoints.length ?? 0
   const { ref: widthRef, cellWidth } = useMapTableCellWidth(nCols, PAIR_GAP_PX)
 
-  const compatible = run !== null && isRunCompatible(run, originalMap)
+  const compatible = run !== null && isRunCompatible(run, axes)
   const hasSamples = run !== null && runHasSamples(run)
   const usable     = compatible && hasSamples ? run : null
 
@@ -94,11 +94,19 @@ export default function CorrectionSection({ selection, onSelectionChange, onKeyD
   const directGrid = useMemo(() => (cells ? computeFactorGrid(cells, statMode, 'direct') : null), [cells, statMode])
   const weightedGrid = useMemo(() => (cells ? computeFactorGrid(cells, statMode, 'weighted', confidenceK) : null), [cells, statMode, confidenceK])
 
-  if (!originalMap || !editableMap) return null
-
   const header = (
     <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Correção</h2>
   )
+
+  // Sem VE em edição não há onde aplicar: a seção continua, dizendo o que falta.
+  if (runs.length > 0 && (!axes || !editableMap)) {
+    return (
+      <section className="px-5 pb-4">
+        <div className="mb-2">{header}</div>
+        <p className="text-sm text-gray-400">Copie a VE para a edição para ver e aplicar as correções.</p>
+      </section>
+    )
+  }
 
   // No run yet: the section is still here, saying where corrections come from.
   if (runs.length === 0) {
@@ -155,7 +163,7 @@ export default function CorrectionSection({ selection, onSelectionChange, onKeyD
     )
   }
 
-  if (!compatible || !cells || !directGrid || !weightedGrid) {
+  if (!axes || !compatible || !cells || !directGrid || !weightedGrid) {
     return (
       <section className="px-5 pb-4">
         <div className="mb-2">{header}</div>
@@ -257,8 +265,8 @@ export default function CorrectionSection({ selection, onSelectionChange, onKeyD
                 </div>
                 <HeatmapTable
                   cells={percentByMode[mode]}
-                  rowHeaders={originalMap.mapBreakpoints}
-                  colHeaders={originalMap.rpmBreakpoints}
+                  rowHeaders={axes.mapBreakpoints}
+                  colHeaders={axes.rpmBreakpoints}
                   colorScale="correction"
                   opacityValues={colorBy === 'samples' ? opacityGrid : undefined}
                   readOnly
@@ -278,8 +286,8 @@ export default function CorrectionSection({ selection, onSelectionChange, onKeyD
           <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Amostras</h3>
           <HeatmapTable
             cells={sampleGrid}
-            rowHeaders={originalMap.mapBreakpoints}
-            colHeaders={originalMap.rpmBreakpoints}
+            rowHeaders={axes.mapBreakpoints}
+            colHeaders={axes.rpmBreakpoints}
             colorScale="coverage"
             readOnly
             min={0}
