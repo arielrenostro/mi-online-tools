@@ -37,7 +37,7 @@ export default function SettingsPage() {
       <div className="border-t border-gray-800" />
       <ListRow title="Showcase de widgets" detail="Todos os instrumentos, com dados de demonstração" onClick={() => navigate(SHOWCASE_PATH)} />
       <p className="text-center text-xs text-gray-500">
-        Compilado em {new Date(__BUILD_TIME__).toLocaleString('pt-BR')}
+        Versão {__APP_VERSION__} · Compilado em {new Date(__BUILD_TIME__).toLocaleString('pt-BR')}
       </p>
     </div>
   )

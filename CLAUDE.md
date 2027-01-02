@@ -32,6 +32,12 @@ linha, cada grupo sobre o seu objeto; uma curva é uma tabela vertical com os va
 (`CurveView`). Ajustes soltos pequenos (poucos campos ou um gráfico pequeno) NÃO vão para menu:
 ficam juntos numa tela, em seções com título e uma barra só ("Ajustes do motor").
 
+## IMPORTANT — Versões e deploy
+
+Versão `X.Y.Z` com tag `vX.Y.Z`. Para commit, push e versão use a skill `/release`, que sempre
+pergunta se precisa de versão nova. Não crie tag nem altere a versão fora dela, e não contorne a
+trava do `make deploy`: todo deploy exige uma versão nova.
+
 ## Índice de specs
 
 Mapa "assunto / área de código → arquivo(s) de spec". Use-o para achar a spec certa antes de codar.

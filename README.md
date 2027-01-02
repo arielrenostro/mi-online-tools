@@ -46,6 +46,11 @@ Deploy    → Docker (nginx servindo o build estático) — opcional, é só um 
 
 Sem backend — o app roda inteiramente no navegador. O ESP32 da tela "ECU" só repassa os bytes da ECU.
 
+## Versões e deploy
+
+A versão segue `X.Y.Z`. No Claude Code, `/release` faz o commit, pergunta se precisa de versão nova,
+cria a tag e envia. Depois, `make deploy` publica. Todo deploy exige uma versão nova.
+
 ## Início rápido
 
 ### Com Docker

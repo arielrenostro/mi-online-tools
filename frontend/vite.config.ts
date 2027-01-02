@@ -1,11 +1,15 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import path from 'path'
+import pkg from './package.json'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
-  // Momento da compilação, exibido no fim de Ajustes (no `npm run dev`, o momento em que o servidor subiu).
-  define: { __BUILD_TIME__: JSON.stringify(new Date().toISOString()) },
+  // Versão e momento da compilação, exibidos no fim de Ajustes (no `npm run dev`, o momento em que o servidor subiu).
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+    __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+  },
   plugins: [
     react(),
     VitePWA({
