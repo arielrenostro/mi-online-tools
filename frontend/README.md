@@ -1,228 +1,96 @@
 # Frontend — Master Injection Online Tools
 
-App React de UI para auto-tuning de mapas de ECU — importa mapa, datalogs, executa tuning, visualiza diagnósticos, edita células, exporta resultado.
+App React (PWA) para a ECU MasterInjection: edita o mapa, analisa datalogs, corrige o VE e, no carro,
+mostra a ECU ao vivo, grava datalogs e lê e grava o mapa. O que cada tela faz está no
+[README da raiz](../README.md).
+
+100% client-side: não há backend nem variável de ambiente para apontar a um servidor.
 
 ## Stack
 
 - **React 18** · TypeScript · Vite
-- **Tailwind CSS** — styling
-- **Zustand** — gerenciamento de estado (4 stores)
-- **IndexedDB + localStorage** — persistência de sessão
-- **ECharts** — gráficos (linhas, heatmap, scatter)
-- **idb** — wrapper IndexedDB
+- **React Router v7** (hash router)
+- **Tailwind CSS** — tokens em `tailwind.config.ts`
+- **Zustand** — estado
+- **IndexedDB** (`idb`) + `localStorage` — persistência
+- **ECharts** (e `echarts-gl`) — gráficos 2D e 3D
+- **vite-plugin-pwa** — instalação e uso offline
 - **Vitest** — testes
-
-App 100% client-side — sem backend, sem servidor pra apontar.
 
 ## Rodar
 
 ```bash
 npm install
-npm run dev
+npm run dev        # http://localhost:5173
+npm run test       # testes (uma execução)
+npm run build      # checagem de tipos + dist/
+npm run preview    # serve o dist/
 ```
 
-Abre em `http://localhost:5173`.
-
-Build:
-
-```bash
-npm run build      # dist/
-npm run preview    # servir dist/ localmente
-```
+O service worker só é gerado no `build`.
 
 ## Estrutura
 
 ```
-frontend/
-├── src/
-│   ├── main.tsx                Entrypoint React
-│   ├── App.tsx
-│   ├── types/
-│   │   ├── map.ts             MapModel, MapType
-│   │   ├── datalog.ts         DatalogRow, DatalogModel, TimeSelection
-│   │   ├── correction.ts      CorrectionFilterConfig, CorrectionSnapshot
-│   │   └── ui.ts              UIState, ChartLayout, ColorScale
-│   ├── store/
-│   │   ├── mapStore.ts        useMapStore (mapa, undo, edição)
-│   │   ├── logStore.ts        useLogStore (datalogs)
-│   │   ├── correctionStore.ts useCorrectionStore (filtros, snapshot gerado)
-│   │   ├── timeStore.ts       useTimeStore (cursor, seleção, zoom)
-│   │   └── uiStore.ts         useUIStore (layout, colunas, aba ativa)
-│   ├── api/
-│   │   └── client.ts          computeHash (dedupe de logs por SHA-1)
-│   ├── persistence/
-│   │   ├── sessionRestorer.ts       Hidrata stores de IndexedDB/localStorage na startup
-│   │   └── *Persistence.ts          Um módulo por domínio (map, log, correction)
-│   ├── features/
-│   │   ├── home/              Tela Início (/)
-│   │   ├── datalog/           Tela Datalog (/datalog)
-│   │   │   ├── components/
-│   │   │   ├── TimeRail.tsx
-│   │   │   ├── SyncedChart.tsx
-│   │   │   └── tabs/          Logs, Dashboard, Gráficos, Dados
-│   │   └── tuning/            Tela Tuning (/tuning)
-│   │       ├── components/
-│   │       ├── HeatmapTable.tsx
-│   │       ├── MapChart.tsx
-│   │       └── tabs/          VE, Config, Análise
-│   ├── components/
-│   │   ├── shell/             AppShell, barra/trilho e barra de título
-│   │   ├── Modal.tsx
-│   │   └── ...outros
-│   ├── parsers/
-│   │   ├── mapParser.ts       CSV → MapModel
-│   │   └── datalogParser.ts   CSV → DatalogModel
-│   ├── utils/
-│   │   ├── persistence.ts     IndexedDB + localStorage wrappers
-│   │   ├── routes.ts          Tab routing dentro de tela
-│   │   └── ...outros
-│   └── styles/
-│       └── globals.css        Tailwind
-├── public/
-├── vite.config.ts
-├── tsconfig.json
-├── tailwind.config.js
-└── README.md
+src/
+├── App.tsx        Rotas
+├── api/           Hash dos logs (para não importar o mesmo duas vezes)
+├── components/    shell/ (navegação e barra de título), ui/ (design system), tabelas e gráficos
+├── features/      mapa/ · datalog/ · live/ · recordings/ · settings/
+├── pages/         Uma por tela
+├── live/          Conexão com a ECU, sem React: ponte ESP32, serial, protocolo Master,
+│                  painéis, alarmes, gravação e simulador
+├── parsers/       CSV de mapa e de datalog
+├── signals/       Registro dos sinais (lidos e calculados)
+├── persistence/   IndexedDB, localStorage, migrações e restauração da sessão
+├── store/         Stores do Zustand
+├── utils/         Lógica pura (filtro, correção, edição de tabela, gráficos…)
+├── hooks/
+├── pwa/           Aviso de versão nova
+└── types/
 ```
 
-## Telas
+## Rotas
 
-### Início (`/`)
+Com hash router as rotas ficam depois do `#` (`https://host/#/datalog/charts`), então o app funciona
+em hospedagem estática (S3 + CloudFront) sem fallback para `index.html`.
 
-- Cards de entrada — Mapa, Datalogs, Auto-tuning
-- Ícones + descrições
+| Rota | Tela |
+|------|------|
+| `/` | Início |
+| `/telemetria` | Telemetria |
+| `/telemetria/paineis` (`/gerenciar`, `/editar/:id`) | Painéis, lista e editor |
+| `/telemetria/gravacoes` | Gravações |
+| `/telemetria/alarmes` (`/editar/:id`) | Alarmes |
+| `/datalog/logs` · `data` · `dashboard` · `charts` · `xy` · `dyno` | Datalog |
+| `/mapa/arquivo` | Mapa › Geral |
+| `/mapa/ve` (`/clt`, `/iat`, `/partida`, `/tempo-morto`) | Combustível |
+| `/mapa/ignition` (`/clt`, `/iat`, `/dwell`) | Ignição |
+| `/mapa/lambda` | Lambda |
+| `/mapa/boost` (`/rotacao`, `/overboost`, `/controle`) | Boost |
+| `/mapa/acelerador` | Acelerador |
+| `/mapa/motor` | Ajustes do motor |
+| `/ecu` | ECU |
+| `/settings` (`/showcase`) | Ajustes |
 
-### Datalog (`/datalog`)
-
-- **TimeRail** — barra temporal com cursor/seleção, sparkline
-- **Abas:**
-  - **Logs** — upload, lista, ativação
-  - **Dashboard** — cards de sinais no cursor
-  - **Gráficos** — painéis configuráveis de `SyncedChart`
-  - **Dados** — tabela de linhas do datalog
-
-### Tuning (`/tuning`)
-
-- **HeatmapTable** — grid editável N_MAP × N_RPM
-- **Abas:** VE (mapa original + editável + seção de correção), Ignition e Lambda (edição manual)
-
-## Gerenciamento de estado (Zustand)
-
-5 stores principais:
-
-| Store | Responsável por |
-|-------|-----------------|
-| `useMapStore` | Mapa original + editável, undo/redo, import/export |
-| `useLogStore` | Datalogs (import, remoção, reordenação, ativação) |
-| `useCorrectionStore` | Filtros de correção VE, toggle de visibilidade, snapshot gerado |
-| `useTimeStore` | Cursor temporal, seleção/zoom, sparkline |
-| `useUIStore` | Layout de gráficos, colunas visíveis, aba ativa |
-
-Cada store:
-- Persiste automaticamente em IndexedDB/localStorage (`miot:*`)
-- Restaura na startup via `sessionRestorer`
-- Sincroniza entre abas/componentes
+O Mapa não tem pré-requisito. As abas do Datalog, menos Logs, exigem um log ativo.
 
 ## Persistência
 
-**IndexedDB (`miot:` stores):**
-- `miot:map` — MapModel original
-- `miot:editable-map` — mapa editável
-- `miot:logs` — array de LogEntry
-- `miot:time` — cursor, seleção, sparkline
-- `miot:ui` — UIState (layout, colunas, aba ativa)
-- `miot:correction` — último snapshot de correção VE gerado
+- **IndexedDB** (`miot-db`): mapa, logs, runs de correção e gravações
+- **localStorage** (chaves `miot:*`): filtro, layout, constantes, painéis, alarmes e outras preferências
 
-**localStorage:**
-- `miot:sessionVersion` — versão de schema
-- Exports/settings globais
+A sessão é restaurada ao abrir o app, sem chamada de rede.
 
-## Hooks customizados
+## Docker
 
-- `useSessionRestorer` — hydrata stores de IndexedDB na startup
-- `useAutoSave` — persiste mutações em IndexedDB (debounce 1s)
-- `useModalStack` — fila de modais com backdrop
-- `useShortcut` — atalhos globais (Ctrl+Z/Y, Ctrl+C/V, etc.)
-
-## Componentes principais
-
-| Componente | Localização | Função |
-|-----------|----------|--------|
-| `AppShell` | `src/components/shell/` | Navegação (barra ou trilho) e barra de título |
-| `TimeRail` | `src/features/datalog/TimeRail.tsx` | Timeline com cursor/seleção |
-| `SyncedChart` | `src/features/datalog/SyncedChart.tsx` | Gráficos de linha sincronizados (ECharts) |
-| `HeatmapTable` | `src/components/HeatmapTable.tsx` | Grid N×M (teclado + mouse); editável (VE) ou somente leitura (correção) |
-| `CorrectionSection` | `src/features/tuning/CorrectionSection.tsx` | Heatmap de correção, toggles, proveniência, aplicar |
-| `CorrectionFilterPanel` | `src/features/datalog/CorrectionFilterPanel.tsx` | Filtros de correção + "Gerar fator de correção" (aba Logs) |
-
-## Parsing
-
-**Client-side (browser), único lugar onde os CSVs são lidos:**
-- `mapParser.ts` — CSV MasterInjection → MapModel (extrai #I20/#I21/#Fnn)
-- `datalogParser.ts` — CSV datalog → DatalogModel (coluna-por-coluna, conversão raw→real, depois sinais derivados)
-
-## Atalhos de teclado
-
-**HeatmapTable (VE, Ignition, Lambda):**
-- `F2` — edição em massa
-- `Ctrl+Z/Y` — undo/redo
-- `Ctrl+C/V` — copiar/colar
-- `Arrow keys` — navegação
-- `Escape` — cancelar edição
-- `Enter` — confirmar
-
-**TimeRail:**
-- `Click + drag` — seleciona intervalo (200ms debounce)
-- `Shift+click` — estende seleção
-
-Ver [`openspec/specs/heatmap-editing/spec.md`](../openspec/specs/heatmap-editing/spec.md) para o
-contrato completo de edição/atalhos, e [`openspec/specs/tuning-ve/spec.md`](../openspec/specs/tuning-ve/spec.md)
-para o restante da aba VE.
-
-## Routing
-
-React Router v7 com **hash router**: as rotas ficam depois do `#` (ex.: `https://host/#/datalog/charts`),
-para que o app funcione em hospedagem estática (CloudFront/S3) sem fallback para `index.html`.
-
-```
-/#/                    → Início
-/#/tuning              → redireciona para /#/tuning/ve
-  /#/tuning/ve | ignition | lambda
-/#/datalog             → redireciona para /#/datalog/logs
-  /#/datalog/logs | dashboard | charts | data | dyno
-```
-
-**Guards:**
-- `/tuning/*` requer mapa carregado (`RequireMap`)
-- `/datalog/dashboard|charts|data|dyno` requerem ao menos um log ativo (`RequireLog`)
-
-Ver [`openspec/specs/navigation-guards/spec.md`](../openspec/specs/navigation-guards/spec.md).
-
-## Testes
+O `Dockerfile` compila o app e o serve com nginx. Na raiz do repositório:
 
 ```bash
-npm run test           # watch mode
-npm run test:coverage  # cobertura
+docker compose up --build
 ```
 
-Vitest + React Testing Library.
+## Mais detalhes
 
-## Convenções
-
-- **CamelCase** em TypeScript/React (ex: `rpmBreakpoints`, `useMapStore`)
-- **Conversão snake_case ↔ camelCase** na camada API (`src/api/`)
-- **Componentes** — export nomeado, Props interface, memo() se pesado
-- **Hooks** — hooks customizados em `src/hooks/`, não espalhar lógica em componentes
-- **Stores Zustand** — immutable state, ações explícitas, sem side effects fora de actions
-
-## Invariantes
-
-- Mapa sempre N_MAP × N_RPM; `cells[i][j]` ∈ [100, 9999]
-- Seleção temporal válida: `start < end` e ambos ∈ [0, totalDuration]
-- EditableMap e MapModel sincronizados (MapModel é imutável)
-- Logs ativos — não podem deletar último log ativo, deve haver pelo menos um
-
-Ver [`frontend/CLAUDE.md`](CLAUDE.md) para convenções, arquitetura de stores, persistência.
-
-Ver [`openspec/specs/`](../openspec/specs/) (rode `openspec list --specs`) para as capabilities
-detalhadas de cada área do frontend.
+- [`CLAUDE.md`](CLAUDE.md) — convenções, stores, invariantes e armadilhas dos gráficos
+- [`openspec/specs/`](../openspec/specs/) — comportamento de cada área (`openspec list --specs`)

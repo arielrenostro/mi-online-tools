@@ -1,20 +1,30 @@
 # Master Injection Online Tools
 
-> Ferramenta web de auto-tuning para mapas de combustível da ECU **MasterInjection**.  
-> Importa mapa + datalogs → analisa desvios de lambda → sugere correções precisas no mapa VE.  
-> No carro, mostra a ECU ao vivo no celular.
+> Ferramenta web para acertar o mapa da ECU **MasterInjection**.  
+> Importa mapa + datalogs → analisa desvios de lambda → sugere correções no mapa VE.  
+> No carro, mostra a ECU ao vivo no celular, grava datalogs, lê e grava o mapa.
 
 ## O que faz
 
-- **Importação client-side** — lê CSV MasterInjection (`#I20`/`#I21`/`#F01`–`#F16`) e datalogs direto no browser, sem upload a nenhum servidor
-- **Correção de VE guiada por datalog** — filtros configuráveis (aba Logs) recortam os pontos válidos ao vivo; "Gerar fator de correção" roda a atribuição bilinear (4 células, como a própria ECU lê a tabela) + agregação por célula inteiramente no navegador
-- **Edição manual** — tabela interativa com atalhos Excel (range, F2 inline, Ctrl+C/V/Z/Y)
-- **Heatmap de correção** — fator direto/ponderado, cor por amostras ou por valor, proveniência (quais logs/filtros geraram o resultado), aviso de desatualizado
-- **Multi-log** — carregamento e combinação de vários datalogs com toggle individual
-- **Exportação** — download do mapa corrigido em CSV original da ECU
-- **Persistência** — mapa, logs, filtros e último snapshot de correção restaurados automaticamente, sem servidor
+O app tem cinco áreas: **Início**, **Telemetria**, **Mapas**, **ECU** e **Ajustes**.
 
-## ECU e Painéis
+### Mapas
+
+- **Abas** — Geral, Combustível, Ignição, Lambda, Boost, Acelerador e Ajustes do motor: tabelas 16×16, curvas de compensação e ajustes soltos
+- **Edição** — atalhos de planilha (seleção de intervalo, edição em massa, copiar/colar, desfazer/refazer) e gráficos ao lado dos valores
+- **Referências** — compara a edição com o mapa do arquivo ou com o lido da ECU, e copia da referência
+- **Arquivo** — importa e exporta o CSV da MasterInjection; dá para escolher quais tabelas importar
+- **ECU** — lê o mapa da ECU e grava a edição na RAM, conferindo o eco; salvar na memória é uma ação separada
+
+### Datalog e correção de VE
+
+- **Logs** — vários datalogs ao mesmo tempo, cada um ligado ou desligado
+- **Análise** — abas Dados, Dashboard, Gráficos, XY e Dinamômetro (potência e torque estimados)
+- **Filtro** — um só, para todas as abas; o mesmo recorte destaca os pontos e alimenta a correção
+- **Correção** — "Gerar Correção" guarda uma run com os pontos válidos (até 10 no histórico); o Mapa VE faz a atribuição bilinear (4 células, como a ECU lê a tabela) e mostra os fatores direto e ponderado e o número de amostras
+- **Sem servidor** — os arquivos são lidos no navegador, e mapa, logs, filtro e runs ficam salvos no aparelho
+
+## ECU e Telemetria
 
 Acompanha a Master em tempo real, no celular ou no notebook dentro do veículo. Um ESP32 (projeto [`mi-wifi-bridge`](https://github.com/arielrenostro/mi-wifi-bridge)) faz a ponte entre o Bluetooth da ECU e o app:
 
@@ -25,9 +35,10 @@ Master  <-- Bluetooth SPP -->  ESP32  <-- WiFi / wss -->  app (PWA)
 No Chrome do computador (117+) ou do Android (138+) dá para dispensar o ESP32: escolha "Serial" na tela ECU, pareie a Master no sistema e o app fala com ela direto.
 
 - **ECU** — busca e pareamento da Master, reconexão automática, indicador de estado na navegação e tela do aparelho ligada
-- **Painéis** — instrumentos (valor, gauge, barra, gráfico e indicador) em três painéis, trocados deslizando o dedo, com mínimo e máximo e tela cheia
-- **Sinais** — todos os sinais, com as mesmas conversões e cálculos do Datalog
-- **Fase do motor** — mostra e inverte a fase, com confirmação; não grava na memória da ECU, então ao desligá-la a fase anterior volta. É a única escrita que o app faz na ECU
+- **Painéis** — instrumentos (valor, gauge, barra, gráfico e indicador), com painéis padrão e editor para criar os seus; deslize o dedo para trocar
+- **Gravações** — grava o datalog ao vivo, manual ou automaticamente, em CSV compatível com o app Android; dá para abrir, compartilhar e apagar
+- **Alarmes** — avisos na tela e com som sobre os sinais ao vivo
+- **Fase do motor e malha lambda** — inverte a fase e abre ou fecha a malha, sem salvar na memória da ECU
 - **Simulador** — reproduz um log gravado, para usar sem o carro e sem o ESP32 (PIN `1234`)
 
 ### Primeiro uso no carro
@@ -71,13 +82,12 @@ cd frontend && npm install && npm run dev
 
 ## Usar
 
-1. **Importar mapa** → selecione CSV da MasterInjection
-2. **Datalogs** → arraste ou selecione CSVs de log
-3. **Filtros** (aba Logs) → ajuste CLT/Lambda/Loop/delta TPS conforme necessário; Dashboard/Gráficos/Dados já refletem o recorte ao vivo
-4. **Gerar fator de correção** → roda a atribuição bilinear + agregação e mostra o heatmap na aba VE
-5. **Ajustar** → edite células manualmente se necessário
-6. **Aplicar correções** → multiplica o mapa editável pelos fatores gerados
-7. **Exportar** → baixe CSV pronto para a ECU
+1. **Mapa** — em Mapas › Geral, importe o CSV da MasterInjection ou leia da ECU
+2. **Datalogs** — em Telemetria › Datalog › Logs, arraste ou selecione os CSVs (ou abra uma gravação)
+3. **Filtro** — no cabeçalho do Datalog, ajuste os critérios dos pontos válidos
+4. **Gerar Correção** — no mesmo cabeçalho
+5. **Aplicar** — em Mapas › Combustível › Mapa VE, escolha a run, confira os fatores e use "Aplicar correções no mapa"; ajuste células à mão se precisar
+6. **Levar para a ECU** — "Gravar na ECU" (e salve na memória) ou exporte o CSV em Mapas › Geral
 
 ## Documentação
 
@@ -92,6 +102,8 @@ cd frontend && npm install && npm run dev
 ├── frontend/         App React — mapa, datalogs, correção, telemetria ao vivo, UI (tudo client-side)
 ├── specs/            Specs de formato/arquitetura fora do OpenSpec
 ├── openspec/         Specs de comportamento do frontend (capabilities)
+├── tools/            Simulador de ECU para o software oficial e trava de deploy
+├── Makefile          Deploy (S3 + CloudFront)
 ├── docker-compose.yml
 └── README.md
 ```
