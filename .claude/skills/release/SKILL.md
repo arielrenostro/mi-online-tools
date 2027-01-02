@@ -1,6 +1,6 @@
 ---
 name: release
-description: Use quando o usuário pedir /release, "commit e push com versão", "criar versão", "fechar versão" ou preparar um deploy. Faz commit, pergunta se precisa de versão nova (X.Y.Z), cria a tag e envia ao GitHub. Não faz deploy.
+description: Use quando o usuário pedir /release, "commit e push com versão", "criar versão", "fechar versão" ou preparar um deploy. Faz commit, pergunta se precisa de versão nova (X.Y.Z), cria a tag, envia ao GitHub e gera a release. Não faz deploy.
 ---
 
 # Release
@@ -60,6 +60,14 @@ git tag -a vX.Y.Z -m "vX.Y.Z"
 git push --atomic origin main vX.Y.Z
 ```
 
+O push da tag dispara `.github/workflows/release.yml`, que cria a release no GitHub com os commits
+desde a versão anterior. Confira em alguns segundos (o repositório precisa ser público para esta
+consulta; se não responder, passe o link para o usuário conferir):
+
+```bash
+curl -s https://api.github.com/repos/arielrenostro/mi-online-tools/releases/tags/vX.Y.Z
+```
+
 ## 5b. Sem versão nova
 
 ```bash
@@ -70,5 +78,5 @@ Avise que o `make deploy` ficará bloqueado até existir uma versão nova.
 
 ## 6. Relatar
 
-Versão criada (ou nenhuma), o que foi enviado e, se houver versão, que falta rodar `make deploy`.
+Versão criada (ou nenhuma), o link da release, o que foi enviado e, se houver versão, que falta rodar `make deploy`.
 Nunca rode o deploy sem o usuário pedir.

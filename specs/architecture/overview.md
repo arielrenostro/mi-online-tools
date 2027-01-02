@@ -16,7 +16,7 @@ capabilities do OpenSpec em `openspec/specs/` (`openspec list --specs`).
 
 ## Versões e deploy
 
-A versão `X.Y.Z` vive em `frontend/package.json` e é marcada com a tag `vX.Y.Z` (skill `/release`).
+A versão `X.Y.Z` vive em `frontend/package.json` e é marcada com a tag `vX.Y.Z` (skill `/release`). O push da tag cria a release no GitHub (`.github/workflows/release.yml`).
 O `make deploy` (S3 + CloudFront) é bloqueado por `tools/release/check-deploy.sh` quando há mudança
 sem commit, o HEAD não tem a tag da versão, a tag não está no GitHub ou a versão já é a publicada
 (`version.txt` no bucket, enviado ao fim do upload). Se o upload falhar no meio, a mesma versão pode

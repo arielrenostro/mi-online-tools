@@ -1,0 +1,25 @@
+# Cria a release no GitHub para cada tag de versão enviada (ver a skill /release).
+name: release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Criar a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          previous="$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || true)"
+          git log --format='- %s' ${previous:+"$previous.."}"$TAG" | grep -v '^- chore: release' > notes.md || true
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md
