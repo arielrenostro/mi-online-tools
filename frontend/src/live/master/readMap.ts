@@ -16,12 +16,18 @@ function valid(line: string | null): line is string {
 
 export const settingsCodes = (groups: SettingsGroupId[]) => [...new Set(groups.flatMap(g => GROUP_LINES[g]))]
 
+/** Os itens de boost que mostram rotações: as linhas deles não têm eixo, então o dos mapas é lido junto. */
+const WITH_RPM: SettingsGroupId[] = ['boostTarget', 'boostRpm', 'boostOver']
+const needsRpm = (tables: TableId[], groups: SettingsGroupId[]) =>
+  tables.length === 0 && groups.some(g => WITH_RPM.includes(g))
+
 export const readTotal = (tables: TableId[], groups: SettingsGroupId[]) =>
   (tables.length > 0 ? 2 + tables.length * LINE_VALUES : 0) + settingsCodes(groups).length
+  + (needsRpm(tables, groups) ? 1 : 0)
 
 /**
  * Uma tabela ou um grupo de ajustes só entra com todas as linhas; tabelas não entram sem os eixos.
- * Só ajustes não pede eixos.
+ * Só ajustes não pede eixos, salvo o de RPM para mostrar as colunas do boost (a falta dele não falha nada).
  */
 export async function readMap(
   ask: Ask, tables: TableId[], onProgress: Progress, groups: SettingsGroupId[] = [],
@@ -68,6 +74,10 @@ export async function readMap(
     if (block) settingsLines[code] = block
   }
   const found = groupsFromLines(settingsLines)
+  if (needsRpm(tables, groups)) {
+    const axis = parseSettingsLine(await request('#I20'), '#I20')
+    if (axis) settingsLines['#I20'] = axis
+  }
   const settings = Object.fromEntries(groups.filter(g => found[g]).map(g => [g, found[g]!]))
   const incompleteSettings = groups.filter(g => !found[g])
 

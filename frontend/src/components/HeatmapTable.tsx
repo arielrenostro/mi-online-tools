@@ -14,6 +14,10 @@ interface HeatmapTableProps {
   cells:               (number | boolean | null)[][]
   rowHeaders:          number[]      // MAP breakpoints (kPa), cells[0] = highest MAP (top row)
   colHeaders:          number[]      // RPM breakpoints
+  /** Texto dos cabeçalhos de linha; padrão: os próprios pontos. */
+  rowTitles?:          string[]
+  /** Texto do canto entre os dois cabeçalhos. */
+  cornerTitle?:        string
   colorScale?:         ColorScale
   /** Intensidade (0..1) por célula, mesma forma de `cells`: a cor continua a do valor, mas desbota para o tom neutro quando baixa. */
   opacityValues?:      (number | null)[][]
@@ -162,6 +166,8 @@ export default function HeatmapTable({
   height,
   cellExtra,
   cellIssue,
+  rowTitles,
+  cornerTitle = 'MAP↓ / RPM→',
 }: HeatmapTableProps) {
   const cw      = cellWidth ?? 52
   const cellFs  = cw >= 48 ? 12 : cw >= 38 ? 11 : cw >= 30 ? 10 : 9
@@ -519,7 +525,7 @@ export default function HeatmapTable({
           <thead>
             <tr>
               {!hideRowHeader && <th className="sticky top-0 left-0 z-20 bg-gray-800 border border-gray-700 p-1 text-gray-400 text-center whitespace-nowrap">
-                MAP↓ / RPM→
+                {cornerTitle}
               </th>}
               {colHeaders.map((rpm, ci) => (
                 <th
@@ -536,7 +542,7 @@ export default function HeatmapTable({
             {cells.map((_, ri) => (
               <tr key={ri}>
                 {!hideRowHeader && <td className="sticky left-0 z-10 bg-gray-800 border border-gray-700 p-1 text-gray-300 font-bold text-center whitespace-nowrap">
-                  {rowHeaders[ri]}
+                  {rowTitles?.[ri] ?? rowHeaders[ri]}
                 </td>}
                 {cells[ri].map((val, ci) => {
                   const { bg, fg } = cellBg(ci < axisColumns ? null : val, colorScale, cMin, cMax, opacityValues?.[ri]?.[ci] ?? undefined)

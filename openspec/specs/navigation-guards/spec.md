@@ -30,30 +30,6 @@ visible across every route, except in immersive mode (see `app-shell`).
 - **THEN** the app redirects to `#/mapa`, which in turn redirects to the Mapa tab last used (by
   default `#/mapa/ve`)
 
-### Requirement: Map prerequisite guard
-The map items of Combustível and Ignição and the Lambda tab SHALL each require their own table in the
-edit or in a reference; without it they SHALL render a notice with a link to the Arquivo tab instead of
-their content. The Arquivo tab (`/mapa/arquivo`) SHALL NOT have this requirement, and the Mapa tab bar
-and the item menu SHALL remain visible regardless of what is loaded.
-
-#### Scenario: Accessing Mapa without a map
-- **WHEN** the user navigates to `/mapa/ve`, `/mapa/ignition` or `/mapa/lambda` with nothing imported
-  or read
-- **THEN** the route renders a "no map loaded" notice with a link to `/mapa/arquivo`, the URL does
-  not change, and the Mapa tab bar is still shown
-
-#### Scenario: Table not loaded
-- **WHEN** no source and no edit has the VE table and the user navigates to `/mapa/ve`
-- **THEN** the route renders a notice that the VE table is not loaded, with a link to the Arquivo tab
-
-#### Scenario: Arquivo tab has no prerequisite
-- **WHEN** the user navigates to `/mapa/arquivo` without a map imported
-- **THEN** the tab renders normally, acting as the entry point for importing a map
-
-#### Scenario: Map removed while on Eficiência Volumétrica
-- **WHEN** the map becomes unavailable while the user is on `/mapa/ve`
-- **THEN** the route shows the same "no map loaded" notice instead of its content
-
 ### Requirement: Active-log prerequisite guard
 The Dashboard, Gráficos, Dados, Dinamômetro, and XY routes SHALL each individually require at least one
 active log, redirecting to the Logs tab otherwise; the Logs tab itself has no such requirement.
@@ -144,23 +120,6 @@ and Ajustes SHALL have no prerequisite.
 - **WHEN** the user opens `#/live`
 - **THEN** the app redirects to `#/telemetria/paineis`
 
-### Requirement: A missing table can be read from the ECU
-The notice shown for a table that is not loaded SHALL also offer "Ler da ECU" for that table, besides
-the link to the Arquivo tab.
-
-#### Scenario: Reading from the notice
-- **WHEN** the user opens `/mapa/ignition` without the table and taps "Ler da ECU"
-- **THEN** the axes and ignition lines are read and the tab shows the table, with no navigation
-
-### Requirement: Settings tabs prerequisite
-Each section under `/mapa/motor` SHALL require its settings group in the edit or in a reference;
-without it the section SHALL render a notice with a link to the Arquivo tab and "Ler da ECU", keeping
-the section navigation.
-
-#### Scenario: Group not loaded
-- **WHEN** the user opens `/mapa/motor/rotacao` without the group
-- **THEN** the notice offers the link and the reading, and the URL does not change
-
 ### Requirement: Former settings addresses
 `/mapa/aceleracao` and `/mapa/rotacao` SHALL redirect to the section of the same name under
 `/mapa/motor`.
@@ -171,9 +130,8 @@ the section navigation.
 
 ### Requirement: Curve routes
 The curves SHALL be at `/mapa/ve/clt`, `/mapa/ve/iat`, `/mapa/ve/partida`, `/mapa/ve/tempo-morto`,
-`/mapa/ignition/clt`, `/mapa/ignition/iat` and `/mapa/ignition/dwell`. Each SHALL require only its own
-curve in the edit or in a reference; without it it SHALL show a notice with a link to the Arquivo tab
-and "Ler da ECU".
+`/mapa/ignition/clt`, `/mapa/ignition/iat` and `/mapa/ignition/dwell`. Each SHALL open with or without
+anything loaded.
 
 #### Scenario: Curve without the table
 - **WHEN** only `#F30` is loaded and the user opens `/mapa/ve/clt`

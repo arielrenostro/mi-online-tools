@@ -1,11 +1,11 @@
 /** Seções feitas só de campos soltos: Combustível, Partida, Sensores e Câmbio. */
-import type { CurveId, SettingsGroupId } from '@/types/map'
+import type { BoostGroupId, CurveId, SettingsGroupId } from '@/types/map'
 import { GEARS, gearSpeedKey } from '@/utils/mapSettings'
 import { SettingsField } from './SettingsField'
 import { Block, SettingsTab } from './SettingsTab'
 import { useSettings } from './useSettings'
 
-export type FieldsGroup = Exclude<SettingsGroupId, 'acceleration' | 'rpm' | CurveId>
+export type FieldsGroup = Exclude<SettingsGroupId, 'acceleration' | 'rpm' | CurveId | BoostGroupId>
 
 interface BlockDef {
   title:  string

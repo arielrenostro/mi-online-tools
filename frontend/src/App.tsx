@@ -3,7 +3,7 @@ import { AppShell } from '@/components/shell/AppShell'
 import { UpdateDialog } from '@/components/UpdateDialog'
 import HomePage from '@/pages/HomePage'
 import MapaPage from '@/pages/MapaPage'
-import { RequireMap, RequireSettings } from '@/components/guards/RequireMap'
+import { Restored } from '@/components/guards/Restored'
 import { AccelerationTab } from '@/features/mapa/settings/AccelerationTab'
 import { RpmTab } from '@/features/mapa/settings/RpmTab'
 import { FieldsTab } from '@/features/mapa/settings/FieldsTab'
@@ -12,7 +12,11 @@ import { MOTOR_SECTION_IDS, MOTOR_SECTIONS, type MotorSection } from '@/utils/mo
 import { LastTabRedirect } from '@/components/LastTabRedirect'
 import { CurveTab } from '@/features/mapa/settings/CurveTab'
 import { SubjectPage } from '@/features/mapa/SubjectPage'
-import { subjectItems, type SubjectId } from '@/utils/subjects'
+import { subjectItems } from '@/utils/subjects'
+import { BoostTargetTab } from '@/features/mapa/boost/BoostTargetTab'
+import { BoostRpmTab } from '@/features/mapa/boost/BoostRpmTab'
+import { BoostOverTab } from '@/features/mapa/boost/BoostOverTab'
+import { BoostControlTab } from '@/features/mapa/boost/BoostControlTab'
 import { VETab } from '@/features/mapa/ve/VETab'
 import { IgnitionTab } from '@/features/mapa/ignition/IgnitionTab'
 import { LambdaTab } from '@/features/mapa/lambda/LambdaTab'
@@ -34,24 +38,35 @@ function Nothing() { return null }
 /** A `key` impede que o estado de uma seção passe para a outra. */
 function motorSection(group: (typeof MOTOR_SECTIONS)[MotorSection]) {
   return (
-    <RequireSettings key={group} group={group}>
+    <Restored key={group}>
       {group === 'acceleration' ? <AccelerationTab /> : group === 'rpm' ? <RpmTab /> : <FieldsTab group={group} />}
-    </RequireSettings>
+    </Restored>
   )
 }
 
-/** O mapa em `/mapa/<assunto>` e cada curva abaixo dele; cada item exige só o próprio conteúdo. */
-function subjectRoute(subject: SubjectId, map: React.ReactNode) {
+/** O mapa em `/mapa/<assunto>` e cada curva abaixo dele; qualquer item abre, com ou sem mapa. */
+function subjectRoute(subject: 've' | 'ignition', map: React.ReactNode) {
   return {
     path: subject,
     element: <SubjectPage subject={subject} />,
     children: [
-      { index: true, element: <RequireMap table={subject}>{map}</RequireMap> },
+      { index: true, element: <Restored>{map}</Restored> },
       ...subjectItems(subject).flatMap(({ path, curve }) => curve
-        ? [{ path, element: <RequireSettings key={curve} group={curve}><CurveTab curve={curve} /></RequireSettings> }]
+        ? [{ path, element: <Restored key={curve}><CurveTab curve={curve} /></Restored> }]
         : []),
     ],
   }
+}
+
+const BOOST_TABS = { boostTarget: <BoostTargetTab />, boostRpm: <BoostRpmTab />, boostOver: <BoostOverTab />, boostControl: <BoostControlTab /> }
+
+const boostRoute = {
+  path: 'boost',
+  element: <SubjectPage subject="boost" />,
+  children: subjectItems('boost').map(({ path, boost }) => {
+    const element = <Restored key={boost}>{BOOST_TABS[boost!]}</Restored>
+    return path ? { path, element } : { index: true, element }
+  }),
 }
 
 const router = createHashRouter([
@@ -69,7 +84,8 @@ const router = createHashRouter([
           { path: 'arquivo',   element: <ArquivoTab /> },
           subjectRoute('ve', <VETab />),
           subjectRoute('ignition', <IgnitionTab />),
-          { path: 'lambda',    element: <RequireMap table="lambda"><LambdaTab /></RequireMap> },
+          { path: 'lambda',    element: <Restored><LambdaTab /></Restored> },
+          boostRoute,
           {
             path: 'motor',
             element: <MotorPage />,

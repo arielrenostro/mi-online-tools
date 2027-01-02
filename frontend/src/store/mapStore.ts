@@ -9,6 +9,8 @@ import { parseMapClient }    from '@/parsers/mapParser'
 import * as mapPersistence   from '@/persistence/mapPersistence'
 import { debounce }          from '@/utils/debounce'
 import { TABLE_IDS, TABLE_NAMES, mergeImport, planImport, tableCells, type ImportItem } from '@/utils/mapImport'
+import { groupBase, tableBase } from '@/utils/editBase'
+import { useUIStore } from '@/store/uiStore'
 import { axesOf, mergeReading, planCopy, sameAxes, type EditTables } from '@/utils/mapReference'
 
 const MAX_HISTORY = 50
@@ -172,12 +174,20 @@ export const useMapStore = create<MapState & MapActions>()(
 
   function change(id: TableId, changes: { row: number; col: number; value: number }[]) {
     const keys = EDIT[id]
-    const current = get()[keys.cells]
-    if (!current) return
+    const edited = get()[keys.cells]
+    // Sem edição ainda, ela nasce aqui, do que a tela está mostrando.
+    const base = edited ? null : tableBase(get(), id, useUIStore.getState().referenceSource)
+    const current = edited ?? base!.cells
     const next = snap(current)
     for (const { row, col, value } of changes) next[row][col] = keys.clamp(value)
-    set({ [keys.cells]: next, [keys.history]: pushHistory(get()[keys.history], current), [keys.future]: [] })
-    keys.save(next)
+    if (base && next.every((row, r) => row.every((v, c) => v === current[r][c]))) return
+    set({
+      [keys.cells]: next, [keys.history]: pushHistory(get()[keys.history], current), [keys.future]: [],
+      ...(base ? { axes: base.axes } : {}),
+    })
+    // Os salvamentos de célula só atualizam um mapa já salvo, e sem os eixos.
+    if (base) void persist()
+    else keys.save(next)
   }
 
   function undoTable(id: TableId) {
@@ -218,10 +228,13 @@ export const useMapStore = create<MapState & MapActions>()(
     ...initial,
 
     updateSettings(group, patch) {
-      const current = get().editSettings[group]
-      if (!current || Object.entries(patch).every(([k, v]) => current[k] === v)) return
+      const edited = get().editSettings[group]
+      const current = edited ?? groupBase(get(), group, useUIStore.getState().referenceSource)
+      if (Object.entries(patch).every(([k, v]) => current[k] === v)) return
       const history = [...(get().settingsHistory[group] ?? []), current].slice(-MAX_HISTORY)
       setSettings(group, { ...current, ...patch }, history, [])
+      // O salvamento dos ajustes só atualiza um mapa já salvo.
+      if (!edited) void persist()
     },
 
     undoSettings(group) {

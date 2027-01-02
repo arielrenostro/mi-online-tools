@@ -38,7 +38,6 @@ function Ramp({ settings, title, unit, start, end, max, step }: RampProps) {
             title={`Fator (${title})`} xName={unit} yName="Fator (%)"
             xDomain={[0, max]} yDomain={[0, 100]} shape={shape} axis="x" step={step}
             refLine={settings.reference && ramp(shownOf(settings.reference))}
-            disabled={!settings.editing}
             onCommit={(i, value) => settings.set(keys[i], toRaw(FIELD[keys[i]], value))}
           />
         </div>

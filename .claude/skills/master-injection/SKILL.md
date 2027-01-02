@@ -72,6 +72,10 @@ cinza (CLT) também é editável.
 clique em outra célula para confirmar. Não digite decimais: o salvar passa a falhar até recarregar um
 mapa.
 
+**Controle Boost** (testado): com `request_full_control`, `triple_click` não seleciona o conteúdo dos
+campos (o texto é acrescentado): clique, `End`, `shift+Home` e digite. A grade por marcha aceita
+clique e digitação. A lista de frequência abre na seta.
+
 **Ainda não testado:** grades 16×16, outras tabelas (ex.: curva da sonda lambda) e listas suspensas.
 Registre aqui o que funcionar.
 

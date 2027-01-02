@@ -1,5 +1,5 @@
-/** Ajustes do mapa (linhas `#X`, `#G02` e curvas de compensação): campos, posições, escalas e validação. Fonte única. */
-import type { CurveId, SettingsGroupId, SettingsReference, SettingsValues, TableOrigin } from '@/types/map'
+/** Ajustes do mapa (linhas `#X`, `#G` e curvas de compensação): campos, posições, escalas e validação. Fonte única. */
+import type { BoostGroupId, CurveId, SettingsGroupId, SettingsReference, SettingsValues, TableOrigin } from '@/types/map'
 
 export const CURVE_POINTS = 8
 
@@ -29,27 +29,40 @@ export const curveValueKey = (id: CurveId, i: number) => `${id}V${i}`
 export const curveXKey = (id: CurveId, i: number) => `${id}X${i}`
 export const curveXUnit = (id: CurveId) => (CURVES[id].x === 'Bateria' ? 'V' : '°C')
 
+export const BOOST_IDS: BoostGroupId[] = ['boostTarget', 'boostRpm', 'boostOver', 'boostControl']
+export const isBoost = (group: SettingsGroupId): group is BoostGroupId => (BOOST_IDS as SettingsGroupId[]).includes(group)
+
 /** Os grupos que a tela mostra juntos, numa linha só. */
 export const FAMILIES = [
   { id: 'fuelComp', name: 'Compensações de combustível', groups: ['fuelClt', 'fuelIat', 'fuelStart', 'deadTime'] },
   { id: 'ignComp',  name: 'Compensações de ignição',     groups: ['ignClt', 'ignIat', 'dwell'] },
-] as const satisfies readonly { id: string; name: string; groups: readonly CurveId[] }[]
+  { id: 'boost',    name: 'Controle de boost',           groups: BOOST_IDS },
+] as const satisfies readonly { id: string; name: string; groups: readonly SettingsGroupId[] }[]
 export type FamilyId = (typeof FAMILIES)[number]['id']
 
 /** Os campos soltos, na ordem das seções de "Ajustes do motor". */
 export const MOTOR_GROUP_IDS: SettingsGroupId[] = ['fuel', 'start', 'acceleration', 'rpm', 'sensors', 'other']
-export const GROUP_IDS: SettingsGroupId[] = [...MOTOR_GROUP_IDS, ...CURVE_IDS]
+export const GROUP_IDS: SettingsGroupId[] = [...MOTOR_GROUP_IDS, ...CURVE_IDS, ...BOOST_IDS]
 
 const curveRecord = <T>(of: (def: CurveDef) => T) =>
   Object.fromEntries(CURVE_IDS.map(id => [id, of(CURVES[id])])) as Record<CurveId, T>
 
 export const GROUP_NAMES: Record<SettingsGroupId, string> = {
   fuel: 'Injeção', start: 'Partida', acceleration: 'Ac. Rápida', rpm: 'Rotação', sensors: 'Sensores', other: 'Câmbio',
+  boostTarget: 'Pressão por marcha', boostRpm: 'Pressão por rotação', boostOver: 'Overboost',
+  boostControl: 'Controle da válvula',
   ...curveRecord(def => def.name),
 }
+
+/** Posição 1 a 6 = N+1ª a 6ª marcha, como as linhas `#G03` a `#G08` e o `#G02`. */
+export const GEARS = 6
+export const RPM_POINTS = 16
+const TARGET_LINES = Array.from({ length: GEARS }, (_, gear) => `#G0${gear + 3}`)
+
 export const GROUP_LINES: Record<SettingsGroupId, string[]> = {
   fuel: ['#X02'], start: ['#X02'], acceleration: ['#X05', '#X02'], rpm: ['#X02', '#X01'],
   sensors: ['#X02', '#X05'], other: ['#X02', '#G02'],
+  boostTarget: TARGET_LINES, boostRpm: ['#X09'], boostOver: ['#G02', '#X08'], boostControl: ['#X10'],
   ...curveRecord(def => [def.line]),
 }
 
@@ -64,7 +77,7 @@ export function groupList(groups: SettingsGroupId[]): string[] {
 
 export const IDLE_POINTS = 8
 /** Sobe quando um grupo de ajustes novo precisa ser completado nos mapas salvos (`mapMigration.ts`). */
-export const SETTINGS_VERSION = 4
+export const SETTINGS_VERSION = 6
 const LINE_VALUES = 16
 
 export interface SettingsField {
@@ -79,8 +92,11 @@ export interface SettingsField {
   mul:    number
   div:    number
   offset: number
-  /** Campo de escolha: o valor do arquivo é o índice. */
+  /** Campo de escolha: o valor do arquivo é o índice, contado a partir de `optionBase`. */
   options?: string[]
+  optionBase: number
+  /** A conversão não é exata: o valor exibido e o do arquivo são arredondados. */
+  round?: boolean
   /** Passo dos botões −/+, na unidade da tela. */
   step:   number
   signed?: boolean
@@ -88,10 +104,12 @@ export interface SettingsField {
 
 function field(
   key: string, group: SettingsGroupId, line: string, pos: number, label: string, unit = '',
-  { mul = 1, div = 1, offset = 0, options, step = unit === 'RPM' ? 50 : 1, signed }:
-    { mul?: number; div?: number; offset?: number; options?: string[]; step?: number; signed?: boolean } = {},
+  { mul = 1, div = 1, offset = 0, options, optionBase = 0, round, step = unit === 'RPM' ? 50 : 1, signed }: {
+    mul?: number; div?: number; offset?: number; options?: string[]; optionBase?: number; round?: boolean
+    step?: number; signed?: boolean
+  } = {},
 ): SettingsField {
-  return { key, group, line, pos, label, unit, mul, div, offset, options, step, signed }
+  return { key, group, line, pos, label, unit, mul, div, offset, options, optionBase, round, step, signed }
 }
 
 /** Posições 1 a 8 os valores, 9 a 16 o eixo: temperatura em Kelvin inteiro, tensão em décimos. */
@@ -107,7 +125,6 @@ function curveFields(id: CurveId): SettingsField[] {
 
 const idle = Array.from({ length: IDLE_POINTS }, (_, i) => i)
 
-export const GEARS = 6
 export const gearSpeedKey = (gear: number) => `gearSpeed${gear}`
 
 export const idleRpmKey = (i: number) => `idleRpm${i}`
@@ -115,6 +132,46 @@ export const idleCltKey = (i: number) => `idleClt${i}`
 
 const SIGNS = ['Negativo', 'Positivo']
 const PHASES = [...SIGNS, 'Semi Sequencial']
+
+export const GEAR_NAMES = ['N + 1ª', '2ª', '3ª', '4ª', '5ª', '6ª']
+export const targetKey = (gear: number, i: number) => `target${gear}_${i}`
+export const overboostKey = (gear: number) => `overboost${gear}`
+/** A linha `#X08` é a curva de overboost; a `#X09`, a normal. */
+export const RPM_CURVES = [
+  { id: 'boostNormal', group: 'boostRpm',  name: 'Pressão normal',    line: '#X09' },
+  { id: 'boostOver',   group: 'boostOver', name: 'Pressão overboost', line: '#X08' },
+] as const
+export type RpmCurveId = (typeof RPM_CURVES)[number]['id']
+export const rpmCurveKey = (curve: RpmCurveId, i: number) => `${curve}${i}`
+/** 9999 numa pressão por rotação não limita (a Master usa o menor valor): é o máximo e o valor em branco. */
+export const NO_LIMIT = 9999
+/**
+ * A escala de um gráfico de pressão por rotação, feita só com os limites de verdade: com o 9999 nela,
+ * 170 e 200 kPa ficariam no mesmo lugar. Vai de zero a pelo menos 250 kPa.
+ */
+export const pressureDomain = (values: number[]): [number, number] =>
+  [0, Math.ceil(Math.max(250, ...values.filter(v => v < NO_LIMIT).map(v => v * 1.2)))]
+/** Índice 1 = 50 Hz. */
+const VALVE_FREQUENCIES = ['50,0', '25,0', '16,7', '12,5', '10,0', '8,3', '7,1', '6,3', '5,6', '5,0']
+
+const rpmPoints = Array.from({ length: RPM_POINTS }, (_, i) => i)
+const gears = Array.from({ length: GEARS }, (_, i) => i)
+
+const BOOST_FIELDS: SettingsField[] = [
+  ...gears.flatMap(gear => rpmPoints.map(i =>
+    field(targetKey(gear, i), 'boostTarget', TARGET_LINES[gear], i + 1, `Alvo ${GEAR_NAMES[gear]} ${i + 1}`, 'kPa'))),
+  ...gears.map(gear =>
+    field(overboostKey(gear), 'boostOver', '#G02', gear + 9, `Overboost ${GEAR_NAMES[gear]}`, '%')),
+  ...RPM_CURVES.flatMap(curve => rpmPoints.map(i =>
+    field(rpmCurveKey(curve.id, i), curve.group, curve.line, i + 1, `${curve.name} ${i + 1}`, 'kPa'))),
+  field('maxPressure', 'boostControl', '#X10', 6, 'Max. Pressão', 'kPa'),
+  field('boostTps',    'boostControl', '#X10', 2, 'TPS Contr. Boost', '%', { div: 10 }),
+  field('valveFreq',   'boostControl', '#X10', 1, 'Freq. da Válvula', 'Hz', { options: VALVE_FREQUENCIES, optionBase: 1 }),
+  field('gainP',       'boostControl', '#X10', 3, 'Ganho P', '‰ x Erro'),
+  // O arquivo guarda o ganho I × 3,2768.
+  field('gainI',       'boostControl', '#X10', 4, 'Ganho I', '‰ x s x Erro', { mul: 10000, div: 32768, round: true }),
+  field('maxIAction',  'boostControl', '#X10', 5, 'Máx. Ação de I', '‰'),
+]
 
 export const FIELDS: SettingsField[] = [
   field('basePulse',      'fuel', '#X02', 1,  'Pulso base', 'us', { mul: 10, step: 10 }),
@@ -148,17 +205,44 @@ export const FIELDS: SettingsField[] = [
   // O arquivo guarda a temperatura em Kelvin inteiro (°C + 273).
   ...idle.map(i => field(idleCltKey(i), 'rpm', '#X01', i + 9, `CLT ${i + 1}`, '°C', { offset: -273 })),
   ...CURVE_IDS.flatMap(curveFields),
+  ...BOOST_FIELDS,
 ]
 
 export const FIELD: Record<string, SettingsField> = Object.fromEntries(FIELDS.map(f => [f.key, f]))
 export const groupFields = (group: SettingsGroupId) => FIELDS.filter(f => f.group === group)
 
-export const toShown = (f: SettingsField, raw: number): number => (raw * f.mul) / f.div + f.offset
+export const toShown = (f: SettingsField, raw: number): number => {
+  const shown = (raw * f.mul) / f.div + f.offset
+  return f.round ? Math.round(shown) : shown
+}
 
 /** Quando o passo é maior que 1, trunca como o software oficial (2030 us → 2020). */
 export function toRaw(f: SettingsField, shown: number): number {
   const raw = ((shown - f.offset) * f.div) / f.mul
-  return f.mul > 1 ? Math.floor(raw + 1e-9) : Math.round(raw)
+  return f.mul > 1 && !f.round ? Math.floor(raw + 1e-9) : Math.round(raw)
+}
+
+/*
+ * A "Máx. Ação de I" é guardada como valor × 500 ÷ Ganho I: a conversão depende do grupo inteiro.
+ * Use `shownValue`/`rawValue`/`patchValue` onde o campo pode ser ela. Com Ganho I zero (inválido) a
+ * posição guarda o próprio valor exibido, para ele não se perder enquanto o ganho é corrigido.
+ */
+const gainI = (values: SettingsValues) => toShown(FIELD.gainI, values.gainI)
+const maxIScale = (values: SettingsValues) => (gainI(values) > 0 ? 500 / gainI(values) : 1)
+
+export function shownValue(f: SettingsField, values: SettingsValues): number {
+  return f.key === 'maxIAction' ? Math.round(values[f.key] / maxIScale(values)) : toShown(f, values[f.key])
+}
+
+export function rawValue(f: SettingsField, shown: number, values: SettingsValues): number {
+  return f.key === 'maxIAction' ? Math.round(shown * maxIScale(values)) : toRaw(f, shown)
+}
+
+/** O que muda ao gravar `raw` num campo: mudar o Ganho I mantém a Máx. Ação de I exibida. */
+export function patchValue(values: SettingsValues, key: string, raw: number): SettingsValues {
+  if (key !== 'gainI') return { [key]: raw }
+  const maxI = shownValue(FIELD.maxIAction, values)
+  return { gainI: raw, maxIAction: rawValue(FIELD.maxIAction, maxI, { ...values, gainI: raw }) }
 }
 
 /** Os 16 inteiros de uma linha `#X..`, ou `null`. */
@@ -225,7 +309,7 @@ export function validateGroup(group: SettingsGroupId, values: SettingsValues): R
     const raw = values[f.key]
     if (!Number.isSafeInteger(raw) || (raw < 0 && !f.signed)) {
       error(f.key, f.offset ? `Mínimo ${f.offset} ${f.unit}` : 'Não pode ser negativo')
-    } else if (f.options && raw >= f.options.length) {
+    } else if (f.options && !f.options[raw - f.optionBase]) {
       error(f.key, `Valor não reconhecido: ${raw}`)
     }
   }
@@ -238,6 +322,14 @@ export function validateGroup(group: SettingsGroupId, values: SettingsValues): R
         error(key, volts ? 'A tensão precisa crescer' : 'A temperatura precisa crescer')
       }
     }
+  } else if (group === 'boostRpm' || group === 'boostOver') {
+    for (const f of groupFields(group)) if (f.line.startsWith('#X') && values[f.key] > NO_LIMIT) error(f.key, `Máximo ${NO_LIMIT}`)
+  } else if (group === 'boostControl') {
+    for (const [key, max] of [['boostTps', 100], ['gainP', 500], ['gainI', 1000], ['maxIAction', 1500]] as const) {
+      if (shownValue(FIELD[key], values) > max) error(key, `Máximo ${max}`)
+    }
+    // Com zero, o software oficial quebra numa divisão por zero.
+    if (gainI(values) < 1) error('gainI', 'Mínimo 1')
   } else if (group === 'acceleration') {
     for (const key of ['tpsStart', 'tpsEnd', 'dtpsKick']) {
       if (toShown(FIELD[key], values[key]) > 100) error(key, 'Máximo 100%')

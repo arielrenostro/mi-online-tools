@@ -60,16 +60,16 @@ Testado em 2027-01-02. Cada curva é uma linha inteira: pos. 1–8 valores, pos.
 | `#X05` | Sensores MAP e boost (pos. 1–8), aceleração rápida (pos. 9–15), borda do sinal (pos. 16), abaixo | pos. 1–8 por valores |
 | `#X06` | Ar-condicionado (pressão, ventoinhas) | hipótese |
 | `#X07` | Janela do knock (6553) | hipótese |
-| `#X08`, `#X09` | Pressão por rotação, normal e overboost | hipótese (ambas 9999) |
-| `#X10` | Controle de boost | hipótese |
+| `#X08`, `#X09` | Pressão por rotação: `#X08` overboost, `#X09` normal | confirmado pela comunicação |
+| `#X10` | Controle de boost, abaixo | confirmado pela comunicação |
 | `#X11` | Consumo, partida a frio, launch control | hipótese |
 | `#X12` | Flat shift, roll start | hipótese |
 | `#X13` | Comando on/off e coletor variável | hipótese |
 | `#X15` | não identificado (zeros) | — |
 | `#C01`, `#C02` | Mensagens CAN 1 e 2 | valores |
 | `#G01` | não identificado | — |
-| `#G02` | Pos. 1–6: "Vel @ 3000 RPM" da 1ª à 6ª marcha, em km/h (1:1; 0 = sem a marcha); a tela "Controle Boost" mostra a 6ª no topo. Pos. 7–16 não identificadas (talvez overboost) | valores (pos. 1–6) |
-| `#G03`–`#G08` | Pressão alvo por rotação, N+1ª até 6ª | hipótese (linhas quase iguais) |
+| `#G02` | Pos. 1–6 velocidade a 3000 RPM e 9–14 overboost (%), ambas de N+1ª a 6ª | confirmado pela comunicação |
+| `#G03`–`#G08` | Pressão alvo, uma linha por marcha (N+1ª a 6ª), 16 rotações | confirmado pela comunicação |
 | `#V20` | Comando continuamente variável (PWM, ganhos) | valores |
 
 ### `#X02`, por posição (confirmado por edição)
@@ -123,3 +123,23 @@ simulador): com 1234 e 37 nos campos, nenhum bloco enviado por **Gravar** (Ajust
 **Gravar tudo no módulo** trazia esses valores. Na leitura, o `rpm kick <` volta a 0 e o Ler no Dente
 não muda, mesmo com valores distintos em `#X02` pos. 12, `#X05` pos. 16 e `#X15`. Não testado: módulo
 identificado (a resposta certa ao `#D50` é desconhecida) e digitação pelo teclado.
+
+### Controle Boost (confirmado pela comunicação)
+
+Testado em 2027-01-02: software 2.0.37 ligado ao simulador com o `206-map.csv`, valores únicos
+digitados e linhas enviadas comparadas.
+
+| Linha, pos. | Campo | Tela → arquivo |
+|---|---|---|
+| `#X10`, 1 | Freq. da Válvula | posição na lista, 1 = 50,0 Hz (50 · 25 · 16,7 · 12,5 · 10 · 8,3 · 7,1 · 6,3 · 5,6 · 5); a posição 1 foi deduzida das outras |
+| `#X10`, 2, 3, 6 | TPS Contr. Boost, Ganho P, Max. Pressão | 1:1 |
+| `#X10`, 4 | Ganho I | × 3,2768, arredondado |
+| `#X10`, 5 | Máx. Ação de I | × 500 ÷ Ganho I, arredondado |
+| `#X10`, 7–16 | não estão na tela (parecem temperaturas das ventoinhas) | — |
+
+- A Master usa o **menor** entre o alvo da marcha e a pressão por rotação; 9999 não limita.
+- Ao atingir a Max. Pressão, a válvula N75 abre 100%. Não se sabe como o overboost atua.
+- **Gravar** dessa tela envia só `#X08`, `#X09` e `#X10`; `#G02` a `#G08` só vão em **Gravar tudo no
+  módulo**.
+- Limites vistos na tela: Ganho P 500, Ganho I 1000, Máx. Ação de I 1500.
+- **Ganho I = 0 quebra o software** (divisão por zero) ao gravar.

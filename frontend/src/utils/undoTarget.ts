@@ -9,8 +9,9 @@ export type UndoTarget = 've' | 'ignition' | 'lambda' | SettingsGroupId
  * Abas sem tabela editável (Geral) retornam null — os atalhos não fazem nada.
  */
 export function undoTargetForPath(pathname: string): UndoTarget | null {
-  const curve = itemFromPath(pathname)?.item.curve
-  if (curve) return curve
+  const item = itemFromPath(pathname)?.item
+  const own = item?.curve ?? item?.boost
+  if (own) return own
   const segment = pathname.replace(/\/+$/, '').split('/').pop()
   if (segment === 've' || segment === 'ignition' || segment === 'lambda') return segment
   const section = sectionFromPath(pathname.replace(/\/+$/, ''))

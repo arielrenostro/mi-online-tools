@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { importDialogView, mapNotice, mergeImport, planImport } from './mapImport'
+import { importDialogView, mergeImport, planImport } from './mapImport'
 import type { MapModel, ParsedMapFile, TableId } from '@/types/map'
 
 const grid = [[1, 1], [1, 1]]
@@ -26,7 +26,7 @@ describe('janela de seleção', () => {
       ['fuel', false, false], ['start', false, false],
       ['acceleration', false, false], ['rpm', false, false],
       ['sensors', false, false], ['other', false, false],
-      ['fuelComp', false, false], ['ignComp', false, false],
+      ['fuelComp', false, false], ['ignComp', false, false], ['boost', false, false],
     ])
     expect(statuses(view).slice(1, 4)).toEqual(['Será importada', 'Incompleta no arquivo', 'Não está no arquivo'])
     expect(view.canConfirm).toBe(true)
@@ -104,14 +104,6 @@ describe('origens', () => {
     const b = mergeImport(a, file(), ['ve'], 2)
     const from = (o: typeof b.origins.ve) => (o?.kind === 'file' ? o.fileName : o?.kind)
     expect([from(b.origins.ve), from(b.origins.ignition), b.name]).toEqual(['b.csv', 'a.csv', 'a.csv'])
-  })
-})
-
-describe('mapNotice', () => {
-  it('distingue sem mapa de tabela não carregada', () => {
-    expect(mapNotice(false, false, 've')?.title).toBe('Nenhum mapa carregado')
-    expect(mapNotice(true, false, 'lambda')?.title).toBe('Tabela Lambda alvo não carregada')
-    expect(mapNotice(true, true, 've')).toBeNull()
   })
 })
 

@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
 import HeatmapTable, { type ColorScale } from '@/components/HeatmapTable'
 import MapChart from '@/components/MapChart'
+import { MAP_AXES, type AxisNames } from '@/components/MapChart/axisNames'
 import type { Selection } from '@/utils/mapEditOps'
 import { readMapChartRatio, computeTableCellWidth, mapTableColumnPx, STACK_BELOW_PX, MAP_CHART_RATIO_KEY, RATIO_MIN, RATIO_MAX } from '@/utils/mapTableWidth'
 
@@ -18,6 +19,9 @@ interface MapWithChartProps {
   cellTitle?:     (row: number, col: number) => string | undefined
   chartHeight?:   number
   valueLabel?:    string
+  axisNames?:     AxisNames
+  /** Por que a célula é inválida (passado à tabela). */
+  cellIssue?:     (row: number, col: number) => string | undefined
   /** Selection shared with the other tables of the grid; the chart mirrors it and feeds it. */
   /** Optional: without it the table and chart keep a private selection. */
   selection?:         Selection
@@ -39,6 +43,8 @@ export default function MapWithChart({
   cellTitle,
   chartHeight,
   valueLabel,
+  axisNames = MAP_AXES,
+  cellIssue,
   selection: sharedSelection,
   onSelectionChange: onSharedSelectionChange,
   onKeyDelegate,
@@ -139,6 +145,9 @@ export default function MapWithChart({
           modifiedCells={modifiedCells}
           formatValue={formatValue}
           cellTitle={cellTitle}
+          cellIssue={cellIssue}
+          rowTitles={axisNames.rowTitle && rowHeaders.map(axisNames.rowTitle)}
+          cornerTitle={`${axisNames.rowCorner ?? axisNames.rowShort}↓ / ${axisNames.colName}→`}
           selection={selection}
           onSelectionChange={onSelectionChange}
           cellWidth={derivedCellWidth}
@@ -161,6 +170,7 @@ export default function MapWithChart({
         <MapChart
           data={cells as number[][]}
           valueLabel={valueLabel}
+          axisNames={axisNames}
           rowLabels={rowHeaders}
           colLabels={colHeaders}
           selectedCells={selectedCells}

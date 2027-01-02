@@ -1,4 +1,4 @@
-import { CURVE_IDS } from '@/utils/mapSettings'
+import { BOOST_IDS, CURVE_IDS } from '@/utils/mapSettings'
 import { GROUP_IDS } from '@/utils/mapSettings'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import demoMap from '@/live/simulator/demoMap.csv?raw'
@@ -75,7 +75,7 @@ describe('ajustes no store', () => {
       fileMap, ecuMap, axes, editableCells: editableMap,
       editableIgnitionCells: null, editableLambdaCells: null, fileSettings, settingsVersion: 2, savedAt: 1,
     })
-    expect(Object.keys(entry.fileSettings!.values)).toEqual(['rpm', ...CURVE_IDS])
+    expect(Object.keys(entry.fileSettings!.values)).toEqual(['rpm', ...CURVE_IDS, ...BOOST_IDS])
     expect(entry.editSettings).toBeUndefined()
   })
 })

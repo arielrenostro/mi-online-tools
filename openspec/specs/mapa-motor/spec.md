@@ -30,7 +30,7 @@ in a selector above the content. Every section SHALL be listed whether or not it
 
 #### Scenario: Nothing loaded
 - **WHEN** no map is imported or read
-- **THEN** all six sections can be opened and each shows its notice
+- **THEN** all six sections can be opened and edited
 
 ### Requirement: Section actions
 Each section SHALL follow `mapa-layout`, with its own map toolbar acting only on the settings of that

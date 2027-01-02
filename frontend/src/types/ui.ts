@@ -6,7 +6,7 @@ export interface ScatterPoint {
 }
 
 export type MapaAnalysisMode = 've_lambda' | 'coverage' | 'confidence'
-export type MapaTab = 'arquivo' | 've' | 'ignition' | 'lambda' | 'motor'
+export type MapaTab = 'arquivo' | 've' | 'ignition' | 'lambda' | 'boost' | 'motor'
 export type DatalogTab = 'logs' | 'dashboard' | 'charts' | 'data' | 'dyno' | 'xy'
 
 export type TelemetryScreen = 'hub' | 'paineis' | 'gravacoes' | 'datalog' | 'alarmes'
@@ -48,9 +48,10 @@ export interface UIState {
   datalogTab:           DatalogTab
   /** Última aba aberta em Mapa (o destino "Mapas" reabre nela). */
   mapaTab:              MapaTab
-  /** Último item aberto em Combustível e em Ignição (`''` = o mapa). */
+  /** Último item aberto em Combustível, Ignição e Boost (`''` = o primeiro). */
   veItem:               string
   ignitionItem:         string
+  boostItem:            string
   /** Última seção aberta em "Ajustes do motor". */
   motorSection:         MotorSection
   /** Última tela aberta dentro de Telemetria. */

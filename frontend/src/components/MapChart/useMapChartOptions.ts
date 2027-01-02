@@ -1,4 +1,5 @@
 import type { EChartsOption } from 'echarts'
+import { MAP_AXES, type AxisNames } from './axisNames'
 
 type RGB = [number, number, number]
 
@@ -39,13 +40,15 @@ export function build2DOptions(
   orientation:   'map_x_rpm' | 'rpm_x_map',
   selectedCells: Set<string>,
   valueLabel:    string,
+  axes:          AxisNames = MAP_AXES,
 ): EChartsOption {
   // map_x_rpm: X = RPM, one line per MAP row
   // rpm_x_map: X = MAP, one line per RPM column
   const xLabels      = orientation === 'map_x_rpm' ? colLabels : rowLabels
   const seriesLabels = orientation === 'map_x_rpm' ? rowLabels : colLabels
-  const xName        = orientation === 'map_x_rpm' ? 'RPM' : 'MAP (kPa)'
-  const seriesUnit   = orientation === 'map_x_rpm' ? ' kPa' : ''
+  const xName        = orientation === 'map_x_rpm' ? axes.colName : axes.rowName
+  const seriesUnit   = orientation === 'map_x_rpm' ? axes.rowUnit : ''
+  const rowTitle     = (v: number) => axes.rowTitle?.(v) ?? String(v)
 
   const xOrder       = xAxisIndexOrder(xLabels)
   const xLabelsSorted = xOrder.map(i => xLabels[i])
@@ -78,7 +81,7 @@ export function build2DOptions(
 
     return {
       type:       'line' as const,
-      name:       `${label}${seriesUnit}`,
+      name:       `${orientation === 'map_x_rpm' ? rowTitle(label) : label}${seriesUnit}`,
       data:       dataPoints,
       smooth:    false,
       lineStyle: { color, width: 1.5 },
@@ -92,7 +95,7 @@ export function build2DOptions(
     grid: { top: 24, right: 16, bottom: 44, left: 56 },
     xAxis: {
       type:         'category',
-      data:         xLabelsSorted.map(String),
+      data:         xLabelsSorted.map(orientation === 'map_x_rpm' ? String : rowTitle),
       name:         xName,
       nameLocation: 'middle',
       nameGap:      28,
@@ -125,8 +128,8 @@ export function build2DOptions(
         const xi    = pts[0].dataIndex
         const xVal  = xLabelsSorted[xi]
         const head  = orientation === 'map_x_rpm'
-          ? `<b>RPM:</b> ${xVal}`
-          : `<b>MAP:</b> ${xVal} kPa`
+          ? `<b>${axes.colName}:</b> ${xVal}`
+          : `<b>${axes.rowShort}:</b> ${rowTitle(xVal)}${axes.rowUnit}`
         const rows  = pts
           .filter((p: any) => p.value != null)
           .map((p: any) => {

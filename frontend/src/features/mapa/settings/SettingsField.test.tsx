@@ -5,7 +5,7 @@ import type { Settings } from './useSettings'
 
 const settings = (patch: Partial<Settings>): Settings => ({
   values: { dtpsConst: 150, tpsEnd: 1200 }, reference: { dtpsConst: 140, tpsEnd: 1200 },
-  source: 'file', available: { file: true, ecu: false }, origin: undefined, editing: true, issues: {},
+  source: 'file', available: { file: true, ecu: false }, origin: undefined, issues: {}, loaded: true,
   set: () => {}, setMany: () => {}, ...patch,
 })
 
@@ -25,9 +25,4 @@ describe('campo de ajuste', () => {
     expect(html).toContain('value="120"')
   })
 
-  it('sem edição fica desabilitado e sem "ref"', () => {
-    const html = render('dtpsConst', settings({ editing: false }))
-    expect(html).toContain('disabled=""')
-    expect(html).not.toContain('ref 140')
-  })
 })

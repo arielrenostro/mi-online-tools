@@ -1,11 +1,14 @@
 import { useMemo } from 'react'
 import MapWithChart from '@/components/MapWithChart'
+import type { AxisNames } from '@/components/MapChart/axisNames'
 import type { Selection } from '@/utils/mapEditOps'
 import { formatCellDiffTitle } from '@/utils/mapDiff'
 
 interface Props {
   /** Nome da tabela no eixo de valores do gráfico. */
   valueLabel?:    string
+  axisNames?:     AxisNames
+  cellIssue?:     (row: number, col: number) => string | undefined
   cells:          number[][]
   /** A referência escolhida, quando os pontos são os mesmos: marca as diferenças e vai no hover. */
   referenceCells: number[][] | null
@@ -24,7 +27,7 @@ interface Props {
 export default function EditableMapSection({
   cells, referenceCells, rpmBreakpoints, mapBreakpoints,
   onCellChange, onBulkChange, formatValue, formatTitleValue,
-  selection, onSelectionChange, keyHandlerRef, valueLabel,
+  selection, onSelectionChange, keyHandlerRef, valueLabel, axisNames, cellIssue,
 }: Props) {
   const modifiedCells = useMemo<Set<string>>(() => {
     const s = new Set<string>()
@@ -52,6 +55,8 @@ export default function EditableMapSection({
     <section className="px-5 pb-4">
       <MapWithChart
         valueLabel={valueLabel}
+        axisNames={axisNames}
+        cellIssue={cellIssue}
         cells={cells}
         rowHeaders={mapBreakpoints}
         colHeaders={rpmBreakpoints}

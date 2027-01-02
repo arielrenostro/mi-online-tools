@@ -88,7 +88,7 @@ open the item last used.
 
 #### Scenario: Item not loaded
 - **WHEN** an item has no content yet
-- **THEN** it stays in the menu with an empty thumbnail and opens a notice saying how to load it
+- **THEN** it stays in the menu with an empty thumbnail and opens editable
 
 ### Requirement: Item menu by screen width
 The item menu SHALL be a column at the left of the content on a wide screen (`lg` and above), and a

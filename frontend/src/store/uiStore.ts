@@ -18,6 +18,7 @@ const initialState: UIState = {
   mapaTab:              've',
   veItem:               '',
   ignitionItem:         '',
+  boostItem:            '',
   motorSection:         'combustivel',
   telemetryScreen:      'hub',
   columnVisibility:     {},
@@ -60,7 +61,7 @@ export const useUIStore = create<UIState & UIActions>()(
     setDatalogTab(tab) { if (get().datalogTab !== tab) { set({ datalogTab: tab }); persist() } },
     setMapaTab(tab) { if (get().mapaTab !== tab) { set({ mapaTab: tab }); persist() } },
     setSubjectItem(subject, path) {
-      const key = subject === 've' ? 'veItem' : 'ignitionItem'
+      const key = `${subject}Item` as const
       if (get()[key] !== path) { set({ [key]: path }); persist() }
     },
     setMotorSection(section) { if (get().motorSection !== section) { set({ motorSection: section }); persist() } },
@@ -144,6 +145,7 @@ function persist() {
     mapaTab:              s.mapaTab,
     veItem:               s.veItem,
     ignitionItem:         s.ignitionItem,
+    boostItem:            s.boostItem,
     motorSection:         s.motorSection,
     telemetryScreen:      s.telemetryScreen,
     columnVisibility:     s.columnVisibility,

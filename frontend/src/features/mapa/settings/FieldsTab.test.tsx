@@ -9,14 +9,13 @@ const LINES: Record<string, number[]> = {
   '#G02': [20, 39, 57, 75, 95, 0, 0, 0, 100, 100, 100, 100, 100, 100, 0, 0],
   '#X05': [281, 3266, 20, 300, 281, 3265, 20, 250, 140, 4, 1500, 5000, 50, 400, 100, 0],
 }
-let editing = true
 
 // O render estático não vê o estado dos stores: os ajustes vêm prontos e a barra fica de fora.
 vi.mock('./useSettings', () => ({
   useSettings: (group: SettingsGroupId) => ({
     values: Object.fromEntries(groupFields(group).map(f => [f.key, LINES[FIELD[f.key].line][f.pos - 1]])),
     reference: null, source: null, available: { file: false, ecu: false }, origin: undefined,
-    editing, issues: {}, set: () => {},
+    issues: {}, set: () => {},
   }),
 }))
 vi.mock('./SettingsTab', () => ({
@@ -63,11 +62,5 @@ describe('seções de campos', () => {
       const html = render(group)
       expect(html.match(/aria-label="Aumentar/g)).toHaveLength(values(html).length)
     }
-  })
-
-  it('sem edição os botões do pulso ficam desligados', () => {
-    editing = false
-    expect(render('fuel')).toMatch(/aria-label="Aumentar Pulso base" disabled=""/)
-    editing = true
   })
 })

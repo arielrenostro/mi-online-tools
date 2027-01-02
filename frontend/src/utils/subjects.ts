@@ -1,11 +1,12 @@
-/** Os assuntos com vários itens (capability `mapa-compensacoes`): o mapa principal e as curvas dele. */
-import type { CurveId, TableId } from '@/types/map'
+/** Os assuntos com vários itens (capabilities `mapa-compensacoes` e `mapa-boost`) e os itens de cada um. */
+import type { BoostGroupId, CurveId, TableId } from '@/types/map'
 
 export interface SubjectItem {
-  /** Endereço sob a aba; `''` é o mapa. */
+  /** Endereço sob a aba; `''` é o primeiro item (em Combustível e Ignição, o mapa). */
   path:   string
   label:  string
   curve?: CurveId
+  boost?: BoostGroupId
 }
 
 export const SUBJECTS = {
@@ -22,7 +23,13 @@ export const SUBJECTS = {
     { path: 'iat',   label: 'Temp. ar',        curve: 'ignIat' },
     { path: 'dwell', label: 'Dwell × bateria', curve: 'dwell' },
   ],
-} as const satisfies Partial<Record<TableId, readonly SubjectItem[]>>
+  boost: [
+    { path: '',         label: 'Por marcha',   boost: 'boostTarget' },
+    { path: 'rotacao',  label: 'Por rotação',  boost: 'boostRpm' },
+    { path: 'overboost', label: 'Overboost',   boost: 'boostOver' },
+    { path: 'controle', label: 'Controle',     boost: 'boostControl' },
+  ],
+} as const satisfies Partial<Record<TableId | 'boost', readonly SubjectItem[]>>
 
 export type SubjectId = keyof typeof SUBJECTS
 export const isSubject = (tab: string): tab is SubjectId => tab in SUBJECTS

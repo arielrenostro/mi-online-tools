@@ -1,10 +1,11 @@
 import MapWithChart from '@/components/MapWithChart'
 import { useUIStore } from '@/store/uiStore'
 import type { Selection } from '@/utils/mapEditOps'
-import type { MapModel, TableId } from '@/types/map'
+import type { AxisNames } from '@/components/MapChart/axisNames'
+import type { Axes } from '@/types/map'
 
 interface Props {
-  map:         MapModel | null
+  map:         Axes | null
   /** Valores já na escala de exibição. */
   cells:       number[][] | null
   /** Os pontos da referência são outros que os da edição. */
@@ -12,6 +13,7 @@ interface Props {
   /** Sem edição, a referência fica aberta: é o que há para ver. */
   forceOpen:   boolean
   valueLabel?:  string
+  axisNames?:   AxisNames
   formatValue: (v: number | boolean | null) => string
   selection?:         Selection
   onSelectionChange?: (selection: Selection) => void
@@ -20,7 +22,7 @@ interface Props {
 
 /** Somente leitura: o mapa da ECU ou o do arquivo, à escolha. */
 export default function ReferenceSection({
-  map, cells, otherAxes, forceOpen, valueLabel, formatValue, selection, onSelectionChange, onKeyDelegate,
+  map, cells, otherAxes, forceOpen, valueLabel, formatValue, selection, onSelectionChange, onKeyDelegate, axisNames,
 }: Props) {
   const collapsed    = useUIStore(s => s.referenceCollapsed) && !forceOpen
   const setCollapsed = useUIStore(s => s.setReferenceCollapsed)
@@ -52,6 +54,7 @@ export default function ReferenceSection({
           )}
           <MapWithChart
             valueLabel={valueLabel}
+            axisNames={axisNames}
             cells={cells}
             rowHeaders={map.mapBreakpoints}
             colHeaders={map.rpmBreakpoints}

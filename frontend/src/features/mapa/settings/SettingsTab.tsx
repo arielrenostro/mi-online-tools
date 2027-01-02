@@ -24,17 +24,21 @@ export function CurveSection({ title, children }: { title: string; children: Rea
   )
 }
 
-export function SettingsTab({ group, settings, children }: { group: SettingsGroupId; settings: Settings; children: ReactNode }) {
+export function SettingsTab({ group, settings, children, grid = false }: {
+  group: SettingsGroupId; settings: Settings; children: ReactNode
+  /** Com uma grade 16×16: a largura e o espaçamento das abas de tabela; cada bloco cuida das suas margens. */
+  grid?: boolean
+}) {
   const canUndo = useMapStore(s => (s.settingsHistory[group]?.length ?? 0) > 0)
   const canRedo = useMapStore(s => (s.settingsFuture[group]?.length ?? 0) > 0)
   return (
-    <div className="mx-auto max-w-screen-xl">
+    <div className={`mx-auto ${grid ? 'max-w-screen-2xl' : 'max-w-screen-xl'}`}>
       <MapToolbar
         groups={[group]} source={settings.source} available={settings.available} origin={settings.origin}
         canUndo={canUndo} canRedo={canRedo}
         onUndo={() => useMapStore.getState().undoSettings(group)} onRedo={() => useMapStore.getState().redoSettings(group)}
       />
-      <div className="flex flex-col gap-4 px-3 py-4 sm:px-5">{children}</div>
+      <div className={`flex flex-col gap-4 py-4 ${grid ? '' : 'px-3 sm:px-5'}`}>{children}</div>
     </div>
   )
 }

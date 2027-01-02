@@ -17,6 +17,14 @@ describe('itens de Combustível e Ignição', () => {
     expect(itemRoute('ve', 'sumiu')).toBe('ve')
   })
 
+  it('Boost é um assunto sem mapa: o primeiro item também é um grupo', () => {
+    expect(itemFromPath('/mapa/boost')?.item.boost).toBe('boostTarget')
+    expect(itemRoute('boost', 'controle')).toBe('boost/controle')
+    expect(itemFromPath('/mapa/boost/overboost')?.item.boost).toBe('boostOver')
+    expect(undoTargetForPath('/mapa/boost')).toBe('boostTarget')
+    expect(undoTargetForPath('/mapa/boost/rotacao')).toBe('boostRpm')
+  })
+
   it('o atalho de desfazer age no item em exibição', () => {
     expect(undoTargetForPath('/mapa/ve')).toBe('ve')
     expect(undoTargetForPath('/mapa/ve/clt')).toBe('fuelClt')

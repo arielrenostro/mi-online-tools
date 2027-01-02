@@ -2,6 +2,7 @@ import { useState, useMemo, useRef, useEffect } from 'react'
 import ReactECharts from 'echarts-for-react'
 import { build2DOptions, xAxisIndexOrder } from './useMapChartOptions'
 import { build3DOptions } from './mapChart3DOptions'
+import { MAP_AXES, type AxisNames } from './axisNames'
 
 type Orientation = 'map_x_rpm' | 'rpm_x_map'
 type Mode        = '2d' | '3d'
@@ -25,6 +26,7 @@ interface MapChartProps {
   selectedCells?:     Set<string>
   height?:            number
   valueLabel?:        string
+  axisNames?:         AxisNames
   onCellChange?:      (row: number, col: number, value: number) => void
   onChartCellClick?:  (cells: Set<string>) => void
 }
@@ -36,6 +38,7 @@ export default function MapChart({
   selectedCells = new Set(),
   height = 340,
   valueLabel = 'VE',
+  axisNames = MAP_AXES,
   onCellChange,
   onChartCellClick,
 }: MapChartProps) {
@@ -78,9 +81,9 @@ export default function MapChart({
 
   const option = useMemo(() => {
     return mode === '2d'
-      ? build2DOptions(data, rowLabels, colLabels, orientation, selectedCells, valueLabel)
-      : build3DOptions(data, rowLabels, colLabels, orientation, colorMin, colorMax, selectedCells, valueLabel)
-  }, [data, rowLabels, colLabels, orientation, colorMin, colorMax, selectedCells, mode, valueLabel])
+      ? build2DOptions(data, rowLabels, colLabels, orientation, selectedCells, valueLabel, axisNames)
+      : build3DOptions(data, rowLabels, colLabels, orientation, colorMin, colorMax, selectedCells, valueLabel, axisNames)
+  }, [data, rowLabels, colLabels, orientation, colorMin, colorMax, selectedCells, mode, valueLabel, axisNames])
 
   // Stable event handlers — created once, access dynamic values through refs
   const onEvents = useRef({
@@ -208,7 +211,7 @@ export default function MapChart({
                 ? 'bg-gray-600 text-white'
                 : 'bg-gray-800 text-gray-400 hover:text-gray-200'}`}
             >
-              {opt === 'map_x_rpm' ? 'MAP×RPM' : 'RPM×MAP'}
+              {opt === 'map_x_rpm' ? `${axisNames.rowShort}×${axisNames.colName}` : `${axisNames.colName}×${axisNames.rowShort}`}
             </button>
           ))}
         </div>

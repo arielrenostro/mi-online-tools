@@ -73,9 +73,10 @@ dependências e tipos TypeScript não são duplicados como spec — são derivá
 | `map-settings` | Ajustes soltos do mapa (linhas `#X`): campos e posições, referências e edição, validação |
 | `mapa-motor` | Aba Ajustes do motor: lista de seções; Injeção, Partida, Sensores e Câmbio |
 | `mapa-compensacoes` | Menu de itens de Combustível e Ignição e as sete curvas de compensação |
+| `mapa-boost` | Aba Boost: pressão por marcha, por rotação, overboost e controle da válvula |
 | `mapa-aceleracao` | Seção Ac. Rápida: rampas, enriquecimento e kick |
 | `mapa-rotacao` | Seção Rotação: shift light, RPM máximo e rotação na lenta × CLT |
-| `navigation-guards` | Rotas, guards (`RequireMap`/`RequireLog`) |
+| `navigation-guards` | Rotas, guard `RequireLog` (o Mapa não tem pré-requisito) |
 | `session-persistence` | O que sobrevive a um reload, ordem de restauração, migração do snapshot antigo, runs nunca invalidados |
 | `live-connection` | Tela ECU: conexão com a ponte ESP32, busca e pareamento da Master, ajuda de conexão, tela ligada, simulador |
 | `live-telemetry` | Handshake `#D50`/`#D01`/`#D00`, quadros da Master, lista de sinais ao vivo, detalhes da conexão |

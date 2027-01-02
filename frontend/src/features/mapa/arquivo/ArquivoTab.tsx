@@ -119,7 +119,7 @@ export function ArquivoTab() {
             <p className="mt-3 px-1.5 text-xs text-gray-600 sm:px-0">Você também pode soltar um CSV nesta tela.</p>
           ) : (
             <p className="mt-4 rounded-lg border border-dashed border-gray-700 px-4 py-6 text-center text-sm text-gray-400">
-              Nenhum mapa carregado. Importe um CSV da MasterInjection (ou solte-o aqui) ou leia da ECU.
+              Nenhum mapa carregado. Importe um CSV da MasterInjection (ou solte-o aqui), leia da ECU ou edite direto em qualquer aba.
             </p>
           )}
         </section>
@@ -169,7 +169,7 @@ export function ArquivoTab() {
         onClose={() => setPartialOpen(false)}
         onConfirm={exportCsv}
         title="Exportar mapa incompleto?"
-        message="Este mapa foi lido da ECU: o arquivo terá só os eixos e as tabelas carregadas, sem os outros parâmetros de um mapa MasterInjection."
+        message="Este mapa não veio de um arquivo: o CSV terá só os eixos e as tabelas carregadas, sem os outros parâmetros de um mapa MasterInjection."
         confirmLabel="Exportar"
         variant="default"
       />

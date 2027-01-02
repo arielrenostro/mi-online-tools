@@ -7,7 +7,7 @@ import type { Settings } from './useSettings'
 
 const settings = (patch: Partial<Settings>): Settings => ({
   values: { pumpTimer: 0, idleRpm0: 1200 }, reference: null, source: null,
-  available: { file: false, ecu: false }, origin: undefined, editing: true, issues: {}, set: () => {}, setMany: () => {}, ...patch,
+  available: { file: false, ecu: false }, origin: undefined, issues: {}, loaded: true, set: () => {}, setMany: () => {}, ...patch,
 })
 
 /** O botão "−" que o campo desenha, achado percorrendo o que o componente devolve. */

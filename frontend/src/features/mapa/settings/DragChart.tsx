@@ -21,10 +21,11 @@ interface Props {
   refLine?: Point[] | null
   axis:     'x' | 'y'
   step:     number
-  disabled: boolean
   height?:  number
   /** Cor do ponto (e do trecho que sai dele). */
   colorOf?:   (index: number, y: number) => string
+  /** Valores fora da escala: presos na borda, com o ponto vazado e o trecho tracejado. */
+  offScale?:  (y: number) => boolean
   selected?:  (index: number) => boolean
   onSelect?:  (index: number) => void
   /** Arrastar o mouse a partir de uma área vazia escolhe os pontos dentro do retângulo. */
@@ -38,8 +39,8 @@ const AXIS_TEXT = 'fill-gray-400 text-[9px]', AXIS_NAME = 'fill-gray-400 text-[1
 const ticks = ([min, max]: [number, number]) => Array.from({ length: 5 }, (_, i) => min + ((max - min) * i) / 4)
 
 export function DragChart({
-  title, xName, yName, xDomain, yDomain, xTicks, shape, refLine, axis, step, disabled, height: H = 220,
-  colorOf = () => LINE_COLOR, selected, onSelect, onBoxSelect, onCommit,
+  title, xName, yName, xDomain, yDomain, xTicks, shape, refLine, axis, step, height: H = 220,
+  colorOf = () => LINE_COLOR, offScale = () => false, selected, onSelect, onBoxSelect, onCommit,
 }: Props) {
   const svg = useRef<SVGSVGElement>(null)
   const [draft, setDraft] = useState<Draft | null>(null)
@@ -129,26 +130,29 @@ export function DragChart({
         <text transform={`rotate(-90 14 ${(TOP + H - BOTTOM) / 2})`} x={14} y={(TOP + H - BOTTOM) / 2} textAnchor="middle" className={AXIS_NAME}>{yName}</text>
         {refLine && <polyline points={path(refLine)} fill="none" strokeDasharray="6 4" className="stroke-gray-500" strokeWidth={1} />}
         {line.slice(1).map((point, i) => (
-          <polyline key={i} points={path([line[i], point])} fill="none" stroke={colorOf(Math.min(i, handles.length - 1), line[i][1])} strokeWidth={1.5} />
+          <polyline key={i} points={path([line[i], point])} fill="none" stroke={colorOf(Math.min(i, handles.length - 1), line[i][1])} strokeWidth={1.5}
+            strokeDasharray={offScale(line[i][1]) || offScale(point[1]) ? '3 4' : undefined} />
         ))}
         {handles.map(([x, y], index) => {
           const size = selected?.(index) ? 9 : 6
           return (
             <g key={index}>
-              <rect x={px(x) - size / 2} y={py(y) - size / 2} width={size} height={size} fill={selected?.(index) ? SELECTED_COLOR : colorOf(index, y)} />
-              {!disabled && (
-                // Área de toque maior que o ponto.
-                <circle
-                  data-testid={`handle-${index}`}
-                  cx={px(x)} cy={py(y)} r={22} fill="transparent"
-                  className={`touch-none ${axis === 'x' ? 'cursor-ew-resize' : 'cursor-ns-resize'}`}
-                  onPointerDown={e => { e.stopPropagation(); e.currentTarget.setPointerCapture(e.pointerId); setDraft({ index, value: axis === 'x' ? x : y }) }}
-                  onPointerMove={e => { if (draft?.index === index) setDraft({ index, value: valueAt(e) }) }}
-                  // Só ao soltar: antes disso o navegador ainda leva o foco embora.
-                  onPointerUp={() => { if (draft?.index === index) onCommit(index, draft.value); setDraft(null); onSelect?.(index) }}
-                  onPointerCancel={() => setDraft(null)}
-                />
-              )}
+              <rect
+                x={px(x) - size / 2} y={py(y) - size / 2} width={size} height={size} strokeWidth={1.5}
+                fill={offScale(y) ? '#111827' : selected?.(index) ? SELECTED_COLOR : colorOf(index, y)}
+                stroke={offScale(y) ? (selected?.(index) ? SELECTED_COLOR : colorOf(index, y)) : undefined}
+              />
+              // Área de toque maior que o ponto.
+              <circle
+                data-testid={`handle-${index}`}
+                cx={px(x)} cy={py(y)} r={22} fill="transparent"
+                className={`touch-none ${axis === 'x' ? 'cursor-ew-resize' : 'cursor-ns-resize'}`}
+                onPointerDown={e => { e.stopPropagation(); e.currentTarget.setPointerCapture(e.pointerId); setDraft({ index, value: axis === 'x' ? x : y }) }}
+                onPointerMove={e => { if (draft?.index === index) setDraft({ index, value: valueAt(e) }) }}
+                // Só ao soltar: antes disso o navegador ainda leva o foco embora.
+                onPointerUp={() => { if (draft?.index === index) onCommit(index, draft.value); setDraft(null); onSelect?.(index) }}
+                onPointerCancel={() => setDraft(null)}
+              />
             </g>
           )
         })}

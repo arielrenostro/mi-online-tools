@@ -12,6 +12,7 @@ export default function MapaPage() {
   const setMapaTab = useUIStore(s => s.setMapaTab)
   const veItem       = useUIStore(s => s.veItem)
   const ignitionItem = useUIStore(s => s.ignitionItem)
+  const boostItem    = useUIStore(s => s.boostItem)
 
   // Lembra a aba para o destino "Mapas" reabrir nela.
   useEffect(() => {
@@ -53,6 +54,7 @@ export default function MapaPage() {
         <MapaTabLink to={itemRoute('ve', veItem)} tab="ve" label="Combustível" />
         <MapaTabLink to={itemRoute('ignition', ignitionItem)} tab="ignition" label="Ignição" />
         <MapaTabLink to="lambda" label="Lambda" />
+        <MapaTabLink to={itemRoute('boost', boostItem)} tab="boost" label="Boost" />
         <MapaTabLink to="motor" label="Ajustes do motor" />
       </nav>
 

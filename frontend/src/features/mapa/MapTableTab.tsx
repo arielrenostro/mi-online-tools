@@ -8,6 +8,7 @@ import { editTables, useMapStore } from '@/store/mapStore'
 import { useUIStore } from '@/store/uiStore'
 import { tableCells } from '@/utils/mapImport'
 import { referenceSource, sameAxes } from '@/utils/mapReference'
+import { tableBase } from '@/utils/editBase'
 import type { MapModel, TableId } from '@/types/map'
 
 type Selected = ReturnType<typeof useMapSelection>
@@ -27,7 +28,7 @@ const plain = (v: number | boolean | null) => (v === null ? '—' : String(v))
 export function MapTableTab({ table, scale = 1, valueLabel, formatValue = plain, formatTitleValue, children }: Props) {
   const fileMap   = useMapStore(s => s.fileMap)
   const ecuMap    = useMapStore(s => s.ecuMap)
-  const axes      = useMapStore(s => s.axes)
+  const stateAxes = useMapStore(s => s.axes)
   const edited    = useMapStore(s => editTables(s)[table])
   const preferred = useUIStore(s => s.referenceSource)
   const selected  = useMapSelection()
@@ -48,11 +49,17 @@ export function MapTableTab({ table, scale = 1, valueLabel, formatValue = plain,
     () => (reference ? tableCells(reference, table)!.map(row => row.map(v => v / scale)) : null),
     [reference, table, scale],
   )
-  const cells = useMemo(() => edited?.map(row => row.map(v => v / scale)) ?? null, [edited, scale])
+  // Sem edição, a tela já mostra de onde ela vai partir; a primeira alteração a cria.
+  const base = useMemo(
+    () => tableBase({ fileMap, ecuMap, axes: stateAxes }, table, preferred),
+    [fileMap, ecuMap, stateAxes, table, preferred],
+  )
+  const axes  = stateAxes ?? base.axes
+  const cells = useMemo(() => (edited ?? base.cells).map(row => row.map(v => v / scale)), [edited, base, scale])
 
-  const otherAxes = !!reference && !!axes && !sameAxes(reference, axes)
+  const otherAxes = !!reference && !sameAxes(reference, axes)
   // Grades de tamanhos diferentes não dividem a seleção.
-  const sameSize = !reference || !axes || (
+  const sameSize = !reference || (
     reference.rpmBreakpoints.length === axes.rpmBreakpoints.length &&
     reference.mapBreakpoints.length === axes.mapBreakpoints.length
   )
@@ -75,7 +82,7 @@ export function MapTableTab({ table, scale = 1, valueLabel, formatValue = plain,
         map={reference}
         cells={referenceCells}
         otherAxes={otherAxes}
-        forceOpen={!cells}
+        forceOpen={false}
         valueLabel={valueLabel}
         formatValue={formatValue}
         selection={sameSize ? selection : undefined}
@@ -85,26 +92,20 @@ export function MapTableTab({ table, scale = 1, valueLabel, formatValue = plain,
 
       <section>
         <h2 className="mb-2 px-5 text-xs font-semibold text-gray-400 uppercase tracking-wider">Mapa em edição</h2>
-        {cells && axes ? (
-          <EditableMapSection
-            valueLabel={valueLabel}
-            cells={cells}
-            referenceCells={otherAxes ? null : referenceCells}
-            rpmBreakpoints={axes.rpmBreakpoints}
-            mapBreakpoints={axes.mapBreakpoints}
-            onCellChange={(row, col, value) => keys.update(row, col, stored(value))}
-            onBulkChange={changes => keys.bulk(changes.map(c => ({ ...c, value: stored(c.value) })))}
-            formatValue={formatValue}
-            formatTitleValue={formatTitleValue}
-            selection={selection}
-            onSelectionChange={setSelection}
-            keyHandlerRef={editKeyRef}
-          />
-        ) : (
-          <p className="px-5 text-sm text-gray-500">
-            Nenhuma tabela em edição. Use "Copiar referência" para começar a partir da referência.
-          </p>
-        )}
+        <EditableMapSection
+          valueLabel={valueLabel}
+          cells={cells}
+          referenceCells={otherAxes ? null : referenceCells}
+          rpmBreakpoints={axes.rpmBreakpoints}
+          mapBreakpoints={axes.mapBreakpoints}
+          onCellChange={(row, col, value) => keys.update(row, col, stored(value))}
+          onBulkChange={changes => keys.bulk(changes.map(c => ({ ...c, value: stored(c.value) })))}
+          formatValue={formatValue}
+          formatTitleValue={formatTitleValue}
+          selection={selection}
+          onSelectionChange={setSelection}
+          keyHandlerRef={editKeyRef}
+        />
       </section>
 
       {children?.(selected)}

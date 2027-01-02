@@ -6,7 +6,7 @@ import demoMap from '@/live/simulator/demoMap.csv?raw'
 import { ItemMenu } from '@/components/ui/ItemMenu'
 import { useMapStore } from '@/store/mapStore'
 import { interpolateVertical } from '@/utils/mapEditOps'
-import { curveValueKey, curveXKey, groupsFromLines, linesFromCsv } from '@/utils/mapSettings'
+import { curveValueKey, curveXKey, groupsFromLines, linesFromCsv, rpmCurveKey } from '@/utils/mapSettings'
 import { CurveView, curvePatch } from './CurveView'
 import type { Settings } from './useSettings'
 
@@ -35,7 +35,7 @@ describe('curva', () => {
   it('desenha 8 linhas com eixo e valor e as ações das tabelas de mapa', () => {
     const settings: Settings = {
       values, reference: null, source: null, available: { file: false, ecu: false }, origin: undefined,
-      editing: true, issues: {}, set: () => {}, setMany: () => {},
+      issues: {}, loaded: true, set: () => {}, setMany: () => {},
     }
     const html = renderToStaticMarkup(createElement(CurveView, {
       settings, title: 't', xLabel: 'CLT (°C)', yLabel: 'Percentual (%)', yName: 'Percentual (%)', xKeys, yKeys,
@@ -44,6 +44,13 @@ describe('curva', () => {
     expect(html).toContain('Interpolar vertical (V)')
     expect(html).toContain('Interpolar horizontal (H)')
     expect(html).toContain('CLT (°C)')
+  })
+})
+
+describe('curva com eixo fixo', () => {
+  it('o eixo não vira campo', () => {
+    const pressures = Array.from({ length: 16 }, (_, i) => rpmCurveKey('boostNormal', i))
+    expect(curvePatch([{ row: 0, col: 0, value: 500 }], [[], pressures])).toEqual({})
   })
 })
 

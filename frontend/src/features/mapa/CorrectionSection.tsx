@@ -1,3 +1,5 @@
+import { useUIStore } from '@/store/uiStore'
+import { tableBase } from '@/utils/editBase'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMapStore } from '@/store/mapStore'
@@ -70,8 +72,18 @@ interface CorrectionSectionProps {
 export default function CorrectionSection({ selection, onSelectionChange, onKeyDelegate }: CorrectionSectionProps) {
   const runs            = useCorrectionStore(s => s.runs)
   const run             = useCorrectionStore(selectSelectedRun)
-  const axes            = useMapStore(s => s.axes)
-  const editableMap     = useMapStore(s => s.editableMap)
+  const fileMap         = useMapStore(s => s.fileMap)
+  const ecuMap          = useMapStore(s => s.ecuMap)
+  const stateAxes       = useMapStore(s => s.axes)
+  const edited          = useMapStore(s => s.editableMap)
+  const preferred       = useUIStore(s => s.referenceSource)
+  // Sem edição, vale a VE que a tela mostra; em branco não há o que corrigir.
+  const base = useMemo(
+    () => tableBase({ fileMap, ecuMap, axes: stateAxes }, 've', preferred),
+    [fileMap, ecuMap, stateAxes, preferred],
+  )
+  const editableMap = edited ?? (base.fromReference ? base.cells : null)
+  const axes        = edited || base.fromReference ? stateAxes ?? base.axes : stateAxes
   const bulkUpdateCells = useMapStore(s => s.bulkUpdateCells)
   const confidenceK     = useCorrectionSettingsStore(s => s.values.confidenceK)
 
@@ -103,7 +115,7 @@ export default function CorrectionSection({ selection, onSelectionChange, onKeyD
     return (
       <section className="px-5 pb-4">
         <div className="mb-2">{header}</div>
-        <p className="text-sm text-gray-400">Copie a VE para a edição para ver e aplicar as correções.</p>
+        <p className="text-sm text-gray-400">Importe ou leia a VE, ou preencha o mapa, para ver e aplicar as correções.</p>
       </section>
     )
   }

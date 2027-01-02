@@ -210,11 +210,3 @@ export function mergeImport(current: MapModel | null, file: ParsedMapFile, selec
   return next
 }
 
-/** O aviso de uma aba sem a tabela dela, nem em edição nem em referência; `null` quando há. */
-export function mapNotice(loaded: boolean, hasTable: boolean, id: TableId): { title: string; message: string } | null {
-  if (hasTable) return null
-  if (!loaded) {
-    return { title: 'Nenhum mapa carregado', message: 'Importe um arquivo CSV da MasterInjection na aba Geral, ou leia da ECU, para usar esta aba.' }
-  }
-  return { title: `Tabela ${TABLE_NAMES[id]} não carregada`, message: 'Importe essa tabela de um arquivo CSV na aba Geral, ou leia da ECU, para usar esta aba.' }
-}

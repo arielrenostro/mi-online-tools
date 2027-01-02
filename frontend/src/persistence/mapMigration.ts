@@ -4,7 +4,7 @@ import { TABLE_IDS, tableCells } from '@/utils/mapImport'
 import { isPartialBase } from '@/utils/mapExporter'
 import { axesOf } from '@/utils/mapReference'
 import {
-  CURVE_IDS, GROUP_IDS, SETTINGS_VERSION, gearSpeedKey, groupFields, groupsFromLines, linesFromCsv, mergeSettings,
+  BOOST_IDS, CURVE_IDS, GROUP_IDS, SETTINGS_VERSION, gearSpeedKey, groupFields, groupsFromLines, linesFromCsv, mergeSettings,
   type EditSettings, type Lines,
 } from '@/utils/mapSettings'
 import type { LegacyMapDBEntry, MapDBEntry } from './db'
@@ -29,7 +29,8 @@ function only(model: MapModel, kind: TableOrigin['kind']): MapModel | null {
  */
 function newGroups(saved: number | undefined) {
   if (saved === undefined) return GROUP_IDS
-  return saved < 3 ? CURVE_IDS : []
+  const boost = saved < 5 ? BOOST_IDS : saved < 6 ? (['boostOver'] as const) : []
+  return [...(saved < 3 ? CURVE_IDS : []), ...boost]
 }
 
 /** Câmbio salvo antes das velocidades por marcha: só com o divisor. */

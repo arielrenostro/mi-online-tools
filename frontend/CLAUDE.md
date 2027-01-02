@@ -42,9 +42,10 @@ para o conteúdo completo. Veja também o índice geral no `CLAUDE.md` da raiz.
 | `map-settings` | Ajustes soltos do mapa (linhas `#X`): campos e posições, referências e edição, validação |
 | `mapa-motor` | Aba Ajustes do motor: lista de seções; Injeção, Partida, Sensores e Câmbio |
 | `mapa-compensacoes` | Menu de itens de Combustível e Ignição e as sete curvas de compensação |
+| `mapa-boost` | Aba Boost: pressão por marcha, por rotação, overboost e controle da válvula |
 | `mapa-aceleracao` | Seção Ac. Rápida: rampas, enriquecimento e kick |
 | `mapa-rotacao` | Seção Rotação: shift light, RPM máximo e rotação na lenta × CLT |
-| `navigation-guards` | Rotas, guards (`RequireMap`/`RequireLog`) |
+| `navigation-guards` | Rotas, guard `RequireLog` (o Mapa não tem pré-requisito) |
 | `live-connection` | Tela ECU: conexão com a ponte ESP32, busca e pareamento da Master, ajuda de conexão, tela ligada, simulador |
 | `live-telemetry` | Handshake `#D50`/`#D01`/`#D00`, quadros da Master, lista de sinais ao vivo, detalhes da conexão |
 | `live-dashboard` | Painéis: grades de widgets (valor, gauge, barra, gráfico, indicador), painéis padrão, deslizar, sem dados, showcase |
@@ -118,9 +119,11 @@ src/
 
 **Imports:** `correctionStore` importa `mapStore`/`logStore`/`timeStore`/`filterStore` na raiz; nenhum deles importa `correctionStore` (runs nunca são invalidados por mudanças ambientes). Se algum dia um store precisar de `correctionStore`, use `import()` dinâmico dentro de método async para não criar ciclo.
 
-**Seção Mapa:** rotas `/mapa/arquivo` (aba Geral, livre de guard — importa/copia/grava/exporta/remove), `/mapa/ve`, `/mapa/ignition`, `/mapa/lambda` (cada uma sob `RequireMap`, que sem mapa mostra um aviso com link para Geral). `#/tuning/*` (nome antigo) redireciona para `#/mapa`. `/mapa/motor/<seção>` são os ajustes soltos (`utils/motorSections.ts`, sob `RequireSettings`). Ctrl+Z/Y agem só na tabela ou seção em exibição (`undoTargetForPath`); a aba Geral não tem tabela. A navegação não mostra o nome do mapa.
+**Seção Mapa:** rotas `/mapa/arquivo` (aba Geral, livre de guard — importa/copia/grava/exporta/remove), `/mapa/ve`, `/mapa/ignition`, `/mapa/lambda` (todas abrem editáveis, com ou sem mapa; a edição nasce na primeira alteração, da referência mostrada ou em branco — `utils/editBase.ts`, `utils/blankMap.ts`). `#/tuning/*` (nome antigo) redireciona para `#/mapa`. `/mapa/motor/<seção>` são os ajustes soltos (`utils/motorSections.ts`). Ctrl+Z/Y agem só na tabela ou seção em exibição (`undoTargetForPath`); a aba Geral não tem tabela. A navegação não mostra o nome do mapa.
 
-**Combustível e Ignição** (`SubjectPage`, `utils/subjects.ts`): o mapa em `/mapa/ve` e `/mapa/ignition` e as curvas abaixo deles (`/mapa/ve/{clt,iat,partida,tempo-morto}`, `/mapa/ignition/{clt,iat,dwell}`), cada item com o próprio guard. Cada curva é um grupo de ajustes de uma linha (`CURVES` em `utils/mapSettings.ts`), desenhada por `CurveView` (a mesma `HeatmapTable`, de uma coluna).
+**Combustível e Ignição** (`SubjectPage`, `utils/subjects.ts`): o mapa em `/mapa/ve` e `/mapa/ignition` e as curvas abaixo deles (`/mapa/ve/{clt,iat,partida,tempo-morto}`, `/mapa/ignition/{clt,iat,dwell}`), sem pré-requisito. Cada curva é um grupo de ajustes de uma linha (`CURVES` em `utils/mapSettings.ts`), desenhada por `CurveView` (a mesma `HeatmapTable`, de uma coluna).
+
+**Boost** (`features/mapa/boost/`, mesmo `SubjectPage`): `/mapa/boost` (por marcha), `/mapa/boost/rotacao`, `/mapa/boost/overboost` e `/mapa/boost/controle`, um grupo de ajustes por item. A Máx. Ação de I é guardada em função do Ganho I: use `shownValue`/`rawValue`/`patchValue` de `utils/mapSettings.ts`. 9999 numa pressão por rotação é "sem limite".
 
 **Gráficos montados e última aba:** o `AppShell` renderiza o `DatalogPage` (depois da 1ª visita ao Datalog; `visible` falso nas outras seções = escondido, sem cabeçalho/TimeRail/abas, só os gráficos vivos) e o `DatalogPage` resolve a aba pela rota (`tabFromPath`), sem `<Outlet/>` — as rotas `datalog/*` só guardam os caminhos e o índice (links de aba absolutos). Ele renderiza o `ChartsTab` (só com log ativo, `hidden` fora da aba Gráficos); `useDisplayRows(enabled)` não recalcula enquanto os gráficos estão fora de vista. `SyncedChart` recebe `active` e, escondido, usa uma cópia **congelada** das entradas (`frozenRef`) — nada reconstrói nem recebe zoom, e a volta aplica o que mudou uma vez. As rotas índice `/datalog` e `/mapa` renderizam `LastTabRedirect` (lê `uiStore.datalogTab`/`mapaTab`, gravados por `DatalogPage`/`MapaPage` a partir do caminho — `utils/lastTab.ts`); a navegação aponta para `/datalog` e `/mapa` e o índice resolve a aba.
 
