@@ -1,3 +1,4 @@
+import type { MotorSection } from '@/utils/motorSections'
 export interface ScatterPoint {
   rpm:     number
   map_kpa: number
@@ -5,7 +6,7 @@ export interface ScatterPoint {
 }
 
 export type MapaAnalysisMode = 've_lambda' | 'coverage' | 'confidence'
-export type MapaTab = 'arquivo' | 've' | 'ignition' | 'lambda' | 'aceleracao' | 'rotacao'
+export type MapaTab = 'arquivo' | 've' | 'ignition' | 'lambda' | 'motor'
 export type DatalogTab = 'logs' | 'dashboard' | 'charts' | 'data' | 'dyno' | 'xy'
 
 export type TelemetryScreen = 'hub' | 'paineis' | 'gravacoes' | 'datalog' | 'alarmes'
@@ -47,6 +48,8 @@ export interface UIState {
   datalogTab:           DatalogTab
   /** Última aba aberta em Mapa (o destino "Mapas" reabre nela). */
   mapaTab:              MapaTab
+  /** Última seção aberta em "Ajustes do motor". */
+  motorSection:         MotorSection
   /** Última tela aberta dentro de Telemetria. */
   telemetryScreen:      TelemetryScreen
   columnVisibility:     Record<string, boolean>

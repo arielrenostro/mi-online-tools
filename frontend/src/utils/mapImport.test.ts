@@ -23,7 +23,9 @@ describe('janela de seleção', () => {
     const view = importDialogView(null, file(['ve'], [1, 2], ['ignition']), ['axes', 've'])
     expect(view.options.map(o => [o.id, o.available, o.selected])).toEqual([
       ['axes', true, true], ['ve', true, true], ['ignition', false, false], ['lambda', false, false],
+      ['fuel', false, false], ['start', false, false],
       ['acceleration', false, false], ['rpm', false, false],
+      ['sensors', false, false], ['other', false, false],
     ])
     expect(statuses(view).slice(1, 4)).toEqual(['Será importada', 'Incompleta no arquivo', 'Não está no arquivo'])
     expect(view.canConfirm).toBe(true)

@@ -73,11 +73,11 @@ export function RpmTab() {
 
   return (
     <SettingsTab group="rpm" settings={settings}>
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,29rem)_minmax(0,1fr)]">
+      <div className="grid items-start gap-4 2xl:grid-cols-[minmax(0,29rem)_minmax(0,1fr)]">
         <Block title="Limites">
-          <SettingsField settings={settings} name="shiftLight" step={50} />
-          <SettingsField settings={settings} name="maxRpm" step={50} />
-          <SettingsField settings={settings} name="maxRpmHyst" step={1} />
+          <SettingsField settings={settings} name="shiftLight" />
+          <SettingsField settings={settings} name="maxRpm" />
+          <SettingsField settings={settings} name="maxRpmHyst" />
         </Block>
         <Block title="Rotação na Lenta × CLT">
           <DragChart

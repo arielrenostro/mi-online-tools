@@ -34,8 +34,8 @@ function Ramp({ settings, title, unit, start, end, max, step }: RampProps) {
         disabled={!settings.editing}
         onCommit={(i, value) => settings.set(keys[i], toRaw(FIELD[keys[i]], value))}
       />
-      <SettingsField settings={settings} name={start} label="100% até" step={step} />
-      <SettingsField settings={settings} name={end} label="0% a partir de" step={step} />
+      <SettingsField settings={settings} name={start} label="100% até" />
+      <SettingsField settings={settings} name={end} label="0% a partir de" />
     </Block>
   )
 }
@@ -47,7 +47,7 @@ export function AccelerationTab() {
 
   return (
     <SettingsTab group="acceleration" settings={settings}>
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-4 xl:grid-cols-2">
         <Ramp settings={settings} title="Rápida × RPM" unit="RPM" start="rpmStart" end="rpmEnd" max={rpmMax} step={50} />
         <Ramp settings={settings} title="Rápida × Ângulo TPS" unit="% TPS" start="tpsStart" end="tpsEnd" max={100} step={1} />
         <Block title="Enriquecimento">

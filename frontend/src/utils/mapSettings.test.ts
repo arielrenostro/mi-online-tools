@@ -30,7 +30,7 @@ describe('ajustes do mapa', () => {
 
   it('um grupo só existe com as linhas inteiras', () => {
     const found = groupsFromLines(linesFromCsv([X01, X02, X05.slice(0, -2)]))
-    expect(Object.keys(found)).toEqual(['rpm'])
+    expect(Object.keys(found)).toEqual(['fuel', 'start', 'rpm', 'other'])
   })
 
   it('marca TPS acima de 100, rampa invertida e temperaturas fora de ordem', () => {
@@ -50,14 +50,49 @@ describe('ajustes do mapa', () => {
   })
 })
 
+describe('combustível, partida, sensores e outros', () => {
+  it('lê o mapa de exemplo nas unidades da tela', () => {
+    const { fuel: f, start, sensors: s, other } = groups()
+    expect([shown('basePulse', f!.basePulse), f!.injectionAngle, f!.pumpTimer, f!.cutOffIn, f!.cutOffOut])
+      .toEqual([9400, 6, 0, 2000, 1750])
+    expect([shown('startPulse', start!.startPulse), start!.startDwell]).toEqual([6700, 8000])
+    expect([s!.ignitionOffset, s!.signalEdge, s!.cylinderValue, other!.speedDivisor]).toEqual([117, 0, 0, 1960])
+  })
+
+  it('cada campo tem o seu passo', () => {
+    const steps = ['basePulse', 'dtpsMax', 'startDwell', 'cutOffIn', 'maxRpmHyst', 'dtpsKick'].map(k => FIELD[k].step)
+    expect(steps).toEqual([10, 20, 100, 50, 1, 1])
+  })
+
+  it('o pulso é cortado no múltiplo de 10 us', () => {
+    expect(shown('basePulse', toRaw(FIELD.basePulse, 9405))).toBe(9400)
+    expect(shown('startPulse', toRaw(FIELD.startPulse, 6707))).toBe(6700)
+  })
+
+  it('escolha fora das duas opções é erro', () => {
+    expect(validateGroup('sensors', { ...groups().sensors!, cylinderValue: 2 })).toEqual({})
+    expect(validateGroup('sensors', { ...groups().sensors!, signalEdge: 2 }).signalEdge.level).toBe('error')
+    const sensors = { ...groups().sensors!, cylinderValue: 3 }
+    expect(validateGroup('sensors', sensors).cylinderValue.level).toBe('error')
+    expect(invalidGroups({ sensors })).toEqual(['sensors'])
+  })
+
+  it('cada grupo troca só as próprias posições', () => {
+    const lines = linesFromCsv(LINES)
+    const edit = { sensors: { ...groups().sensors!, signalEdge: 1, cylinderValue: 1 } }
+    expect(patchLine('#X02', lines['#X02'], edit)).toEqual(lines['#X02'].map((v, i) => (i === 11 ? 1 : v)))
+    expect(patchLine('#X05', lines['#X05'], edit)).toEqual(lines['#X05'].map((v, i) => (i === 15 ? 1 : v)))
+  })
+})
+
 describe('ajustes no CSV', () => {
   // O mapa do simulador não tem `#X02`: ele vive no próprio simulador, junto com a fase.
   const text = `${demoMap.trim()}\n${X02}`
   const base = text.split('\n')
   const parsed = parseMapText(text, 'demo.csv')
 
-  it('o parser entrega os dois grupos', () => {
-    expect(Object.keys(parsed.settings!)).toEqual(['acceleration', 'rpm'])
+  it('o parser entrega os grupos', () => {
+    expect(Object.keys(parsed.settings!)).toEqual(['fuel', 'start', 'acceleration', 'rpm', 'sensors', 'other'])
   })
 
   it('exporta mudando só o campo editado', () => {

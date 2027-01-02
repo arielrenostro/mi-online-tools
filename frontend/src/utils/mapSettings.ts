@@ -1,10 +1,18 @@
 /** Ajustes soltos do mapa (linhas `#X`): campos, posições, escalas e validação. Fonte única. */
 import type { SettingsGroupId, SettingsReference, SettingsValues, TableOrigin } from '@/types/map'
 
-export const GROUP_IDS: SettingsGroupId[] = ['acceleration', 'rpm']
-export const GROUP_NAMES: Record<SettingsGroupId, string> = { acceleration: 'Ac. Rápida', rpm: 'Rotação' }
-export const GROUP_LINES: Record<SettingsGroupId, string[]> = { acceleration: ['#X05', '#X02'], rpm: ['#X02', '#X01'] }
+/** Na ordem das seções de "Ajustes do motor". */
+export const GROUP_IDS: SettingsGroupId[] = ['fuel', 'start', 'acceleration', 'rpm', 'sensors', 'other']
+export const GROUP_NAMES: Record<SettingsGroupId, string> = {
+  fuel: 'Combustível', start: 'Partida', acceleration: 'Ac. Rápida', rpm: 'Rotação', sensors: 'Sensores', other: 'Outros',
+}
+export const GROUP_LINES: Record<SettingsGroupId, string[]> = {
+  fuel: ['#X02'], start: ['#X02'], acceleration: ['#X05', '#X02'], rpm: ['#X02', '#X01'],
+  sensors: ['#X02', '#X05'], other: ['#X02'],
+}
 export const IDLE_POINTS = 8
+/** Sobe quando um grupo de ajustes novo precisa ser completado nos mapas salvos (`mapMigration.ts`). */
+export const SETTINGS_VERSION = 2
 const LINE_VALUES = 16
 
 export interface SettingsField {
@@ -19,13 +27,18 @@ export interface SettingsField {
   mul:    number
   div:    number
   offset: number
+  /** Campo de escolha: o valor do arquivo é o índice. */
+  options?: string[]
+  /** Passo dos botões −/+, na unidade da tela. */
+  step:   number
 }
 
 function field(
   key: string, group: SettingsGroupId, line: string, pos: number, label: string, unit = '',
-  { mul = 1, div = 1, offset = 0 } = {},
+  { mul = 1, div = 1, offset = 0, options, step = unit === 'RPM' ? 50 : 1 }:
+    { mul?: number; div?: number; offset?: number; options?: string[]; step?: number } = {},
 ): SettingsField {
-  return { key, group, line, pos, label, unit, mul, div, offset }
+  return { key, group, line, pos, label, unit, mul, div, offset, options, step }
 }
 
 const idle = Array.from({ length: IDLE_POINTS }, (_, i) => i)
@@ -33,10 +46,24 @@ const idle = Array.from({ length: IDLE_POINTS }, (_, i) => i)
 export const idleRpmKey = (i: number) => `idleRpm${i}`
 export const idleCltKey = (i: number) => `idleClt${i}`
 
+const SIGNS = ['Negativo', 'Positivo']
+const PHASES = [...SIGNS, 'Semi Sequencial']
+
 export const FIELDS: SettingsField[] = [
+  field('basePulse',      'fuel', '#X02', 1,  'Pulso base', 'us', { mul: 10, step: 10 }),
+  field('injectionAngle', 'fuel', '#X02', 3,  'Ângulo de injeção', '° APMS'),
+  field('pumpTimer',      'fuel', '#X02', 4,  'Timer da bomba', 'x 0,1 s'),
+  field('cutOffIn',       'fuel', '#X02', 10, 'Cut off in', 'RPM'),
+  field('cutOffOut',      'fuel', '#X02', 11, 'Cut off out', 'RPM'),
+  field('startPulse',     'start', '#X02', 2, 'Pulso de partida', 'us', { mul: 10, step: 10 }),
+  field('startDwell',     'start', '#X02', 6, 'Dwell adicional', 'us', { step: 100 }),
+  field('ignitionOffset', 'sensors', '#X02', 5,  'Offset de ignição', '°'),
+  field('signalEdge',     'sensors', '#X05', 16, 'Borda do sinal', '', { options: SIGNS }),
+  field('cylinderValue',  'sensors', '#X02', 12, 'Valor cilindro 1', '', { options: PHASES }),
+  field('speedDivisor',   'other', '#X02', 13, 'Divisor de velocidade'),
   field('dtpsTrigger', 'acceleration', '#X05', 10, 'dTPS Gatilho', '‰/s'),
   field('dtpsConst',   'acceleration', '#X05', 9,  'dTPS Const.', 'us x dTPS'),
-  field('dtpsMax',     'acceleration', '#X05', 15, 'dTPS Adic. Max.', 'us', { mul: 20 }),
+  field('dtpsMax',     'acceleration', '#X05', 15, 'dTPS Adic. Max.', 'us', { mul: 20, step: 20 }),
   field('rpmStart',    'acceleration', '#X05', 11, 'Rápida × RPM: 100% até', 'RPM'),
   field('rpmEnd',      'acceleration', '#X05', 12, 'Rápida × RPM: 0% a partir de', 'RPM'),
   field('tpsStart',    'acceleration', '#X05', 13, 'Rápida × Ângulo TPS: 100% até', '%', { div: 10 }),
@@ -46,7 +73,7 @@ export const FIELDS: SettingsField[] = [
   field('dtpsKick',    'acceleration', '#X02', 15, 'dTPS Kick', '%', { div: 10 }),
   field('shiftLight',  'rpm', '#X02', 7, 'Shift Light', 'RPM'),
   field('maxRpm',      'rpm', '#X02', 8, 'RPM Máximo', 'RPM'),
-  field('maxRpmHyst',  'rpm', '#X02', 9, 'Hister. Max. RPM', 'RPM'),
+  field('maxRpmHyst',  'rpm', '#X02', 9, 'Hister. Max. RPM', 'RPM', { step: 1 }),
   ...idle.map(i => field(idleRpmKey(i), 'rpm', '#X01', i + 1, `Rotação na Lenta ${i + 1}`, 'RPM')),
   // O arquivo guarda a temperatura em Kelvin inteiro (°C + 273).
   ...idle.map(i => field(idleCltKey(i), 'rpm', '#X01', i + 9, `CLT ${i + 1}`, '°C', { offset: -273 })),
@@ -127,6 +154,8 @@ export function validateGroup(group: SettingsGroupId, values: SettingsValues): R
     const raw = values[f.key]
     if (!Number.isSafeInteger(raw) || raw < 0) {
       error(f.key, f.offset ? `Mínimo ${f.offset} ${f.unit}` : 'Não pode ser negativo')
+    } else if (f.options && raw >= f.options.length) {
+      error(f.key, `Valor não reconhecido: ${raw}`)
     }
   }
   if (group === 'acceleration') {
@@ -139,7 +168,7 @@ export function validateGroup(group: SettingsGroupId, values: SettingsValues): R
         error(end, 'O fim precisa ser maior que o início')
       }
     }
-  } else {
+  } else if (group === 'rpm') {
     for (let i = 1; i < IDLE_POINTS; i++) {
       if (values[idleCltKey(i)] <= values[idleCltKey(i - 1)]) error(idleCltKey(i), 'A temperatura precisa crescer')
     }

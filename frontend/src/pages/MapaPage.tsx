@@ -25,14 +25,10 @@ export default function MapaPage() {
       const target = undoTargetForPath(location.pathname)
       if (!target) return
       const store = useMapStore.getState()
-      const undo = {
-        ve: store.undo, ignition: store.undoIgnition, lambda: store.undoLambda,
-        acceleration: () => store.undoSettings('acceleration'), rpm: () => store.undoSettings('rpm'),
-      }[target]
-      const redo = {
-        ve: store.redo, ignition: store.redoIgnition, lambda: store.redoLambda,
-        acceleration: () => store.redoSettings('acceleration'), rpm: () => store.redoSettings('rpm'),
-      }[target]
+      const undo = target === 've' ? store.undo : target === 'ignition' ? store.undoIgnition
+        : target === 'lambda' ? store.undoLambda : () => store.undoSettings(target)
+      const redo = target === 've' ? store.redo : target === 'ignition' ? store.redoIgnition
+        : target === 'lambda' ? store.redoLambda : () => store.redoSettings(target)
 
       if (e.key.toLowerCase() === 'z') {
         e.preventDefault()
@@ -54,8 +50,7 @@ export default function MapaPage() {
         <MapaTabLink to="ve" label="Eficiência Volumétrica" />
         <MapaTabLink to="ignition" label="Ignição" />
         <MapaTabLink to="lambda" label="Lambda" />
-        <MapaTabLink to="aceleracao" label="Ac. Rápida" />
-        <MapaTabLink to="rotacao" label="Rotação" />
+        <MapaTabLink to="motor" label="Ajustes do motor" />
       </nav>
 
       <div className="flex-1 overflow-auto">

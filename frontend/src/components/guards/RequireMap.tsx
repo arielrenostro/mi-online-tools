@@ -52,7 +52,7 @@ export function RequireSettings({ group, children }: { group: SettingsGroupId; c
   return (
     <NoMapNotice
       title={`Ajustes de ${GROUP_NAMES[group]} não carregados`}
-      message="Importe um arquivo CSV da MasterInjection na aba Geral, ou leia da ECU, para usar esta aba."
+      message="Importe um arquivo CSV da MasterInjection na aba Geral, ou leia da ECU, para usar esta seção."
     >
       <EcuReadButton tables={[]} groups={[group]} />
     </NoMapNotice>

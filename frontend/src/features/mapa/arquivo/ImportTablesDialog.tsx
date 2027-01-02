@@ -12,7 +12,7 @@ interface Props {
   onConfirm: (selection: ImportItem[]) => void
 }
 
-const ITEM_ICONS: Record<ImportItem, IconName> = { axes: 'axes', ve: 'drop', ignition: 'spark', lambda: 'lambda', acceleration: 'chart', rpm: 'gauge' }
+const ITEM_ICONS: Record<ImportItem, IconName> = { axes: 'axes', ve: 'drop', ignition: 'spark', lambda: 'lambda', fuel: 'drop', start: 'play', acceleration: 'chart', rpm: 'gauge', sensors: 'alert', other: 'settings' }
 
 function Notice({ tone, icon, children }: { tone: 'danger' | 'warning'; icon: IconName; children: string }) {
   return (

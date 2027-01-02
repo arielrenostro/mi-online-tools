@@ -62,7 +62,7 @@ describe('ajustes no store', () => {
       fileMap, ecuMap, axes, editableCells: editableMap,
       editableIgnitionCells: null, editableLambdaCells: null, savedAt: 1,
     })
-    expect(Object.keys(entry.fileSettings!.values)).toEqual(['acceleration', 'rpm'])
+    expect(Object.keys(entry.fileSettings!.values)).toEqual(['fuel', 'start', 'acceleration', 'rpm', 'sensors', 'other'])
     expect(entry.editSettings).toBeUndefined()
   })
 })

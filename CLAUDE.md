@@ -63,8 +63,9 @@ dependências e tipos TypeScript não são duplicados como spec — são derivá
 | `mapa-ignition` | Aba Ignição: edição manual e gráfico |
 | `mapa-lambda` | Aba Lambda: edição manual em λ e gráfico |
 | `map-settings` | Ajustes soltos do mapa (linhas `#X`): campos e posições, referências e edição, validação |
-| `mapa-aceleracao` | Aba Ac. Rápida: rampas, enriquecimento e kick |
-| `mapa-rotacao` | Aba Rotação: shift light, RPM máximo e rotação na lenta × CLT |
+| `mapa-motor` | Aba Ajustes do motor: lista de seções; Combustível, Partida, Sensores e Outros |
+| `mapa-aceleracao` | Seção Ac. Rápida: rampas, enriquecimento e kick |
+| `mapa-rotacao` | Seção Rotação: shift light, RPM máximo e rotação na lenta × CLT |
 | `navigation-guards` | Rotas, guards (`RequireMap`/`RequireLog`) |
 | `session-persistence` | O que sobrevive a um reload, ordem de restauração, migração do snapshot antigo, runs nunca invalidados |
 | `live-connection` | Tela ECU: conexão com a ponte ESP32, busca e pareamento da Master, ajuda de conexão, tela ligada, simulador |

@@ -4,8 +4,8 @@ Cada linha é `#CÓDIGO;v1;v2;…;v16`.
 
 **Nível de certeza:** "valores" = os números do `206-map.csv` batem com o que a tela mostrou.
 "hipótese" = batem só em parte. "Confirmado por edição" = passou pelo método editar → salvar →
-comparar (ver [SKILL.md](SKILL.md)); por enquanto, Aceleração rápida e Controle de Rotação. Ao confirmar outro campo,
-troque o nível.
+comparar (ver [SKILL.md](SKILL.md)); por enquanto, os campos de Ajustes Básicos das tabelas `#X02`,
+`#X01` e da Aceleração rápida, e a Borda do Sinal. Ao confirmar outro campo, troque o nível.
 
 Convenções: tabelas `01`–`16` vêm do **menor** MAP (20 kPa) para o maior; temperaturas em Kelvin
 (253 = -20 °C); lambda ×1000; tensão da bateria ×10; VE em ‰.
@@ -41,7 +41,7 @@ Convenções: tabelas `01`–`16` vêm do **menor** MAP (20 kPa) para o maior; t
 | `#X01` | Lenta × CLT: pos. 1–8 RPM (1:1), pos. 9–16 CLT (arquivo = °C + 273) | confirmado por edição |
 | `#X02` | Ajustes básicos, abaixo | valores |
 | `#X03`, `#X04` | RAW de IAT e de CLT | valores |
-| `#X05` | Sensores MAP e boost (pos. 1–8), aceleração rápida (pos. 9–15), abaixo | pos. 1–8 por valores |
+| `#X05` | Sensores MAP e boost (pos. 1–8), aceleração rápida (pos. 9–15), borda do sinal (pos. 16), abaixo | pos. 1–8 por valores |
 | `#X06` | Ar-condicionado (pressão, ventoinhas) | hipótese |
 | `#X07` | Janela do knock (6553) | hipótese |
 | `#X08`, `#X09` | Pressão por rotação, normal e overboost | hipótese (ambas 9999) |
@@ -56,18 +56,27 @@ Convenções: tabelas `01`–`16` vêm do **menor** MAP (20 kPa) para o maior; t
 | `#G03`–`#G08` | Pressão alvo por rotação, N+1ª até 6ª | hipótese (linhas quase iguais) |
 | `#V20` | Comando continuamente variável (PWM, ganhos) | valores |
 
-### `#X02`, por posição
+### `#X02`, por posição (confirmado por edição)
 
 Arquivo: `940;670;6;0;117;8000;6100;6300;5;2000;1750;0;1960;2;100;2`
 
 | Pos. | Campo | Escala |
 |---|---|---|
 | 1, 2 | Pulso base, pulso de partida | tela em µs = arquivo × 10 |
-| 3, 4 | Ângulo de injeção, timer da bomba | 1:1 |
+| 3, 4 | Ângulo de injeção, timer da bomba (× 0,1 s) | 1:1 |
 | 5, 6 | Offset de ignição, dwell adicional | 1:1 |
-| 7, 8, 9 | Shift Light, RPM Máximo, Hister. Max. RPM (confirmado por edição) | 1:1 |
+| 7, 8, 9 | Shift Light, RPM Máximo, Hister. Max. RPM | 1:1 |
 | 10, 11 | Cut off in, cut off out | 1:1 |
+| 12 | Valor Cilindro 1 (fase do motor) | 0 Negativo, 1 Positivo, 2 Semi Sequencial |
 | 13 | Divisor de velocidade | 1:1 |
+| 14, 15, 16 | Aceleração rápida, abaixo | |
+
+A **Borda do Sinal** (sensor de rotação) é a posição 16 de `#X05`: 0 Negativo, 1 Positivo.
+
+Os pulsos aceitam 1 µs na tela, mas o arquivo corta o último dígito (9405 → 940).
+
+**Ler no Dente** (sensor de fase) não está no CSV: editar não muda nenhuma linha, e abrir um arquivo
+**não** limpa o campo, que fica com o valor digitado. Não se sabe se ele chega à ECU.
 
 ### Aceleração rápida (confirmado por edição)
 

@@ -35,7 +35,7 @@ export interface MapModel {
 
 export type Axes = Pick<MapModel, 'rpmBreakpoints' | 'mapBreakpoints'>
 
-export type SettingsGroupId = 'acceleration' | 'rpm'
+export type SettingsGroupId = 'fuel' | 'start' | 'acceleration' | 'rpm' | 'sensors' | 'other'
 /** Campos de um grupo de ajustes, nas unidades do arquivo. */
 export type SettingsValues = Record<string, number>
 

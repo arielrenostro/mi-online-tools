@@ -1,9 +1,9 @@
 import { getDB, type LegacyMapDBEntry, type MapDBEntry } from './db'
-import type { EditSettings } from '@/utils/mapSettings'
+import { SETTINGS_VERSION, type EditSettings } from '@/utils/mapSettings'
 
 export async function saveMap(entry: Omit<MapDBEntry, 'savedAt'>): Promise<void> {
   const db = await getDB()
-  await db.put('map', { ...entry, savedAt: Date.now() }, 'current')
+  await db.put('map', { ...entry, settingsVersion: SETTINGS_VERSION, savedAt: Date.now() }, 'current')
 }
 
 /** Lê e grava na mesma transação: uma importação nunca fica no meio e é sobrescrita. */

@@ -6,6 +6,10 @@ import MapaPage from '@/pages/MapaPage'
 import { RequireMap, RequireSettings } from '@/components/guards/RequireMap'
 import { AccelerationTab } from '@/features/mapa/settings/AccelerationTab'
 import { RpmTab } from '@/features/mapa/settings/RpmTab'
+import { FieldsTab } from '@/features/mapa/settings/FieldsTab'
+import { MotorIndex, MotorPage } from '@/features/mapa/settings/MotorPage'
+import { MOTOR_SECTION_IDS, MOTOR_SECTIONS } from '@/utils/motorSections'
+import type { SettingsGroupId } from '@/types/map'
 import { LastTabRedirect } from '@/components/LastTabRedirect'
 import { VETab } from '@/features/mapa/ve/VETab'
 import { IgnitionTab } from '@/features/mapa/ignition/IgnitionTab'
@@ -25,6 +29,15 @@ import EcuPage from '@/pages/EcuPage'
 /** Elemento vazio de uma rota cujo conteúdo é desenhado fora do <Outlet/> (ver `DatalogPage`). */
 function Nothing() { return null }
 
+/** A `key` impede que o estado de uma seção passe para a outra. */
+function motorSection(group: SettingsGroupId) {
+  return (
+    <RequireSettings key={group} group={group}>
+      {group === 'acceleration' ? <AccelerationTab /> : group === 'rpm' ? <RpmTab /> : <FieldsTab group={group} />}
+    </RequireSettings>
+  )
+}
+
 const router = createHashRouter([
   {
     path: '/',
@@ -41,8 +54,17 @@ const router = createHashRouter([
           { path: 've',        element: <RequireMap table="ve"><VETab /></RequireMap> },
           { path: 'ignition',  element: <RequireMap table="ignition"><IgnitionTab /></RequireMap> },
           { path: 'lambda',    element: <RequireMap table="lambda"><LambdaTab /></RequireMap> },
-          { path: 'aceleracao', element: <RequireSettings group="acceleration"><AccelerationTab /></RequireSettings> },
-          { path: 'rotacao',    element: <RequireSettings group="rpm"><RpmTab /></RequireSettings> },
+          {
+            path: 'motor',
+            element: <MotorPage />,
+            children: [
+              { index: true, element: <MotorIndex /> },
+              ...MOTOR_SECTION_IDS.map(path => ({ path, element: motorSection(MOTOR_SECTIONS[path]) })),
+            ],
+          },
+          // Endereços de quando eram abas.
+          { path: 'aceleracao', element: <Navigate to="/mapa/motor/aceleracao" replace /> },
+          { path: 'rotacao',    element: <Navigate to="/mapa/motor/rotacao" replace /> },
         ],
       },
 

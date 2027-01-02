@@ -1,3 +1,4 @@
+import type { MotorSection } from '@/utils/motorSections'
 import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
 import type { UIState, MapaAnalysisMode, DatalogTab, MapaTab, TelemetryScreen, ChartLayout, ChartPanel, ChartSplit } from '@/types/ui'
@@ -14,6 +15,7 @@ const initialState: UIState = {
   mapaAnalysisMode:     've_lambda',
   datalogTab:           'logs',
   mapaTab:              've',
+  motorSection:         'combustivel',
   telemetryScreen:      'hub',
   columnVisibility:     {},
   chartLayout:          buildDefaultChartLayout(),
@@ -27,6 +29,7 @@ interface UIActions {
   setMapaAnalysisMode(mode: MapaAnalysisMode): void
   setDatalogTab(tab: DatalogTab): void
   setMapaTab(tab: MapaTab): void
+  setMotorSection(section: MotorSection): void
   setTelemetryScreen(screen: TelemetryScreen): void
   setColumnVisibility(signal: string, visible: boolean): void
   setChartLayout(layout: ChartLayout): void
@@ -52,6 +55,7 @@ export const useUIStore = create<UIState & UIActions>()(
     setMapaAnalysisMode(mode) { set({ mapaAnalysisMode: mode }); persist() },
     setDatalogTab(tab) { if (get().datalogTab !== tab) { set({ datalogTab: tab }); persist() } },
     setMapaTab(tab) { if (get().mapaTab !== tab) { set({ mapaTab: tab }); persist() } },
+    setMotorSection(section) { if (get().motorSection !== section) { set({ motorSection: section }); persist() } },
 
     setTelemetryScreen(screen) { if (get().telemetryScreen !== screen) { set({ telemetryScreen: screen }); persist() } },
 
@@ -130,6 +134,7 @@ function persist() {
     mapaAnalysisMode:     s.mapaAnalysisMode,
     datalogTab:           s.datalogTab,
     mapaTab:              s.mapaTab,
+    motorSection:         s.motorSection,
     telemetryScreen:      s.telemetryScreen,
     columnVisibility:     s.columnVisibility,
     chartLayout:          s.chartLayout,

@@ -15,6 +15,8 @@ export interface MapDBEntry {
   fileSettings?:         SettingsReference | null
   ecuSettings?:          SettingsReference | null
   editSettings?:         EditSettings
+  /** Ausente em mapas salvos antes dos grupos de "Ajustes do motor". */
+  settingsVersion?:      number
   savedAt:               number
 }
 

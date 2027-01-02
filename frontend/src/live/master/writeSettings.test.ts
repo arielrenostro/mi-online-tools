@@ -69,6 +69,16 @@ describe('leitura dos ajustes', () => {
   })
 })
 
+describe('leitura de uma seção', () => {
+  it('Combustível pede só `#X02` e só ele entra', async () => {
+    const fake = ecu()
+    const file = await readMap(fake.ask, [], () => {}, ['fuel'])
+    expect(fake.sent).toEqual(['#X02'])
+    expect(Object.keys(file.settings!)).toEqual(['fuel'])
+    expect(file.incompleteSettings).toEqual([])
+  })
+})
+
 describe('gravar tudo', () => {
   const request = {
     axes: { rpmBreakpoints: [1000], mapBreakpoints: [100] },

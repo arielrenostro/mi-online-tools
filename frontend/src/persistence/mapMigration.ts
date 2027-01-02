@@ -1,9 +1,11 @@
 /** O mapa salvo por versões anteriores (um `originalModel` só) vira referências e edição. */
-import type { MapModel, TableId, TableOrigin } from '@/types/map'
+import type { MapModel, SettingsReference, TableId, TableOrigin } from '@/types/map'
 import { TABLE_IDS, tableCells } from '@/utils/mapImport'
 import { isPartialBase } from '@/utils/mapExporter'
 import { axesOf } from '@/utils/mapReference'
-import { groupsFromLines, linesFromCsv, mergeSettings } from '@/utils/mapSettings'
+import {
+  GROUP_IDS, SETTINGS_VERSION, groupsFromLines, linesFromCsv, mergeSettings, type EditSettings, type Lines,
+} from '@/utils/mapSettings'
 import type { LegacyMapDBEntry, MapDBEntry } from './db'
 
 const CELLS_KEY = { ve: 'cells', ignition: 'ignitionCells', lambda: 'lambdaCells' } as const
@@ -20,12 +22,32 @@ function only(model: MapModel, kind: TableOrigin['kind']): MapModel | null {
   return keep.length > 0 ? next : null
 }
 
-/** Mapa salvo antes dos ajustes: a referência de arquivo os ganha do arquivo base; a edição, não. */
+/** Os grupos que a referência não tem, tirados das linhas que ela guarda. */
+function completed(reference: SettingsReference | null, lines: Lines, origin: TableOrigin): SettingsReference | null {
+  const found = groupsFromLines(lines)
+  const missing: EditSettings = Object.fromEntries(
+    GROUP_IDS.filter(g => found[g] && !reference?.values[g]).map(g => [g, found[g]!]))
+  return mergeSettings(reference, missing, origin)
+}
+
+/**
+ * Mapa salvo antes de um grupo de ajustes existir: as referências o ganham das linhas que já guardam
+ * (a de arquivo, do arquivo base; a da ECU, das linhas lidas). A edição, não.
+ */
 function withSettings(entry: MapDBEntry): MapDBEntry {
-  const { fileMap } = entry
-  if (entry.fileSettings !== undefined || !fileMap) return entry
-  const origin = { kind: 'file' as const, fileName: fileMap.name, importedAt: entry.savedAt }
-  return { ...entry, fileSettings: mergeSettings(null, groupsFromLines(linesFromCsv(fileMap.rawLines)), origin) }
+  if (entry.settingsVersion === SETTINGS_VERSION) return entry
+  const { fileMap, fileSettings = null, ecuSettings = null } = entry
+  const next = { ...entry }
+  if (fileMap) {
+    const origin = Object.values(fileSettings?.origins ?? {})[0]
+      ?? { kind: 'file' as const, fileName: fileMap.name, importedAt: entry.savedAt }
+    next.fileSettings = completed(fileSettings, linesFromCsv(fileMap.rawLines), origin)
+  }
+  if (ecuSettings) {
+    const origin = Object.values(ecuSettings.origins)[0] ?? { kind: 'ecu' as const, readAt: entry.savedAt }
+    next.ecuSettings = completed(ecuSettings, ecuSettings.lines, origin)
+  }
+  return next
 }
 
 export function migrateMapEntry(entry: MapDBEntry | LegacyMapDBEntry): MapDBEntry {

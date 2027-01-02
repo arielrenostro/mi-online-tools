@@ -13,7 +13,7 @@ export function MapaTabLink({ to, label }: Props) {
   const { pathname } = useLocation()
   // Na barra que rola, a aba aberta fica à vista.
   useEffect(() => {
-    if (pathname.endsWith(`/${to}`)) ref.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+    if (pathname.includes(`/mapa/${to}`)) ref.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
   }, [pathname, to])
 
   return (

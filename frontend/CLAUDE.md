@@ -40,8 +40,9 @@ para o conteúdo completo. Veja também o índice geral no `CLAUDE.md` da raiz.
 | `mapa-ignition` | Aba Ignição: edição manual e gráfico |
 | `mapa-lambda` | Aba Lambda: edição manual em λ e gráfico |
 | `map-settings` | Ajustes soltos do mapa (linhas `#X`): campos e posições, referências e edição, validação |
-| `mapa-aceleracao` | Aba Ac. Rápida: rampas, enriquecimento e kick |
-| `mapa-rotacao` | Aba Rotação: shift light, RPM máximo e rotação na lenta × CLT |
+| `mapa-motor` | Aba Ajustes do motor: lista de seções; Combustível, Partida, Sensores e Outros |
+| `mapa-aceleracao` | Seção Ac. Rápida: rampas, enriquecimento e kick |
+| `mapa-rotacao` | Seção Rotação: shift light, RPM máximo e rotação na lenta × CLT |
 | `navigation-guards` | Rotas, guards (`RequireMap`/`RequireLog`) |
 | `live-connection` | Tela ECU: conexão com a ponte ESP32, busca e pareamento da Master, ajuda de conexão, tela ligada, simulador |
 | `live-telemetry` | Handshake `#D50`/`#D01`/`#D00`, quadros da Master, lista de sinais ao vivo, detalhes da conexão |
@@ -116,7 +117,7 @@ src/
 
 **Imports:** `correctionStore` importa `mapStore`/`logStore`/`timeStore`/`filterStore` na raiz; nenhum deles importa `correctionStore` (runs nunca são invalidados por mudanças ambientes). Se algum dia um store precisar de `correctionStore`, use `import()` dinâmico dentro de método async para não criar ciclo.
 
-**Seção Mapa:** rotas `/mapa/arquivo` (aba Geral, livre de guard — importa/copia/grava/exporta/remove), `/mapa/ve`, `/mapa/ignition`, `/mapa/lambda` (cada uma sob `RequireMap`, que sem mapa mostra um aviso com link para Geral). `#/tuning/*` (nome antigo) redireciona para `#/mapa`. Ctrl+Z/Y agem só na tabela editável da aba em exibição (`undoTargetForPath`); a aba Geral não tem tabela. A navegação não mostra o nome do mapa.
+**Seção Mapa:** rotas `/mapa/arquivo` (aba Geral, livre de guard — importa/copia/grava/exporta/remove), `/mapa/ve`, `/mapa/ignition`, `/mapa/lambda` (cada uma sob `RequireMap`, que sem mapa mostra um aviso com link para Geral). `#/tuning/*` (nome antigo) redireciona para `#/mapa`. `/mapa/motor/<seção>` são os ajustes soltos (`utils/motorSections.ts`, sob `RequireSettings`). Ctrl+Z/Y agem só na tabela ou seção em exibição (`undoTargetForPath`); a aba Geral não tem tabela. A navegação não mostra o nome do mapa.
 
 **Gráficos montados e última aba:** o `AppShell` renderiza o `DatalogPage` (depois da 1ª visita ao Datalog; `visible` falso nas outras seções = escondido, sem cabeçalho/TimeRail/abas, só os gráficos vivos) e o `DatalogPage` resolve a aba pela rota (`tabFromPath`), sem `<Outlet/>` — as rotas `datalog/*` só guardam os caminhos e o índice (links de aba absolutos). Ele renderiza o `ChartsTab` (só com log ativo, `hidden` fora da aba Gráficos); `useDisplayRows(enabled)` não recalcula enquanto os gráficos estão fora de vista. `SyncedChart` recebe `active` e, escondido, usa uma cópia **congelada** das entradas (`frozenRef`) — nada reconstrói nem recebe zoom, e a volta aplica o que mudou uma vez. As rotas índice `/datalog` e `/mapa` renderizam `LastTabRedirect` (lê `uiStore.datalogTab`/`mapaTab`, gravados por `DatalogPage`/`MapaPage` a partir do caminho — `utils/lastTab.ts`); a navegação aponta para `/datalog` e `/mapa` e o índice resolve a aba.
 
