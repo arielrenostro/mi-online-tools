@@ -40,7 +40,7 @@ para o conteúdo completo. Veja também o índice geral no `CLAUDE.md` da raiz.
 | `mapa-ignition` | Aba Ignição: edição manual e gráfico |
 | `mapa-lambda` | Aba Lambda: edição manual em λ e gráfico |
 | `map-settings` | Ajustes soltos do mapa (linhas `#X`): campos e posições, referências e edição, validação |
-| `mapa-motor` | Aba Ajustes do motor: lista de seções; Injeção, Partida, Sensores e Câmbio |
+| `mapa-motor` | Aba Ajustes do motor: uma tela com seções tituladas, barra e desfazer únicos; Injeção, Partida, Sensores e Câmbio |
 | `mapa-compensacoes` | Menu de itens de Combustível e Ignição e as sete curvas de compensação |
 | `mapa-boost` | Aba Boost: pressão por marcha, por rotação, overboost e controle da válvula |
 | `mapa-aceleracao` | Seção Ac. Rápida: rampas, enriquecimento e kick |
@@ -119,7 +119,7 @@ src/
 
 **Imports:** `correctionStore` importa `mapStore`/`logStore`/`timeStore`/`filterStore` na raiz; nenhum deles importa `correctionStore` (runs nunca são invalidados por mudanças ambientes). Se algum dia um store precisar de `correctionStore`, use `import()` dinâmico dentro de método async para não criar ciclo.
 
-**Seção Mapa:** rotas `/mapa/arquivo` (aba Geral, livre de guard — importa/copia/grava/exporta/remove), `/mapa/ve`, `/mapa/ignition`, `/mapa/lambda` (todas abrem editáveis, com ou sem mapa; a edição nasce na primeira alteração, da referência mostrada ou em branco — `utils/editBase.ts`, `utils/blankMap.ts`). `#/tuning/*` (nome antigo) redireciona para `#/mapa`. `/mapa/motor/<seção>` são os ajustes soltos (`utils/motorSections.ts`). Ctrl+Z/Y agem só na tabela ou seção em exibição (`undoTargetForPath`); a aba Geral não tem tabela. A navegação não mostra o nome do mapa.
+**Seção Mapa:** rotas `/mapa/arquivo` (aba Geral, livre de guard — importa/copia/grava/exporta/remove), `/mapa/ve`, `/mapa/ignition`, `/mapa/lambda` (todas abrem editáveis, com ou sem mapa; a edição nasce na primeira alteração, da referência mostrada ou em branco — `utils/editBase.ts`, `utils/blankMap.ts`). `#/tuning/*` (nome antigo) redireciona para `#/mapa`. `/mapa/motor` são os ajustes soltos, numa tela só (`MotorPage`; `/mapa/motor/*`, `/mapa/aceleracao` e `/mapa/rotacao` redirecionam), com um histórico de desfazer para os seis grupos (`motorHistory`). Ctrl+Z/Y agem só na tabela ou tela em exibição (`undoTargetForPath`); a aba Geral não tem tabela. A navegação não mostra o nome do mapa.
 
 **Combustível e Ignição** (`SubjectPage`, `utils/subjects.ts`): o mapa em `/mapa/ve` e `/mapa/ignition` e as curvas abaixo deles (`/mapa/ve/{clt,iat,partida,tempo-morto}`, `/mapa/ignition/{clt,iat,dwell}`), sem pré-requisito. Cada curva é um grupo de ajustes de uma linha (`CURVES` em `utils/mapSettings.ts`), desenhada por `CurveView` (a mesma `HeatmapTable`, de uma coluna).
 

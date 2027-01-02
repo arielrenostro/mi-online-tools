@@ -19,10 +19,9 @@ describe('undoTargetForPath', () => {
   })
 })
 
-describe('atalhos nas seções de ajustes', () => {
-  it('apontam para o grupo da seção', () => {
-    expect(undoTargetForPath('/mapa/motor/aceleracao')).toBe('acceleration')
-    expect(undoTargetForPath('/mapa/motor/rotacao/')).toBe('rpm')
-    expect(undoTargetForPath('/mapa/motor/sensores')).toBe('sensors')
+describe('atalhos nos ajustes do motor', () => {
+  it('apontam para o histórico único da tela', () => {
+    expect(undoTargetForPath('/mapa/motor')).toBe('motor')
+    expect(undoTargetForPath('/mapa/motor/')).toBe('motor')
   })
 })

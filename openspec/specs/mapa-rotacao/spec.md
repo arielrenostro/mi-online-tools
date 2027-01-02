@@ -2,15 +2,15 @@
 
 ## Purpose
 
-The Rotação section of "Ajustes do motor", where shift light, RPM limit and idle speed by temperature are edited.
+The Rotação section of the "Ajustes do motor" screen, where shift light, RPM limit and idle speed by temperature are edited.
 
 ## Requirements
 
 ### Requirement: Rotação section
-"Ajustes do motor" SHALL have a "Rotação" section at `/mapa/motor/rotacao`, with Shift Light, RPM
-Máximo and Hister. Max. RPM (RPM) and the curve "Rotação na Lenta × CLT" with 8 editable temperatures
-in °C and 8 editable RPM. The curve SHALL follow `design-system`: a vertical table with the columns
-"CLT" and "RPM" at every width, with the graph at its right, or below it when there is no room.
+The "Ajustes do motor" screen SHALL show Shift Light, RPM Máximo and Hister. Max. RPM (RPM) and the
+curve "Rotação na Lenta × CLT" with 8 editable temperatures in °C and 8 editable RPM. The curve SHALL
+follow `design-system`: a vertical table with the columns "CLT" and "RPM" at every width, with the
+graph at its right, or below it when there is no room.
 
 #### Scenario: Wide screen
 - **WHEN** the screen is wide
@@ -22,7 +22,7 @@ in °C and 8 editable RPM. The curve SHALL follow `design-system`: a vertical ta
 
 #### Scenario: Sample map
 - **WHEN** the sample map is being edited
-- **THEN** the section shows 6100, 6300, 5 and the idle speeds 1200 to 820 for -20 to 120 °C
+- **THEN** the blocks show 6100, 6300, 5 and the idle speeds 1200 to 820 for -20 to 120 °C
 
 ### Requirement: Idle graph
 The tab SHALL graph idle RPM against temperature, with the reference as a dashed line. Dragging a

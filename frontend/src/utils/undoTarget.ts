@@ -1,8 +1,7 @@
 import type { SettingsGroupId } from '@/types/map'
-import { MOTOR_SECTIONS, sectionFromPath } from './motorSections'
 import { itemFromPath } from './subjects'
 
-export type UndoTarget = 've' | 'ignition' | 'lambda' | SettingsGroupId
+export type UndoTarget = 've' | 'ignition' | 'lambda' | 'motor' | SettingsGroupId
 
 /**
  * Tabela que os atalhos de undo/redo afetam na rota atual: a tabela editável da aba em exibição.
@@ -14,6 +13,5 @@ export function undoTargetForPath(pathname: string): UndoTarget | null {
   if (own) return own
   const segment = pathname.replace(/\/+$/, '').split('/').pop()
   if (segment === 've' || segment === 'ignition' || segment === 'lambda') return segment
-  const section = sectionFromPath(pathname.replace(/\/+$/, ''))
-  return section ? MOTOR_SECTIONS[section] : null
+  return segment === 'motor' ? 'motor' : null
 }

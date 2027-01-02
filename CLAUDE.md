@@ -29,7 +29,8 @@ Padrão do projeto, escrito na spec `design-system`: um assunto com vários cont
 (`ItemMenu`), sem segundo nível de abas; valores ficam à **esquerda** do gráfico e, sem largura, o
 gráfico vai **embaixo**, nunca em cima; ações da tabela e chaves do gráfico ficam numa
 linha, cada grupo sobre o seu objeto; uma curva é uma tabela vertical com os valores coloridos
-(`CurveView`).
+(`CurveView`). Ajustes soltos pequenos (poucos campos ou um gráfico pequeno) NÃO vão para menu:
+ficam juntos numa tela, em seções com título e uma barra só ("Ajustes do motor").
 
 ## Índice de specs
 
@@ -71,7 +72,7 @@ dependências e tipos TypeScript não são duplicados como spec — são derivá
 | `mapa-ignition` | Aba Ignição: edição manual e gráfico |
 | `mapa-lambda` | Aba Lambda: edição manual em λ e gráfico |
 | `map-settings` | Ajustes soltos do mapa (linhas `#X`): campos e posições, referências e edição, validação |
-| `mapa-motor` | Aba Ajustes do motor: lista de seções; Injeção, Partida, Sensores e Câmbio |
+| `mapa-motor` | Aba Ajustes do motor: uma tela com seções tituladas, barra e desfazer únicos; Injeção, Partida, Sensores e Câmbio |
 | `mapa-compensacoes` | Menu de itens de Combustível e Ignição e as sete curvas de compensação |
 | `mapa-boost` | Aba Boost: pressão por marcha, por rotação, overboost e controle da válvula |
 | `mapa-aceleracao` | Seção Ac. Rápida: rampas, enriquecimento e kick |

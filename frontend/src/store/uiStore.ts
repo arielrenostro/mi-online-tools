@@ -1,4 +1,3 @@
-import type { MotorSection } from '@/utils/motorSections'
 import type { SubjectId } from '@/utils/subjects'
 import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
@@ -19,7 +18,6 @@ const initialState: UIState = {
   veItem:               '',
   ignitionItem:         '',
   boostItem:            '',
-  motorSection:         'combustivel',
   telemetryScreen:      'hub',
   columnVisibility:     {},
   chartLayout:          buildDefaultChartLayout(),
@@ -33,7 +31,6 @@ interface UIActions {
   setMapaAnalysisMode(mode: MapaAnalysisMode): void
   setDatalogTab(tab: DatalogTab): void
   setMapaTab(tab: MapaTab): void
-  setMotorSection(section: MotorSection): void
   setSubjectItem(subject: SubjectId, path: string): void
   setTelemetryScreen(screen: TelemetryScreen): void
   setColumnVisibility(signal: string, visible: boolean): void
@@ -64,7 +61,6 @@ export const useUIStore = create<UIState & UIActions>()(
       const key = `${subject}Item` as const
       if (get()[key] !== path) { set({ [key]: path }); persist() }
     },
-    setMotorSection(section) { if (get().motorSection !== section) { set({ motorSection: section }); persist() } },
 
     setTelemetryScreen(screen) { if (get().telemetryScreen !== screen) { set({ telemetryScreen: screen }); persist() } },
 
@@ -146,7 +142,6 @@ function persist() {
     veItem:               s.veItem,
     ignitionItem:         s.ignitionItem,
     boostItem:            s.boostItem,
-    motorSection:         s.motorSection,
     telemetryScreen:      s.telemetryScreen,
     columnVisibility:     s.columnVisibility,
     chartLayout:          s.chartLayout,

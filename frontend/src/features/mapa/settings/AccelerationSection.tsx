@@ -2,8 +2,8 @@ import { FIELD, toRaw, toShown } from '@/utils/mapSettings'
 import type { SettingsValues } from '@/types/map'
 import { DragChart, type Draft, type Point } from './DragChart'
 import { SettingsField } from './SettingsField'
-import { Block, SettingsTab } from './SettingsTab'
-import { useSettings, type Settings } from './useSettings'
+import { Block } from './SettingsTab'
+import type { Settings } from './useSettings'
 
 interface RampProps {
   settings: Settings
@@ -46,27 +46,23 @@ function Ramp({ settings, title, unit, start, end, max, step }: RampProps) {
   )
 }
 
-export function AccelerationTab() {
-  const settings = useSettings('acceleration')
-  if (!settings.values) return null
+export function AccelerationSection({ settings }: { settings: Settings }) {
   const rpmMax = Math.ceil(Math.max(7000, settings.values.rpmEnd * 1.1, (settings.reference?.rpmEnd ?? 0) * 1.1) / 1000) * 1000
 
   return (
-    <SettingsTab group="acceleration" settings={settings}>
-      <div className="grid items-start gap-4 xl:grid-cols-2">
-        <Ramp settings={settings} title="Rápida × RPM" unit="RPM" start="rpmStart" end="rpmEnd" max={rpmMax} step={50} />
-        <Ramp settings={settings} title="Rápida × Ângulo TPS" unit="% TPS" start="tpsStart" end="tpsEnd" max={100} step={1} />
-        <Block title="Enriquecimento">
-          <SettingsField settings={settings} name="dtpsTrigger" />
-          <SettingsField settings={settings} name="dtpsConst" />
-          <SettingsField settings={settings} name="dtpsMax" />
-        </Block>
-        <Block title="Kick">
-          <SettingsField settings={settings} name="kickPulses" />
-          <SettingsField settings={settings} name="cyclePulses" />
-          <SettingsField settings={settings} name="dtpsKick" />
-        </Block>
-      </div>
-    </SettingsTab>
+    <div className="grid items-start gap-4 lg:grid-cols-2">
+      <Ramp settings={settings} title="Rápida × RPM" unit="RPM" start="rpmStart" end="rpmEnd" max={rpmMax} step={50} />
+      <Ramp settings={settings} title="Rápida × Ângulo TPS" unit="% TPS" start="tpsStart" end="tpsEnd" max={100} step={1} />
+      <Block title="Enriquecimento">
+        <SettingsField settings={settings} name="dtpsTrigger" />
+        <SettingsField settings={settings} name="dtpsConst" />
+        <SettingsField settings={settings} name="dtpsMax" />
+      </Block>
+      <Block title="Kick">
+        <SettingsField settings={settings} name="kickPulses" />
+        <SettingsField settings={settings} name="cyclePulses" />
+        <SettingsField settings={settings} name="dtpsKick" />
+      </Block>
+    </div>
   )
 }

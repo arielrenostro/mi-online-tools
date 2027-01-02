@@ -1,54 +1,64 @@
-/** "Ajustes do motor": a lista de seções (seletor em tela estreita) e a seção aberta. */
-import { useEffect } from 'react'
-import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+/** "Ajustes do motor": as seis seções numa tela só, com uma barra para todas (capability `mapa-motor`). */
+import type { ReactNode } from 'react'
+import { useMapStore } from '@/store/mapStore'
 import { useUIStore } from '@/store/uiStore'
-import { GROUP_NAMES } from '@/utils/mapSettings'
-import { resolveTab } from '@/utils/lastTab'
-import {
-  DEFAULT_MOTOR_SECTION, MOTOR_SECTION_IDS, MOTOR_SECTIONS, sectionFromPath,
-} from '@/utils/motorSections'
+import { GROUP_NAMES, MOTOR_GROUP_IDS } from '@/utils/mapSettings'
+import { SOURCE_NAMES } from '@/utils/mapReference'
+import { screenReference } from '@/utils/screenReference'
+import type { ReferenceSource, SettingsGroupId } from '@/types/map'
+import { MapToolbar } from '../MapToolbar'
+import { AccelerationSection } from './AccelerationSection'
+import { FieldsSection, type FieldsGroup } from './FieldsSection'
+import { RpmSection } from './RpmSection'
+import { useSettings, type Settings } from './useSettings'
 
-export function MotorIndex() {
-  const saved = useUIStore(s => s.motorSection)
-  return <Navigate to={resolveTab(saved, MOTOR_SECTION_IDS, DEFAULT_MOTOR_SECTION)} replace />
+const fields = (group: FieldsGroup) => (settings: Settings) => <FieldsSection group={group} settings={settings} />
+
+/** Na ordem das seções. */
+const SECTIONS: Partial<Record<SettingsGroupId, (settings: Settings) => ReactNode>> = {
+  fuel:         fields('fuel'),
+  start:        fields('start'),
+  acceleration: settings => <AccelerationSection settings={settings} />,
+  rpm:          settings => <RpmSection settings={settings} />,
+  sensors:      fields('sensors'),
+  other:        fields('other'),
+}
+
+export function MotorSection({ group, toolbarSource }: { group: SettingsGroupId; toolbarSource: ReferenceSource | null }) {
+  const settings = useSettings(group)
+
+  return (
+    <section aria-label={GROUP_NAMES[group]} className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-baseline gap-x-3 border-b border-gray-700 pb-1">
+        <h2 className="text-base font-semibold text-gray-100">{GROUP_NAMES[group]}</h2>
+        {/* A seção que a origem da barra não tem compara com a outra, e diz qual. */}
+        {settings.source && settings.source !== toolbarSource && (
+          <span className="text-xs text-warning">Referência: {SOURCE_NAMES[settings.source]}</span>
+        )}
+      </div>
+      {SECTIONS[group]!(settings)}
+    </section>
+  )
 }
 
 export function MotorPage() {
-  const { pathname } = useLocation()
-  const navigate = useNavigate()
-  const setSection = useUIStore(s => s.setMotorSection)
-  const section = sectionFromPath(pathname)
-
-  // Lembra a seção para a aba reabrir nela.
-  useEffect(() => { if (section) setSection(section) }, [section, setSection])
+  const fileSettings = useMapStore(s => s.fileSettings)
+  const ecuSettings  = useMapStore(s => s.ecuSettings)
+  const preferred    = useUIStore(s => s.referenceSource)
+  const canUndo      = useMapStore(s => s.motorHistory.length > 0)
+  const canRedo      = useMapStore(s => s.motorFuture.length > 0)
+  const { source, available, origin } = screenReference(MOTOR_GROUP_IDS, fileSettings, ecuSettings, preferred)
 
   return (
-    <div className="flex min-h-full flex-col lg:flex-row">
-      <div className="border-b border-gray-800 px-3 py-2 lg:hidden">
-        <label className="flex items-center gap-2 text-sm text-gray-400">
-          Seção
-          <select
-            className="min-h-touch-dense flex-1 rounded-control border border-gray-700 bg-surface-line px-2 text-ink"
-            value={section ?? DEFAULT_MOTOR_SECTION}
-            onChange={e => navigate(`/mapa/motor/${e.target.value}`)}
-          >
-            {MOTOR_SECTION_IDS.map(id => <option key={id} value={id}>{GROUP_NAMES[MOTOR_SECTIONS[id]]}</option>)}
-          </select>
-        </label>
+    <div className="mx-auto max-w-screen-xl">
+      <MapToolbar
+        groups={MOTOR_GROUP_IDS} source={source} available={available} origin={origin}
+        canUndo={canUndo} canRedo={canRedo}
+        onUndo={() => useMapStore.getState().undoMotor()} onRedo={() => useMapStore.getState().redoMotor()}
+      />
+      <div className="flex flex-col gap-6 px-3 py-4 sm:px-5">
+        {MOTOR_GROUP_IDS.map(group => <MotorSection key={group} group={group} toolbarSource={source} />)}
       </div>
-      <nav aria-label="Seções" className="sticky top-0 hidden w-44 shrink-0 flex-col self-start py-2 lg:flex">
-        {MOTOR_SECTION_IDS.map(id => (
-          <NavLink
-            key={id}
-            to={`/mapa/motor/${id}`}
-            className={({ isActive }) => `border-l-2 px-4 py-2 text-sm ${
-              isActive ? 'border-accent text-accent font-medium' : 'border-transparent text-gray-500 hover:text-gray-300'}`}
-          >
-            {GROUP_NAMES[MOTOR_SECTIONS[id]]}
-          </NavLink>
-        ))}
-      </nav>
-      <div className="min-w-0 flex-1 lg:border-l lg:border-gray-800"><Outlet /></div>
     </div>
   )
 }

@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { FIELD, groupFields } from '@/utils/mapSettings'
 import type { SettingsGroupId } from '@/types/map'
-import { FieldsTab, type FieldsGroup } from './FieldsTab'
+import { FieldsSection, type FieldsGroup } from './FieldsSection'
+import { useSettings } from './useSettings'
 
 const LINES: Record<string, number[]> = {
   '#X02': [940, 670, 6, 0, 117, 8000, 6100, 6300, 5, 2000, 1750, 0, 1960, 2, 100, 2],
@@ -20,10 +21,12 @@ vi.mock('./useSettings', () => ({
 }))
 vi.mock('./SettingsTab', () => ({
   Block: ({ title, children }: { title: string; children: React.ReactNode }) => <section><h2>{title}</h2>{children}</section>,
-  SettingsTab: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }))
 
-const render = (group: FieldsGroup) => renderToStaticMarkup(<FieldsTab group={group} />)
+function Section({ group }: { group: FieldsGroup }) {
+  return <FieldsSection group={group} settings={useSettings(group)} />
+}
+const render = (group: FieldsGroup) => renderToStaticMarkup(<Section group={group} />)
 const values = (html: string) => [...html.matchAll(/<input[^>]*value="([^"]*)"/g)].map(m => m[1])
 
 describe('seções de campos', () => {

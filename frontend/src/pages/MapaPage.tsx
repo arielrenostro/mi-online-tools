@@ -30,9 +30,9 @@ export default function MapaPage() {
       if (!target) return
       const store = useMapStore.getState()
       const undo = target === 've' ? store.undo : target === 'ignition' ? store.undoIgnition
-        : target === 'lambda' ? store.undoLambda : () => store.undoSettings(target)
+        : target === 'lambda' ? store.undoLambda : target === 'motor' ? store.undoMotor : () => store.undoSettings(target)
       const redo = target === 've' ? store.redo : target === 'ignition' ? store.redoIgnition
-        : target === 'lambda' ? store.redoLambda : () => store.redoSettings(target)
+        : target === 'lambda' ? store.redoLambda : target === 'motor' ? store.redoMotor : () => store.redoSettings(target)
 
       if (e.key.toLowerCase() === 'z') {
         e.preventDefault()

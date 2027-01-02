@@ -29,9 +29,9 @@ describe('ajustes no store', () => {
   it('edita, desfaz e refaz; importar de novo não mexe na edição', async () => {
     await importAll()
     useMapStore.getState().updateSettings('rpm', { shiftLight: 5900 })
-    useMapStore.getState().undoSettings('rpm')
+    useMapStore.getState().undoMotor()
     expect(edited()).toBe(6100)
-    useMapStore.getState().redoSettings('rpm')
+    useMapStore.getState().redoMotor()
     await importAll()
     expect(edited()).toBe(5900)
   })
@@ -41,7 +41,7 @@ describe('ajustes no store', () => {
     useMapStore.getState().updateSettings('rpm', { shiftLight: 5900 })
     await useMapStore.getState().copyToEdit('file', [], ['rpm'])
     expect(edited()).toBe(6100)
-    useMapStore.getState().undoSettings('rpm')
+    useMapStore.getState().undoMotor()
     expect(edited()).toBe(5900)
   })
 
@@ -77,5 +77,47 @@ describe('ajustes no store', () => {
     })
     expect(Object.keys(entry.fileSettings!.values)).toEqual(['rpm', ...CURVE_IDS, ...BOOST_IDS])
     expect(entry.editSettings).toBeUndefined()
+  })
+})
+
+describe('histórico único de "Ajustes do motor"', () => {
+  beforeEach(async () => {
+    await useMapStore.getState().clear()
+    await useMapStore.getState().importTables(file(), ['axes', 've', 'fuel', 'rpm', 'fuelClt'])
+  })
+  const s = () => useMapStore.getState()
+  const pulse = () => s().editSettings.fuel!.basePulse
+
+  it('desfaz na ordem das alterações, entre blocos', () => {
+    const before = pulse()
+    s().updateSettings('fuel', { basePulse: before + 1 })
+    s().updateSettings('rpm', { shiftLight: 5900 })
+    s().undoMotor()
+    expect(edited()).toBe(6100)
+    expect(pulse()).toBe(before + 1)
+    s().undoMotor()
+    expect(pulse()).toBe(before)
+    s().redoMotor()
+    expect(pulse()).toBe(before + 1)
+    expect(edited()).toBe(6100)
+  })
+
+  it('copiar vários blocos é um passo só', async () => {
+    const before = pulse()
+    s().updateSettings('fuel', { basePulse: before + 1 })
+    s().updateSettings('rpm', { shiftLight: 5900 })
+    await s().copyToEdit('file', [], ['fuel', 'rpm'])
+    expect([pulse(), edited()]).toEqual([before, 6100])
+    s().undoMotor()
+    expect([pulse(), edited()]).toEqual([before + 1, 5900])
+  })
+
+  it('uma curva mantém o histórico dela', () => {
+    const key = Object.keys(s().editSettings.fuelClt!)[0]
+    const before = s().editSettings.fuelClt![key]
+    s().updateSettings('fuelClt', { [key]: before + 1 })
+    expect(s().motorHistory).toHaveLength(0)
+    s().undoSettings('fuelClt')
+    expect(s().editSettings.fuelClt![key]).toBe(before)
   })
 })

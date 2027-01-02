@@ -4,7 +4,7 @@ import { subscribeWithSelector } from 'zustand/middleware'
 import type {
   Axes, MapModel, ParsedMapFile, SettingsGroupId, SettingsReference, SettingsValues, TableId,
 } from '@/types/map'
-import { GROUP_IDS, mergeSettings, type EditSettings, type Lines } from '@/utils/mapSettings'
+import { GROUP_IDS, MOTOR_GROUP_IDS, mergeSettings, type EditSettings, type Lines } from '@/utils/mapSettings'
 import { parseMapClient }    from '@/parsers/mapParser'
 import * as mapPersistence   from '@/persistence/mapPersistence'
 import { debounce }          from '@/utils/debounce'
@@ -31,6 +31,9 @@ interface MapState {
   editSettings:    EditSettings
   settingsHistory: Partial<Record<SettingsGroupId, SettingsValues[]>>
   settingsFuture:  Partial<Record<SettingsGroupId, SettingsValues[]>>
+  /** Histórico único de "Ajustes do motor": cada passo guarda os grupos que a ação mudou. */
+  motorHistory:    EditSettings[]
+  motorFuture:     EditSettings[]
 
   editableMap: number[][] | null
   history:     number[][][]
@@ -63,6 +66,8 @@ interface MapActions {
   updateSettings(group: SettingsGroupId, patch: SettingsValues): void
   undoSettings(group: SettingsGroupId): void
   redoSettings(group: SettingsGroupId): void
+  undoMotor(): void
+  redoMotor(): void
   /** Linhas `#X` confirmadas pela ECU. */
   applyWrittenSettings(lines: Lines, values: EditSettings): Promise<void>
   /** O que a ECU confirmou de uma gravação passa a ser a referência ECU. */
@@ -101,7 +106,7 @@ const initial: MapState = {
   editableMap: null, history: [], future: [],
   editableIgnitionMap: null, historyIgnition: [], futureIgnition: [],
   editableLambdaMap:   null, historyLambda:   [], futureLambda:   [],
-  fileSettings: null, ecuSettings: null, editSettings: {}, settingsHistory: {}, settingsFuture: {},
+  fileSettings: null, ecuSettings: null, editSettings: {}, settingsHistory: {}, settingsFuture: {}, motorHistory: [], motorFuture: [],
 }
 
 const _saveVeDebounced = debounce(async (cells: number[][]) => {
@@ -224,10 +229,48 @@ export const useMapStore = create<MapState & MapActions>()(
     _saveSettingsDebounced(editSettings)
   }
 
+  /** Uma ação sobre um ou mais grupos do motor: um passo de desfazer. */
+  function changeMotor(patches: EditSettings) {
+    const before: EditSettings = {}
+    const next: EditSettings = {}
+    let created = false
+    for (const group of MOTOR_GROUP_IDS) {
+      const patch = patches[group]
+      if (!patch) continue
+      const edited = get().editSettings[group]
+      const current = edited ?? groupBase(get(), group, useUIStore.getState().referenceSource)
+      if (Object.entries(patch).every(([k, v]) => current[k] === v)) continue
+      before[group] = current
+      next[group] = { ...current, ...patch }
+      created ||= !edited
+    }
+    if (Object.keys(next).length === 0) return
+    const editSettings = { ...get().editSettings, ...next }
+    set({ editSettings, motorHistory: [...get().motorHistory, before].slice(-MAX_HISTORY), motorFuture: [] })
+    _saveSettingsDebounced(editSettings)
+    // O salvamento dos ajustes só atualiza um mapa já salvo.
+    if (created) void persist()
+  }
+
+  /** Volta um passo e guarda na outra pilha o que havia nos mesmos grupos. */
+  function stepMotor(from: 'motorHistory' | 'motorFuture', to: 'motorHistory' | 'motorFuture') {
+    const step = get()[from][get()[from].length - 1]
+    if (!step) return
+    const current = Object.fromEntries(
+      (Object.keys(step) as SettingsGroupId[]).map(g => [g, get().editSettings[g]!])) as EditSettings
+    const editSettings = { ...get().editSettings, ...step }
+    set({ editSettings, [from]: get()[from].slice(0, -1), [to]: [...get()[to], current] } as Partial<MapState>)
+    _saveSettingsDebounced(editSettings)
+  }
+
   return {
     ...initial,
 
+    undoMotor: () => stepMotor('motorHistory', 'motorFuture'),
+    redoMotor: () => stepMotor('motorFuture', 'motorHistory'),
+
     updateSettings(group, patch) {
+      if (MOTOR_GROUP_IDS.includes(group)) return changeMotor({ [group]: patch })
       const edited = get().editSettings[group]
       const current = edited ?? groupBase(get(), group, useUIStore.getState().referenceSource)
       if (Object.entries(patch).every(([k, v]) => current[k] === v)) return
@@ -329,7 +372,8 @@ export const useMapStore = create<MapState & MapActions>()(
       const copied = groups.filter(g => settings?.values[g])
       if (!plan?.tables.length && copied.length === 0) return
       cancelPendingSaves()
-      for (const group of copied) get().updateSettings(group, settings!.values[group]!)
+      changeMotor(Object.fromEntries(copied.map(g => [g, settings!.values[g]!])))
+      for (const group of copied) if (!MOTOR_GROUP_IDS.includes(group)) get().updateSettings(group, settings!.values[group]!)
       const added = copied.filter(g => !get().editSettings[g])
       if (added.length > 0) {
         set({ editSettings: { ...get().editSettings, ...Object.fromEntries(added.map(g => [g, { ...settings!.values[g]! }])) } })

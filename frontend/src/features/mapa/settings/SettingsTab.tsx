@@ -5,10 +5,10 @@ import { MapToolbar } from '../MapToolbar'
 import type { SettingsGroupId } from '@/types/map'
 import type { Settings } from './useSettings'
 
-export function Block({ title, children }: { title: string; children: ReactNode }) {
+export function Block({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <section className="rounded-2xl border border-gray-700 bg-gray-900 p-4">
-      <h2 className="mb-3 text-sm font-semibold text-gray-200">{title}</h2>
+      {title && <h3 className="mb-3 text-sm font-semibold text-gray-200">{title}</h3>}
       <div className="flex flex-col gap-3">{children}</div>
     </section>
   )
@@ -18,7 +18,7 @@ export function Block({ title, children }: { title: string; children: ReactNode 
 export function CurveSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">{title}</h2>
+      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">{title}</h3>
       {children}
     </section>
   )

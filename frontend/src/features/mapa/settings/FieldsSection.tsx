@@ -1,14 +1,15 @@
-/** Seções feitas só de campos soltos: Combustível, Partida, Sensores e Câmbio. */
+/** Seções de "Ajustes do motor" feitas só de campos soltos: Injeção, Partida, Sensores e Câmbio. */
 import type { BoostGroupId, CurveId, SettingsGroupId } from '@/types/map'
 import { GEARS, gearSpeedKey } from '@/utils/mapSettings'
 import { SettingsField } from './SettingsField'
-import { Block, SettingsTab } from './SettingsTab'
-import { useSettings } from './useSettings'
+import { Block } from './SettingsTab'
+import type { Settings } from './useSettings'
 
 export type FieldsGroup = Exclude<SettingsGroupId, 'acceleration' | 'rpm' | CurveId | BoostGroupId>
 
 interface BlockDef {
-  title:  string
+  /** Ausente quando o título da seção já diz. */
+  title?: string
   fields: string[]
 }
 
@@ -17,7 +18,7 @@ const BLOCKS: Record<FieldsGroup, BlockDef[]> = {
     { title: 'Injeção', fields: ['basePulse', 'injectionAngle', 'pumpTimer'] },
     { title: 'Cut off', fields: ['cutOffIn', 'cutOffOut'] },
   ],
-  start: [{ title: 'Partida', fields: ['startPulse', 'startDwell'] }],
+  start: [{ fields: ['startPulse', 'startDwell'] }],
   sensors: [
     { title: 'Sensor de rotação', fields: ['ignitionOffset', 'signalEdge'] },
     { title: 'Sensor de fase', fields: ['cylinderValue'] },
@@ -28,19 +29,14 @@ const BLOCKS: Record<FieldsGroup, BlockDef[]> = {
   ],
 }
 
-export function FieldsTab({ group }: { group: FieldsGroup }) {
-  const settings = useSettings(group)
-  if (!settings.values) return null
-
+export function FieldsSection({ group, settings }: { group: FieldsGroup; settings: Settings }) {
   return (
-    <SettingsTab group={group} settings={settings}>
-      <div className="grid items-start gap-4 xl:grid-cols-2">
-        {BLOCKS[group].map(block => (
-          <Block key={block.title} title={block.title}>
-            {block.fields.map(name => <SettingsField key={name} settings={settings} name={name} />)}
-          </Block>
-        ))}
-      </div>
-    </SettingsTab>
+    <div className="grid items-start gap-4 lg:grid-cols-2">
+      {BLOCKS[group].map(block => (
+        <Block key={block.title ?? group} title={block.title}>
+          {block.fields.map(name => <SettingsField key={name} settings={settings} name={name} />)}
+        </Block>
+      ))}
+    </div>
   )
 }

@@ -1,4 +1,3 @@
-import type { MotorSection } from '@/utils/motorSections'
 export interface ScatterPoint {
   rpm:     number
   map_kpa: number
@@ -52,8 +51,6 @@ export interface UIState {
   veItem:               string
   ignitionItem:         string
   boostItem:            string
-  /** Última seção aberta em "Ajustes do motor". */
-  motorSection:         MotorSection
   /** Última tela aberta dentro de Telemetria. */
   telemetryScreen:      TelemetryScreen
   columnVisibility:     Record<string, boolean>

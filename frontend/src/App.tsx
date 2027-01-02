@@ -4,11 +4,7 @@ import { UpdateDialog } from '@/components/UpdateDialog'
 import HomePage from '@/pages/HomePage'
 import MapaPage from '@/pages/MapaPage'
 import { Restored } from '@/components/guards/Restored'
-import { AccelerationTab } from '@/features/mapa/settings/AccelerationTab'
-import { RpmTab } from '@/features/mapa/settings/RpmTab'
-import { FieldsTab } from '@/features/mapa/settings/FieldsTab'
-import { MotorIndex, MotorPage } from '@/features/mapa/settings/MotorPage'
-import { MOTOR_SECTION_IDS, MOTOR_SECTIONS, type MotorSection } from '@/utils/motorSections'
+import { MotorPage } from '@/features/mapa/settings/MotorPage'
 import { LastTabRedirect } from '@/components/LastTabRedirect'
 import { CurveTab } from '@/features/mapa/settings/CurveTab'
 import { SubjectPage } from '@/features/mapa/SubjectPage'
@@ -34,15 +30,6 @@ import EcuPage from '@/pages/EcuPage'
 
 /** Elemento vazio de uma rota cujo conteúdo é desenhado fora do <Outlet/> (ver `DatalogPage`). */
 function Nothing() { return null }
-
-/** A `key` impede que o estado de uma seção passe para a outra. */
-function motorSection(group: (typeof MOTOR_SECTIONS)[MotorSection]) {
-  return (
-    <Restored key={group}>
-      {group === 'acceleration' ? <AccelerationTab /> : group === 'rpm' ? <RpmTab /> : <FieldsTab group={group} />}
-    </Restored>
-  )
-}
 
 /** O mapa em `/mapa/<assunto>` e cada curva abaixo dele; qualquer item abre, com ou sem mapa. */
 function subjectRoute(subject: 've' | 'ignition', map: React.ReactNode) {
@@ -86,17 +73,11 @@ const router = createHashRouter([
           subjectRoute('ignition', <IgnitionTab />),
           { path: 'lambda',    element: <Restored><LambdaTab /></Restored> },
           boostRoute,
-          {
-            path: 'motor',
-            element: <MotorPage />,
-            children: [
-              { index: true, element: <MotorIndex /> },
-              ...MOTOR_SECTION_IDS.map(path => ({ path, element: motorSection(MOTOR_SECTIONS[path]) })),
-            ],
-          },
-          // Endereços de quando eram abas.
-          { path: 'aceleracao', element: <Navigate to="/mapa/motor/aceleracao" replace /> },
-          { path: 'rotacao',    element: <Navigate to="/mapa/motor/rotacao" replace /> },
+          { path: 'motor',     element: <Restored><MotorPage /></Restored> },
+          // Endereços de quando os ajustes eram abas ou seções.
+          { path: 'motor/*',    element: <Navigate to="/mapa/motor" replace /> },
+          { path: 'aceleracao', element: <Navigate to="/mapa/motor" replace /> },
+          { path: 'rotacao',    element: <Navigate to="/mapa/motor" replace /> },
         ],
       },
 

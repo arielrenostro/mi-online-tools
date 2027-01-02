@@ -121,12 +121,12 @@ and Ajustes SHALL have no prerequisite.
 - **THEN** the app redirects to `#/telemetria/paineis`
 
 ### Requirement: Former settings addresses
-`/mapa/aceleracao` and `/mapa/rotacao` SHALL redirect to the section of the same name under
+`/mapa/aceleracao`, `/mapa/rotacao` and any address under `/mapa/motor` SHALL redirect to
 `/mapa/motor`.
 
 #### Scenario: Bookmark
-- **WHEN** the user opens `#/mapa/rotacao`
-- **THEN** the app shows `#/mapa/motor/rotacao`
+- **WHEN** the user opens `#/mapa/rotacao` or `#/mapa/motor/sensores`
+- **THEN** the app shows `#/mapa/motor`
 
 ### Requirement: Curve routes
 The curves SHALL be at `/mapa/ve/clt`, `/mapa/ve/iat`, `/mapa/ve/partida`, `/mapa/ve/tempo-morto`,
