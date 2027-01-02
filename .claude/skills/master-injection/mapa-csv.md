@@ -91,4 +91,10 @@ constante antes do primeiro, como mostra o gráfico). Exemplo do `206-map.csv`: 
 quando os valores foram alterados.
 
 **rpm kick <** não está no CSV: editar o campo não muda nenhuma linha, e abrir um arquivo zera o campo
-(visto pelo usuário). Salvar e reabrir um mapa **perde esse valor**. Não se sabe se ele chega à ECU.
+(visto pelo usuário). Salvar e reabrir um mapa **perde esse valor**.
+
+**rpm kick <** e **Ler no Dente** também não apareceram na comunicação (testado em 2027-01-02 com um
+simulador): com 1234 e 37 nos campos, nenhum bloco enviado por **Gravar** (Ajustes Básicos) nem por
+**Gravar tudo no módulo** trazia esses valores. Na leitura, o `rpm kick <` volta a 0 e o Ler no Dente
+não muda, mesmo com valores distintos em `#X02` pos. 12, `#X05` pos. 16 e `#X15`. Não testado: módulo
+identificado (a resposta certa ao `#D50` é desconhecida) e digitação pelo teclado.

@@ -104,6 +104,7 @@ App 100% frontend — sem backend, sem serviço, sem variáveis de ambiente de r
 | Pasta | Stack | Docs |
 |-------|-------|------|
 | `frontend/` | React 18 + TypeScript + Vite + Tailwind + Zustand | [frontend/CLAUDE.md](frontend/CLAUDE.md) |
+| `tools/ecu-simulator/` | PowerShell (Windows): faz o papel da ECU para o software oficial | [README](tools/ecu-simulator/README.md) |
 
 ```bash
 # Frontend (5173)

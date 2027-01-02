@@ -14,7 +14,8 @@ reimplementa parte dele por engenharia reversa, então ele é a referência de c
 
 ## Regras de segurança
 
-- Sem ECU presente, trabalhe **desconectado**, sobre um CSV.
+- Sem ECU presente, trabalhe **desconectado**, sobre um CSV, ou conectado ao simulador (ver "Conectar
+  sem ECU").
 - Com algo conectado, **Gravar**, **Gravar tudo no módulo**, **Salvar na Memória**, **Strobo -/+** e
   **Fechar/Abrir** (malha lambda) mexem na ECU. Só acione com pedido explícito do usuário.
 - A pasta que o diálogo de abrir/salvar sugere pode ser a de mapas reais do usuário. Informe sempre o
@@ -143,6 +144,25 @@ Nos mapas principais há curvas 2D (× RPM, × MAP) com "3D > Simples", "Simples
 ## Conectar sem ECU
 
 Não há ECU para teste. A alternativa é um par de portas COM virtuais: um simulador responde numa
-ponta e o software conecta na outra. Ainda não montado: o usuário não tem ferramenta de porta COM
-virtual, e instalar driver precisa de autorização dele. Para o protocolo, ver `frontend/src/live/simulator/simulatorTransport.ts` e as specs
+ponta e o software conecta na outra. O com0com está instalado e o par **COM30 ↔ COM31** foi testado
+nos dois sentidos (há outros pares na máquina, criados antes: não mexa neles).
+
+**Conectar (testado):** em segundo plano, `app_type` com `mode: "replace"` e `COM30` na lista "Porta
+COM", depois **Conectar**. O programa envia só `#D50\n` e já mostra "Conectado!!" sem resposta
+nenhuma, então o aviso não prova que há ECU. **Descon.** não envia nada.
+
+**Ler e Gravar (testado, com um script respondendo na COM31):** "Ler tudo do módulo" envia `#D00`,
+`#D50` e os pedidos de todos os blocos (`#I…`, `#F…`, `#A…`, `#T…`, `#X…`, `#C…`, `#G…`, `#V…`) sem
+esperar cada resposta. **Gravar** em Ajustes Básicos envia `#X01`, `#X02`, `#X05` e `#X15` direto, sem
+avisar nada. A resposta ao `#D50` que preenche Modelo/Versão não foi descoberta (o usuário dispensou).
+
+**Resposta de leitura:** o programa só aplica o bloco na tela se a linha terminar em `;\r\n`
+(ex.: `#X05;…;0;\r\n`). Só com `\n` ele ignora em silêncio.
+
+**Ao terminar uma sessão de simulação, apague os logs da comunicação** (pedido do usuário).
+
+**Simulador:** quem responde pela ECU é `tools/ecu-simulator/simulador.ps1` (uso no README da pasta).
+Do WSL, rode em segundo plano:
+`powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w tools/ecu-simulator/simulador.ps1)"`
+Para o protocolo, ver `frontend/src/live/simulator/simulatorTransport.ts` e as specs
 `live-telemetry` e `ecu-map-read`.
