@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 import { ConnectionHelp } from '@/features/live/ConnectionHelp'
-import { CopyFromEcuCard } from '@/features/live/CopyFromEcuCard'
 import { DeviceSearch } from '@/features/live/DeviceSearch'
 import { EnginePhaseRow } from '@/features/live/EnginePhaseRow'
+import { LambdaLoopRow } from '@/features/live/LambdaLoopRow'
 import { PairingPanel } from '@/features/live/PairingPanel'
 import { SimulatorCard } from '@/features/live/SimulatorCard'
 import { StateCard } from '@/features/live/StateCard'
@@ -31,8 +31,13 @@ export default function EcuPage() {
         <PairingPanel key={`${request.kind}-${request.address}-${request.code ?? ''}`}
                       request={request} reply={view.pairing.reply} />
       )}
-      {view.phase && <EnginePhaseRow />}
-      <CopyFromEcuCard />
+      {view.phase && (
+        <section aria-label="Ajustes na ECU" className="flex flex-col divide-y divide-surface-line rounded-card border border-surface-line bg-surface-elevated px-4">
+          <h2 className="py-3 text-xs font-medium text-gray-400">Ajustes na ECU</h2>
+          <div className="py-3"><EnginePhaseRow /></div>
+          <div className="py-3"><LambdaLoopRow /></div>
+        </section>
+      )}
       {view.help && <ConnectionHelp />}
 
       {/* No fim da tela: não disputa espaço com a conexão real. */}

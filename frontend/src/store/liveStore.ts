@@ -23,6 +23,8 @@ interface LiveState extends BridgeSnapshot {
   cancelled: boolean
   wakeLockSupported: boolean
   pairReply: PairReply | null
+  /** Um comando de malha lambda espera a vez ou o eco. */
+  lambdaSending: boolean
 }
 interface LiveActions {
   /** Entrada na tela ECU ou nos Painéis: só elas abrem a conexão sozinhas. */
@@ -45,6 +47,8 @@ interface LiveActions {
   writeMap(request: WriteRequest, onProgress: Progress): Promise<WriteResult>
   saveMemory(): Promise<boolean>
   invertPhase(target: EnginePhase): void
+  /** `false` sem o eco da ECU. O app não guarda o estado da malha. */
+  setLambdaLoop(open: boolean): Promise<boolean>
 }
 
 export const SIMULATOR_KEY = 'miot:simulator'
@@ -146,6 +150,7 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
     simulating: false,
     cancelled: false,
     pairReply: null,
+    lambdaSending: false,
     wakeLockSupported: wakeLock.supported,
 
     enter() {
@@ -208,6 +213,14 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
     writeMap: (request, onProgress) => master.exchange(ask => writeMap(ask, request, onProgress)),
     saveMemory: () => master.exchange(saveMemory),
     invertPhase:  (target) => master.invertPhase(target),
+    async setLambdaLoop(open) {
+      set({ lambdaSending: true })
+      try {
+        return await master.exchange(async ask => await ask(open ? '#D06' : '#D05') !== null)
+      } finally {
+        set({ lambdaSending: false })
+      }
+    },
   }
 })
 

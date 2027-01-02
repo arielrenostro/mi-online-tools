@@ -265,14 +265,14 @@ show the progress once, in the state card, with one way out, without blocking na
 
 ### Requirement: ECU screen content
 The ECU screen SHALL show a state card first and then only what belongs to the current step: device
-search, pairing, engine phase and connection help. An action that does not apply to the current state
+search, pairing, ECU adjustments and connection help. An action that does not apply to the current state
 SHALL be hidden rather than disabled. Disconnect and forget SHALL be inside the state card, and the
 simulator card SHALL be at the end of the screen.
 
 #### Scenario: Connected
 - **WHEN** the Master is connected
 - **THEN** the state card holds the connection details, "Desconectar" and "Esquecer", then comes
-  "Fase", and last the simulator card when the simulator is active
+  "Ajustes na ECU", with "Fase" and "Malha lambda", and last the simulator card when the simulator is active
 
 #### Scenario: Disconnected from the bridge
 - **WHEN** the app is off or trying to reach the bridge and the simulator is not active

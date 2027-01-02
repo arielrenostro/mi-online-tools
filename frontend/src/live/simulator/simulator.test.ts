@@ -198,3 +198,19 @@ describe('velocidades por marcha no simulador', () => {
     expect(send('#G02')).toBe(changed)
   })
 })
+
+describe('malha lambda no simulador', () => {
+  beforeEach(() => { vi.useFakeTimers() })
+  afterEach(() => { vi.useRealTimers() })
+
+  it.each(['#D05', '#D06'])('ecoa %s', (command) => {
+    const client = createBridgeClient(simulatorTransport(logToCycles(row('1')), { connected: true }))
+    let received = ''
+    client.onData(d => { received += new TextDecoder().decode(d) })
+    client.start()
+    vi.advanceTimersByTime(100)
+    client.send(new TextEncoder().encode(`${command}\n`))
+    vi.advanceTimersByTime(10)
+    expect(received).toBe(`${command}\n`)
+  })
+})

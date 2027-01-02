@@ -167,6 +167,25 @@ describe('liveStore', () => {
     expect(t().engine.value).toBeNull()
   })
 
+  it.each([[true, '#D06'], [false, '#D05']])('malha (abrir: %s) envia %s e o eco é o resultado', async (open, command) => {
+    await connectSimulator()
+    const sent = vi.spyOn(TextEncoder.prototype, 'encode')
+    const done = s().setLambdaLoop(open)
+    expect(s().lambdaSending).toBe(true)
+    await vi.advanceTimersByTimeAsync(500)
+    expect(await done).toBe(true)
+    expect(s().lambdaSending).toBe(false)
+    const lines = sent.mock.calls.map(c => c[0])
+    expect(lines).toContain(`${command}\n`)
+    expect(lines).not.toContain('#D04\n')
+    sent.mockRestore()
+  })
+
+  it('malha sem a Master transmitindo é recusada e não fica "enviando"', async () => {
+    await expect(s().setLambdaLoop(true)).rejects.toThrow()
+    expect(s().lambdaSending).toBe(false)
+  })
+
   it('ao esquecer a Master, limpa os valores e a fonte dos widgets', async () => {
     await connectSimulator()
     s().forget()

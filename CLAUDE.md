@@ -65,7 +65,7 @@ dependências e tipos TypeScript não são duplicados como spec — são derivá
 | `heatmap-editing` | Contrato compartilhado de edição de tabela N×M (seleção, atalhos, undo/redo) |
 | `mapa-arquivo` | Aba Geral do Mapa (rota `/mapa/arquivo`): importar, copiar tudo, gravar tudo, exportar, remover e informações (livre de guard) |
 | `mapa-layout` | Anatomia comum das abas de Mapa: barra única, onde fica a referência, tela estreita |
-| `map-reference` | Referências ECU e arquivo, separadas da edição; seletor de origem, "Copiar referência", "Copiar tudo" na tela ECU |
+| `map-reference` | Referências ECU e arquivo, separadas da edição; seletor de origem, "Copiar referência" |
 | `ecu-map-write` | Gravar a edição na RAM da ECU (com eco) e, à parte, salvar na memória (`#D04`) |
 | `mapa-ve` | Aba VE: edição manual, referência, seção de correção (sempre presente, com estado vazio explicativo) |
 | `mapa-ve-correction` | Atribuição bilinear + estatísticas por célula, heatmaps de correção (Direta/Ponderado/Amostras), proveniência e aplicação no mapa VE |
@@ -85,7 +85,8 @@ dependências e tipos TypeScript não são duplicados como spec — são derivá
 | `live-dashboard-editing` | Lista de painéis (criar, renomear, reordenar, apagar) e editor (widgets, grade, salvar/descartar) |
 | `live-recording` | Gravação do datalog ao vivo: controles, automático, continuidade, formato do CSV |
 | `ecu-map-read` | Ler da ECU (por tela e tudo) para a referência ECU, sem tocar na edição; simulador |
-| `live-phase` | Tela ECU: leitura e inversão da fase do motor (única escrita na ECU, sem gravar na memória) |
+| `live-phase` | Tela ECU: leitura e inversão da fase do motor (sem gravar na memória) |
+| `live-lambda-loop` | Tela ECU: abrir (com confirmação) e fechar a malha lambda; o eco é o resultado, sem guardar estado |
 | `live-alarms` | Alarmes: condições, duração, silêncio, cartões sobre qualquer tela, som, tela Alarmes (Telemetria) |
 | `pwa` | App instalável (manifest), service worker offline, aviso de versão nova, cache dos arquivos de update |
 

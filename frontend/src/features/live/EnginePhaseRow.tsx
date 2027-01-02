@@ -19,8 +19,8 @@ export function EnginePhaseRow() {
   if (asked !== null && target !== asked) setAsked(null)
 
   return (
-    <section aria-label="Fase" className="rounded-card border border-surface-line bg-surface-elevated p-4">
-      <h2 className="text-xs font-medium text-gray-400">Fase</h2>
+    <section aria-label="Fase">
+      <h3 className="text-sm text-gray-400">Fase</h3>
       <p className="my-1 text-sm text-gray-400">
         Fase do motor: <span className="text-base font-semibold text-gray-50">{label}</span>
       </p>

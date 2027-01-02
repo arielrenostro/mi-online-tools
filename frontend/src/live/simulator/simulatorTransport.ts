@@ -18,7 +18,7 @@ export const SIM_DEVICES: BridgeDevice[] = [
 ]
 
 /**
- * Faz o papel do ESP32 (ADR 0001) e, pelos quadros binários, o da Master (`#D50`, `#D01`, `#D00`, `#X02`, os ajustes `#X01`/`#X05`/`#G02`, a leitura e a gravação do mapa e `#D04`).
+ * Faz o papel do ESP32 (ADR 0001) e, pelos quadros binários, o da Master (`#D50`, `#D01`, `#D00`, `#X02`, os ajustes `#X01`/`#X05`/`#G02`, a leitura e a gravação do mapa, `#D04` e a malha lambda `#D05`/`#D06`).
  * O pareamento vale enquanto esta fábrica existir, como o vínculo salvo na placa.
  * `connected` pula busca e pareamento: já nasce ligado à Master simulada.
  */
@@ -121,7 +121,7 @@ export function simulatorTransport(
       else if (line === '#D00') stopStream()
       else if (map.has(line)) bytes(`${map.get(line)}\n`)
       else if (map.has(line.split(';')[0])) { map.set(line.split(';')[0], line); bytes(`${line}\n`) } // a ECU ecoa a escrita
-      else if (line === '#D04') bytes(`${line}\n`)
+      else if (line === '#D04' || line === '#D05' || line === '#D06') bytes(`${line}\n`) // comandos sem valores: eco
       else if (line === '#X02') bytes(`${parameters}\n`)
       else if (line.startsWith('#X02;')) { parameters = line; bytes(`${parameters}\n`) } // a ECU ecoa a escrita
     }

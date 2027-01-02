@@ -4,6 +4,8 @@ import { useEcuWriteStore } from './ecuWriteStore'
 import { useToastStore, type Toast } from './toastStore'
 import { useLiveStore } from './liveStore'
 import { useMapStore } from './mapStore'
+import { TABLE_IDS } from '@/utils/mapImport'
+import { GROUP_IDS } from '@/utils/mapSettings'
 import { SIM_MASTER, SIM_PIN, SIM_STEP_MS } from '@/live/simulator/simulatorTransport'
 
 vi.mock('@/persistence/mapPersistence', () => ({
@@ -50,15 +52,7 @@ describe('ler da ECU no simulador', () => {
     expect(useMapStore.getState().editableMap).toBeNull()
   })
 
-  it('copiar tudo: lê e substitui a edição', async () => {
-    await connect()
-    await run(() => useEcuReadStore.getState().readAndCopy())
-    const s = useMapStore.getState()
-    expect([s.editableMap, s.editableIgnitionMap, s.editableLambdaMap].map(m => m?.length)).toEqual([16, 16, 16])
-    expect(toasts('info').join()).toContain('copiado')
-  })
-
-  it('copiar tudo com leitura incompleta não muda a edição', async () => {
+  it('leitura incompleta avisa e não mexe na edição', async () => {
     await connect()
     const readMap = useLiveStore.getState().readMap
     useLiveStore.setState({
@@ -69,18 +63,19 @@ describe('ler da ECU no simulador', () => {
       },
     })
     try {
-      await run(() => useEcuReadStore.getState().readAndCopy())
+      await run(() => useEcuReadStore.getState().read(TABLE_IDS))
     } finally {
       useLiveStore.setState({ readMap })
     }
     expect(useMapStore.getState().editableMap).toBeNull()
     expect(useMapStore.getState().ecuMap?.cells).toHaveLength(16)
-    expect(toasts('error').join()).toContain('A edição não mudou')
+    expect(toasts('error').join()).toContain('Ignição')
   })
 
   it('grava, salva na memória e lê de volta os mesmos valores', async () => {
     await connect()
-    await run(() => useEcuReadStore.getState().readAndCopy())
+    await run(() => useEcuReadStore.getState().read(TABLE_IDS, GROUP_IDS))
+    await useMapStore.getState().copyToEdit('ecu', TABLE_IDS, GROUP_IDS)
     useMapStore.getState().updateCell(0, 0, 999)
     await run(() => useEcuWriteStore.getState().write(['ve']))
     expect(toasts('error')).toEqual([])
