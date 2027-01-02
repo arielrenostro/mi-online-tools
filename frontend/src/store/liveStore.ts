@@ -11,6 +11,7 @@ import type { ParsedMapFile, TableId } from '@/types/map'
 import { BRIDGE_URL, type PairRequestEvent } from '@/live/protocol'
 import { webSocketTransport, type TransportFactory } from '@/live/transport'
 import { createScreenWakeLock } from '@/live/wakeLock'
+import { lsClear, lsGet, lsSet } from '@/persistence/localStorage'
 import { useRecordingStore } from '@/store/recordingStore'
 import { useTelemetryStore } from '@/store/telemetryStore'
 
@@ -26,7 +27,10 @@ interface LiveActions {
   enter(): void
   start(): void
   cancel(): void
-  startSimulator(): Promise<void>
+  /** `connected` pula busca e pareamento. */
+  startSimulator(options?: { connected?: boolean }): Promise<void>
+  /** Na carga do app: religa, já conectado, o simulador que ficou habilitado. */
+  restoreSimulator(): Promise<void>
   stopSimulator(): void
   scan(): void
   connect(address: string): void
@@ -39,6 +43,9 @@ interface LiveActions {
   saveMemory(): Promise<boolean>
   invertPhase(target: EnginePhase): void
 }
+
+export const SIMULATOR_KEY = 'miot:simulator'
+const simulatorEnabled = () => lsGet<{ enabled?: unknown }>(SIMULATOR_KEY)?.enabled === true
 
 const wakeLock = createScreenWakeLock(
   typeof navigator === 'undefined' ? {} : navigator,
@@ -70,6 +77,11 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
   let connected = false
   /** A recusa foi do usuário: o `pairing_rejected` que volta não é um erro a mostrar. */
   let refused = false
+  /** Descarta um simulador que ainda carregava quando veio outro pedido. */
+  let simulatorRequest = 0
+
+  /** Habilitado e ainda carregando: a ponte real não pode abrir nesse intervalo. */
+  const awaitingSimulator = () => !get().simulating && simulatorEnabled()
 
   const requestKey = (r: PairRequestEvent | null) => r && `${r.kind}-${r.address}-${r.code ?? ''}`
 
@@ -134,9 +146,10 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
     wakeLockSupported: wakeLock.supported,
 
     enter() {
-      if (get().link === 'off' && !get().cancelled) client.start()
+      if (get().link === 'off' && !get().cancelled && !awaitingSimulator()) client.start()
     },
     start() {
+      if (awaitingSimulator()) return
       useRecordingStore.getState().allowAuto()
       set({ cancelled: false })
       client.start()
@@ -146,15 +159,30 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
       set({ cancelled: true })
       client.cancel()
     },
-    async startSimulator() {
-      // Carregado só quando pedido: o log de demonstração pesa no pacote (entra no precache).
-      const { simulatorTransport } = await import('@/live/simulator/simulatorTransport')
-      use(simulatorTransport(), true)
+    async startSimulator({ connected = false } = {}) {
+      const request = ++simulatorRequest
+      lsSet(SIMULATOR_KEY, { enabled: true })
+      let simulator
+      try {
+        // Carregado só quando pedido: o log de demonstração pesa no pacote (entra no precache).
+        simulator = await import('@/live/simulator/simulatorTransport')
+      } catch {
+        // Sem o módulo, a preferência deixaria a conexão real bloqueada.
+        if (request === simulatorRequest) lsClear(SIMULATOR_KEY)
+        return
+      }
+      if (request !== simulatorRequest) return
+      use(simulator.simulatorTransport(undefined, { connected }), true)
       set({ cancelled: false })
       client.start()
     },
+    async restoreSimulator() {
+      if (!get().simulating && simulatorEnabled()) await get().startSimulator({ connected: true })
+    },
     // Sem tentar a ponte real: quem sai do simulador fica desconectado até pedir (ou entrar de novo numa tela).
     stopSimulator() {
+      simulatorRequest++
+      lsClear(SIMULATOR_KEY)
       switchToBridge()
       set({ cancelled: false })
     },

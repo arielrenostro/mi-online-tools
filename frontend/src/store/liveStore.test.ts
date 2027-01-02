@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useLiveStore } from './liveStore'
+import { SIMULATOR_KEY, useLiveStore } from './liveStore'
 import { PING_INTERVAL_MS } from '@/live/bridgeClient'
 import { useTelemetryStore } from './telemetryStore'
 import { useRecordingStore } from './recordingStore'
@@ -15,7 +15,15 @@ class FakeSocket {
   close() {}
 }
 
+const storage = new Map<string, string>()
+
 beforeEach(() => {
+  storage.clear()
+  vi.stubGlobal('localStorage', {
+    getItem:    (k: string) => storage.get(k) ?? null,
+    setItem:    (k: string, v: string) => { storage.set(k, v) },
+    removeItem: (k: string) => { storage.delete(k) },
+  })
   vi.useFakeTimers()
   vi.stubGlobal('WebSocket', FakeSocket)
   sockets.length = 0
@@ -172,5 +180,74 @@ describe('liveStore', () => {
     s().cancel()
     expect(liveFeed.values()).toBeNull()
     expect(t().values).not.toBeNull()
+  })
+})
+
+describe('simulador habilitado', () => {
+  /** Um store novo sobre o mesmo armazenamento, como ao reabrir o app. */
+  async function reopen() {
+    useLiveStore.getState().cancel()
+    sockets.length = 0
+    vi.resetModules()
+    return {
+      live:      (await import('./liveStore')).useLiveStore,
+      telemetry: (await import('./telemetryStore')).useTelemetryStore,
+    }
+  }
+
+  async function expectConnected({ live, telemetry }: Awaited<ReturnType<typeof reopen>>) {
+    await vi.advanceTimersByTimeAsync(SIM_STEP_MS * 3)
+    expect(live.getState()).toMatchObject({ simulating: true, link: 'open' })
+    expect(live.getState().bridge?.state).toBe('connected')
+    expect(telemetry.getState().phase).toBe('streaming')
+    live.getState().cancel()
+  }
+
+  it('pulando para conectado, o handshake chega à transmissão sem outra ação', async () => {
+    await s().startSimulator({ connected: true })
+    await expectConnected({ live: useLiveStore, telemetry: useTelemetryStore })
+  })
+
+  it.each([false, true])('volta conectado ao reabrir (connected: %s)', async (connected) => {
+    await s().startSimulator({ connected })
+    const app = await reopen()
+    await app.live.getState().restoreSimulator()
+    await expectConnected(app)
+    expect(sockets).toEqual([])
+  })
+
+  it('não volta depois de sair', async () => {
+    await s().startSimulator()
+    s().stopSimulator()
+    const app = await reopen()
+    await app.live.getState().restoreSimulator()
+    expect(app.live.getState()).toMatchObject({ simulating: false, link: 'off' })
+  })
+
+  it.each(['lixo', '{"enabled":"sim"}', 'null'])('ignora o valor salvo inválido %s', async (value) => {
+    storage.set(SIMULATOR_KEY, value)
+    const app = await reopen()
+    await app.live.getState().restoreSimulator()
+    expect(app.live.getState().simulating).toBe(false)
+  })
+
+  it('entrar na tela ou pedir conexão antes de restaurar não abre a ponte real', async () => {
+    storage.set(SIMULATOR_KEY, '{"enabled":true}')
+    const app = await reopen()
+    app.live.getState().enter()
+    const restoring = app.live.getState().restoreSimulator()
+    app.live.getState().enter()
+    app.live.getState().start()
+    await restoring
+    expect(sockets).toEqual([])
+    await expectConnected(app)
+  })
+
+  it('sair enquanto o simulador carrega não o liga', async () => {
+    const starting = s().startSimulator()
+    s().stopSimulator()
+    await starting
+    expect(s().simulating).toBe(false)
+    expect(storage.has(SIMULATOR_KEY)).toBe(false)
   })
 })

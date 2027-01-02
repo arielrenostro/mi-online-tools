@@ -20,11 +20,15 @@ export const SIM_DEVICES: BridgeDevice[] = [
 /**
  * Faz o papel do ESP32 (ADR 0001) e, pelos quadros binários, o da Master (`#D50`, `#D01`, `#D00`, `#X02`, a leitura e a gravação do mapa e `#D04`).
  * O pareamento vale enquanto esta fábrica existir, como o vínculo salvo na placa.
+ * `connected` pula busca e pareamento: já nasce ligado à Master simulada.
  */
-export function simulatorTransport(cycles: SimCycle[] = logToCycles(demoLog)): TransportFactory {
-  let state: BridgeStateName = 'idle'
-  let device: BridgeDevice | undefined
-  let paired = false
+export function simulatorTransport(
+  cycles: SimCycle[] = logToCycles(demoLog),
+  { connected = false }: { connected?: boolean } = {},
+): TransportFactory {
+  let state: BridgeStateName = connected ? 'connected' : 'idle'
+  let device: BridgeDevice | undefined = connected ? SIM_MASTER : undefined
+  let paired = connected
   let parameters = SIM_X02
   /** A RAM simulada: o mapa de exemplo, com o que for gravado. */
   const map = new Map(SIM_MAP)

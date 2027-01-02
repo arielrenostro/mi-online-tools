@@ -40,6 +40,29 @@ describe('simulador', () => {
     return { client, run, send, received: () => received }
   }
 
+  it('pulando para conectado, dispensa busca e PIN e só volta a pedi-lo depois de "Esquecer"', () => {
+    const client = createBridgeClient(simulatorTransport(logToCycles(row('1')), { connected: true }))
+    const run = (ms: number) => vi.advanceTimersByTime(ms)
+    const state = () => client.getSnapshot().bridge?.state
+    client.start()
+    run(100)
+    expect(client.getSnapshot().bridge).toMatchObject({ state: 'connected', device: SIM_MASTER })
+
+    client.disconnect()
+    run(10)
+    expect(state()).toBe('idle')
+    client.connect(SIM_MASTER.address)
+    run(SIM_STEP_MS * 2)
+    expect(state()).toBe('connected')
+
+    client.forget()
+    run(10)
+    client.connect(SIM_MASTER.address)
+    run(SIM_STEP_MS * 2)
+    expect(state()).toBe('pairing')
+    client.cancel()
+  })
+
   it('vai da busca até os bytes da Master chegarem', () => {
     const { client, run, send, received } = setup()
     client.scan()

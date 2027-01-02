@@ -20,8 +20,8 @@ export async function restoreSession(): Promise<void> {
     restoreTime(),
     restoreConstants(),
     restoreSignalRanges(),
-    restoreDashboards(),
-    restoreAlarms(),
+    // O simulador vem depois: os primeiros quadros já encontram os painéis e alarmes do usuário.
+    Promise.allSettled([restoreDashboards(), restoreAlarms()]).then(() => restoreSimulator()),
     restoreCorrectionSettings(),
     restoreDyno(),
     restoreXY(),
@@ -164,6 +164,12 @@ async function restoreDyno(): Promise<void> {
   const { useDynoStore } = await import('@/store/dynoStore')
   const saved = lsGet<unknown>('miot:dyno')
   if (saved) useDynoStore.getState().hydrate(saved)
+}
+
+async function restoreSimulator(): Promise<void> {
+  const { useLiveStore } = await import('@/store/liveStore')
+  // Sem esperar: carregar o log de demonstração não segura o resto da restauração.
+  void useLiveStore.getState().restoreSimulator()
 }
 
 /** Fecha as gravações que o app não chegou a fechar e carrega a lista (sem ler as linhas). */
