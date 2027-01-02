@@ -1,0 +1,94 @@
+# Blocos do CSV de mapa ↔ telas
+
+Cada linha é `#CÓDIGO;v1;v2;…;v16`.
+
+**Nível de certeza:** "valores" = os números do `206-map.csv` batem com o que a tela mostrou.
+"hipótese" = batem só em parte. "Confirmado por edição" = passou pelo método editar → salvar →
+comparar (ver [SKILL.md](SKILL.md)); por enquanto, Aceleração rápida e Controle de Rotação. Ao confirmar outro campo,
+troque o nível.
+
+Convenções: tabelas `01`–`16` vêm do **menor** MAP (20 kPa) para o maior; temperaturas em Kelvin
+(253 = -20 °C); lambda ×1000; tensão da bateria ×10; VE em ‰.
+
+## Mapas
+
+| Código | Tela | Certeza |
+|---|---|---|
+| `#I01`–`#I16` | Ignição, mapa principal | valores |
+| `#I20`, `#I21` | Eixos RPM e MAP | valores |
+| `#I30`, `#I31` | Avanço × CLT e × IAT (8 valores + 8 temperaturas) | valores |
+| `#I40` | Dwell × bateria (8 µs + 8 tensões) | valores |
+| `#F01`–`#F16` | Combustível, mapa principal (VE) | valores |
+| `#F30`, `#F31`, `#F32` | Correção × CLT, × IAT, partida × CLT | valores |
+| `#F40` | Tempo morto × bateria | valores |
+| `#A01`–`#A16` | Lambda alvo | valores |
+| `#V01`–`#V16` | Mapa Comando | valores |
+
+"Correções Aut." não é gravada no CSV.
+
+## Ajustes
+
+| Código | Conteúdo | Certeza |
+|---|---|---|
+| `#A20` | Sonda lambda: 8 lambdas + 8 tensões (mV) | valores |
+| `#A21` | 8 + 8 valores, tela não identificada | — |
+| `#A30` | Malha fechada e lambda × TPS | valores |
+| `#T01` | TPS e marcha lenta | valores |
+| `#T02` | Acelerador eletrônico | valores |
+| `#T03` | Resposta do pedal: 8 do modo 1 + 8 do modo 2 | valores |
+| `#T04` | Lenta por ponto | valores |
+| `#T10` | não identificado | — |
+| `#X01` | Lenta × CLT: pos. 1–8 RPM (1:1), pos. 9–16 CLT (arquivo = °C + 273) | confirmado por edição |
+| `#X02` | Ajustes básicos, abaixo | valores |
+| `#X03`, `#X04` | RAW de IAT e de CLT | valores |
+| `#X05` | Sensores MAP e boost (pos. 1–8), aceleração rápida (pos. 9–15), abaixo | pos. 1–8 por valores |
+| `#X06` | Ar-condicionado (pressão, ventoinhas) | hipótese |
+| `#X07` | Janela do knock (6553) | hipótese |
+| `#X08`, `#X09` | Pressão por rotação, normal e overboost | hipótese (ambas 9999) |
+| `#X10` | Controle de boost | hipótese |
+| `#X11` | Consumo, partida a frio, launch control | hipótese |
+| `#X12` | Flat shift, roll start | hipótese |
+| `#X13` | Comando on/off e coletor variável | hipótese |
+| `#X15` | não identificado (zeros) | — |
+| `#C01`, `#C02` | Mensagens CAN 1 e 2 | valores |
+| `#G01` | não identificado | — |
+| `#G02` | Velocidade por marcha e overboost | hipótese |
+| `#G03`–`#G08` | Pressão alvo por rotação, N+1ª até 6ª | hipótese (linhas quase iguais) |
+| `#V20` | Comando continuamente variável (PWM, ganhos) | valores |
+
+### `#X02`, por posição
+
+Arquivo: `940;670;6;0;117;8000;6100;6300;5;2000;1750;0;1960;2;100;2`
+
+| Pos. | Campo | Escala |
+|---|---|---|
+| 1, 2 | Pulso base, pulso de partida | tela em µs = arquivo × 10 |
+| 3, 4 | Ângulo de injeção, timer da bomba | 1:1 |
+| 5, 6 | Offset de ignição, dwell adicional | 1:1 |
+| 7, 8, 9 | Shift Light, RPM Máximo, Hister. Max. RPM (confirmado por edição) | 1:1 |
+| 10, 11 | Cut off in, cut off out | 1:1 |
+| 13 | Divisor de velocidade | 1:1 |
+
+### Aceleração rápida (confirmado por edição)
+
+Testado em 2027-01-01 alterando os campos na tela, salvando e comparando com a base.
+
+| Linha, pos. | Campo | Tela → arquivo | Teste |
+|---|---|---|---|
+| `#X05`, 9 | dTPS Const. | 1:1 | 140→141 |
+| `#X05`, 10 | dTPS Gatilho | 1:1 | 4→11 |
+| `#X05`, 11 e 12 | Rápida × RPM: início e fim da rampa | 1:1 | 1500→1600, 5000→5100 |
+| `#X05`, 13 e 14 | Rápida × ângulo TPS: início e fim da rampa | × 10 | 5→6 (60), 40→41 (410) |
+| `#X05`, 15 | dTPS Adic. Max. (µs) | ÷ 20, truncado | 2000→2030 (101) →2040 (102) |
+| `#X02`, 14 | Nº Pulsos por Ciclo | 1:1 | 2→4 |
+| `#X02`, 15 | dTPS Kick (%) | × 10 | 10→13 (130) |
+| `#X02`, 16 | Nº Pulsos Kick | 1:1 | 2→3 |
+
+**Rápida × RPM** e **Rápida × Ângulo TPS** são rampas: o primeiro campo é o ponto em que o
+enriquecimento vale 100%, o segundo é o ponto em que vale 0%, com queda linear entre os dois (100%
+constante antes do primeiro, como mostra o gráfico). Exemplo do `206-map.csv`: 100% até 1500 RPM,
+0% a partir de 5000 RPM; no ângulo de TPS, 5 e 40. O desenho do gráfico é esquemático: não mudou
+quando os valores foram alterados.
+
+**rpm kick <** não está no CSV: editar o campo não muda nenhuma linha, e abrir um arquivo zera o campo
+(visto pelo usuário). Salvar e reabrir um mapa **perde esse valor**. Não se sabe se ele chega à ECU.
