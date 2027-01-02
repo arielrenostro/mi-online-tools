@@ -9,7 +9,7 @@ sections.
 
 ### Requirement: Ajustes do motor tab
 Mapa SHALL have an "Ajustes do motor" tab, after Lambda, with the sections Injeção, Partida,
-Ac. Rápida, Rotação, Sensores and Outros, in that order, each at its own address under `/mapa/motor`.
+Ac. Rápida, Rotação, Sensores and Câmbio, in that order, each at its own address under `/mapa/motor`.
 Opening the tab SHALL show the section last used, or Injeção.
 
 #### Scenario: Coming back
@@ -49,14 +49,17 @@ in a block "Injeção", and "Cut off in" and "Cut off out" (RPM) in a block "Cut
 - **WHEN** the sample map is being edited
 - **THEN** Injeção shows 9400, 6, 0, 2000 and 1750, and Partida shows 6700 and 8000
 
-### Requirement: Sensores and Outros sections
+### Requirement: Sensores and Câmbio sections
 Sensores SHALL show "Offset de ignição" (°) and "Borda do sinal" in a block "Sensor de rotação", and
 "Valor cilindro 1" in a block "Sensor de fase". Borda do sinal SHALL be a choice between "Negativo"
-and "Positivo", and Valor cilindro 1 among those and "Semi Sequencial". Outros SHALL show "Divisor de velocidade".
+and "Positivo", and Valor cilindro 1 among those and "Semi Sequencial". Câmbio SHALL show "Divisor de
+velocidade" and, in a block "Vel @ 3000 RPM", the fields "1ª marcha" to "6ª marcha" (km/h), in that
+order.
 
 #### Scenario: Sample map
 - **WHEN** the sample map is being edited
-- **THEN** Sensores shows 117, Negativo and Negativo, and Outros shows 1960
+- **THEN** Sensores shows 117, Negativo and Negativo, and Câmbio shows 1960 and, from 1ª to 6ª, 20,
+  39, 57, 75, 95 and 0
 
 ### Requirement: Step buttons
 Every numeric field of "Ajustes do motor" outside a table cell SHALL have − and + buttons. The step

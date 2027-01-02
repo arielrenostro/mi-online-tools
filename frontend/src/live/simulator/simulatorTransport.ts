@@ -18,7 +18,7 @@ export const SIM_DEVICES: BridgeDevice[] = [
 ]
 
 /**
- * Faz o papel do ESP32 (ADR 0001) e, pelos quadros binários, o da Master (`#D50`, `#D01`, `#D00`, `#X02`, os ajustes `#X01`/`#X05`, a leitura e a gravação do mapa e `#D04`).
+ * Faz o papel do ESP32 (ADR 0001) e, pelos quadros binários, o da Master (`#D50`, `#D01`, `#D00`, `#X02`, os ajustes `#X01`/`#X05`/`#G02`, a leitura e a gravação do mapa e `#D04`).
  * O pareamento vale enquanto esta fábrica existir, como o vínculo salvo na placa.
  * `connected` pula busca e pareamento: já nasce ligado à Master simulada.
  */

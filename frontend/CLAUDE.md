@@ -40,7 +40,7 @@ para o conteúdo completo. Veja também o índice geral no `CLAUDE.md` da raiz.
 | `mapa-ignition` | Aba Ignição: edição manual e gráfico |
 | `mapa-lambda` | Aba Lambda: edição manual em λ e gráfico |
 | `map-settings` | Ajustes soltos do mapa (linhas `#X`): campos e posições, referências e edição, validação |
-| `mapa-motor` | Aba Ajustes do motor: lista de seções; Injeção, Partida, Sensores e Outros |
+| `mapa-motor` | Aba Ajustes do motor: lista de seções; Injeção, Partida, Sensores e Câmbio |
 | `mapa-compensacoes` | Menu de itens de Combustível e Ignição e as sete curvas de compensação |
 | `mapa-aceleracao` | Seção Ac. Rápida: rampas, enriquecimento e kick |
 | `mapa-rotacao` | Seção Rotação: shift light, RPM máximo e rotação na lenta × CLT |

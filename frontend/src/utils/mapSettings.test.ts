@@ -10,7 +10,8 @@ import {
 const X02 = '#X02;940;670;6;0;117;8000;6100;6300;5;2000;1750;0;1960;2;100;2'
 const X05 = '#X05;281;3266;20;300;281;3265;20;250;140;4;1500;5000;50;400;100;0'
 const X01 = '#X01;1200;1100;1000;1000;900;850;850;820;253;273;293;313;333;353;373;393'
-const LINES = [X01, X02, X05]
+const G02 = '#G02;20;39;57;75;95;0;0;0;100;100;100;100;100;100;0;0'
+const LINES = [X01, X02, X05, G02]
 const groups = () => groupsFromLines(linesFromCsv(LINES))
 const shown = (key: string, raw: number) => toShown(FIELD[key], raw)
 
@@ -24,13 +25,24 @@ describe('ajustes do mapa', () => {
     expect([shown('idleClt0', rpm!.idleClt0), rpm!.idleRpm7, shown('idleClt7', rpm!.idleClt7)]).toEqual([-20, 820, 120])
   })
 
+  it('as velocidades por marcha são as posições 1 a 6 da #G02', () => {
+    const { other } = groups()
+    expect([1, 2, 3, 4, 5, 6].map(gear => other![`gearSpeed${gear}`])).toEqual([20, 39, 57, 75, 95, 0])
+    // Sem a `#G02`, Câmbio inteiro não existe; Partida continua.
+    const without = groupsFromLines(linesFromCsv([X02]))
+    expect([without.other, without.start !== undefined]).toEqual([undefined, true])
+    const block = linesFromCsv([G02])['#G02']
+    const next = patchLine('#G02', block, { other: { ...other!, gearSpeed1: 22 } })
+    expect(next).toEqual(block.map((v, i) => (i === 0 ? 22 : v)))
+  })
+
   it('o máximo anda de 20 em 20 us', () => {
     expect(shown('dtpsMax', toRaw(FIELD.dtpsMax, 2030))).toBe(2020)
     expect(shown('tpsEnd', toRaw(FIELD.tpsEnd, 40.5))).toBe(40.5)
   })
 
   it('um grupo só existe com as linhas inteiras', () => {
-    const found = groupsFromLines(linesFromCsv([X01, X02, X05.slice(0, -2)]))
+    const found = groupsFromLines(linesFromCsv([X01, X02, X05.slice(0, -2), G02]))
     expect(Object.keys(found)).toEqual(['fuel', 'start', 'rpm', 'other'])
   })
 

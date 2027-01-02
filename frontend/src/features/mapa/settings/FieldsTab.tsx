@@ -1,5 +1,6 @@
-/** Seções feitas só de campos soltos: Combustível, Partida, Sensores e Outros. */
+/** Seções feitas só de campos soltos: Combustível, Partida, Sensores e Câmbio. */
 import type { CurveId, SettingsGroupId } from '@/types/map'
+import { GEARS, gearSpeedKey } from '@/utils/mapSettings'
 import { SettingsField } from './SettingsField'
 import { Block, SettingsTab } from './SettingsTab'
 import { useSettings } from './useSettings'
@@ -21,7 +22,10 @@ const BLOCKS: Record<FieldsGroup, BlockDef[]> = {
     { title: 'Sensor de rotação', fields: ['ignitionOffset', 'signalEdge'] },
     { title: 'Sensor de fase', fields: ['cylinderValue'] },
   ],
-  other: [{ title: 'Velocidade', fields: ['speedDivisor'] }],
+  other: [
+    { title: 'Velocidade', fields: ['speedDivisor'] },
+    { title: 'Vel @ 3000 RPM', fields: Array.from({ length: GEARS }, (_, i) => gearSpeedKey(i + 1)) },
+  ],
 }
 
 export function FieldsTab({ group }: { group: FieldsGroup }) {

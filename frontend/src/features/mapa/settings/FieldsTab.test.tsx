@@ -6,6 +6,7 @@ import { FieldsTab, type FieldsGroup } from './FieldsTab'
 
 const LINES: Record<string, number[]> = {
   '#X02': [940, 670, 6, 0, 117, 8000, 6100, 6300, 5, 2000, 1750, 0, 1960, 2, 100, 2],
+  '#G02': [20, 39, 57, 75, 95, 0, 0, 0, 100, 100, 100, 100, 100, 100, 0, 0],
   '#X05': [281, 3266, 20, 300, 281, 3265, 20, 250, 140, 4, 1500, 5000, 50, 400, 100, 0],
 }
 let editing = true
@@ -50,8 +51,11 @@ describe('seções de campos', () => {
     expect(html.match(/Semi Sequencial/g)).toHaveLength(1)
   })
 
-  it('Outros', () => {
-    expect(values(render('other'))).toEqual(['1960'])
+  it('Câmbio', () => {
+    const html = render('other')
+    expect(values(html)).toEqual(['1960', '20', '39', '57', '75', '95', '0'])
+    expect(html).toContain('Vel @ 3000 RPM')
+    expect(html).toContain('aria-label="6ª marcha (km/h)"')
   })
 
   it('todo campo de número tem − e +', () => {

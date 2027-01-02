@@ -240,7 +240,7 @@ per-table actions.
 - **THEN** 2 axis lines and 48 table lines are sent in a single pause
 
 ### Requirement: Settings groups in the Geral tab
-"Injeção", "Partida", "Ac. Rápida", "Rotação", "Sensores" and "Outros" SHALL appear as items of
+"Injeção", "Partida", "Ac. Rápida", "Rotação", "Sensores" and "Câmbio" SHALL appear as items of
 the import selection and as rows of "O que está carregado", and "Copiar para a edição", "Ler tudo da
 ECU", "Gravar tudo na ECU" and "Remover mapa" SHALL include them.
 

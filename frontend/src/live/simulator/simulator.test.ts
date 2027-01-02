@@ -175,3 +175,26 @@ describe('compensações no simulador', () => {
     expect(send('#F30')).toBe(changed)
   })
 })
+
+describe('velocidades por marcha no simulador', () => {
+  beforeEach(() => { vi.useFakeTimers() })
+  afterEach(() => { vi.useRealTimers() })
+
+  it('responde a #G02 do mapa de exemplo, guarda e ecoa o que é escrito', () => {
+    const client = createBridgeClient(simulatorTransport(logToCycles(row('1')), { connected: true }))
+    let received = ''
+    client.onData(d => { received += new TextDecoder().decode(d) })
+    client.start()
+    vi.advanceTimersByTime(100)
+    const send = (line: string) => {
+      received = ''
+      client.send(new TextEncoder().encode(`${line}\n`))
+      vi.advanceTimersByTime(10)
+      return received.trim()
+    }
+    expect(send('#G02')).toBe('#G02;20;39;57;75;95;0;0;0;100;100;100;100;100;100;0;0')
+    const changed = send('#G02').replace('#G02;20;', '#G02;22;')
+    expect(send(changed)).toBe(changed)
+    expect(send('#G02')).toBe(changed)
+  })
+})

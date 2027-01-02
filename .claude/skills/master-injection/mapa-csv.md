@@ -68,7 +68,7 @@ Testado em 2027-01-02. Cada curva é uma linha inteira: pos. 1–8 valores, pos.
 | `#X15` | não identificado (zeros) | — |
 | `#C01`, `#C02` | Mensagens CAN 1 e 2 | valores |
 | `#G01` | não identificado | — |
-| `#G02` | Velocidade por marcha e overboost | hipótese |
+| `#G02` | Pos. 1–6: "Vel @ 3000 RPM" da 1ª à 6ª marcha, em km/h (1:1; 0 = sem a marcha); a tela "Controle Boost" mostra a 6ª no topo. Pos. 7–16 não identificadas (talvez overboost) | valores (pos. 1–6) |
 | `#G03`–`#G08` | Pressão alvo por rotação, N+1ª até 6ª | hipótese (linhas quase iguais) |
 | `#V20` | Comando continuamente variável (PWM, ganhos) | valores |
 

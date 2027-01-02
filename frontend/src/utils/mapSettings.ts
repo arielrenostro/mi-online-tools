@@ -1,4 +1,4 @@
-/** Ajustes do mapa (linhas `#X` e curvas de compensação): campos, posições, escalas e validação. Fonte única. */
+/** Ajustes do mapa (linhas `#X`, `#G02` e curvas de compensação): campos, posições, escalas e validação. Fonte única. */
 import type { CurveId, SettingsGroupId, SettingsReference, SettingsValues, TableOrigin } from '@/types/map'
 
 export const CURVE_POINTS = 8
@@ -44,12 +44,12 @@ const curveRecord = <T>(of: (def: CurveDef) => T) =>
   Object.fromEntries(CURVE_IDS.map(id => [id, of(CURVES[id])])) as Record<CurveId, T>
 
 export const GROUP_NAMES: Record<SettingsGroupId, string> = {
-  fuel: 'Injeção', start: 'Partida', acceleration: 'Ac. Rápida', rpm: 'Rotação', sensors: 'Sensores', other: 'Outros',
+  fuel: 'Injeção', start: 'Partida', acceleration: 'Ac. Rápida', rpm: 'Rotação', sensors: 'Sensores', other: 'Câmbio',
   ...curveRecord(def => def.name),
 }
 export const GROUP_LINES: Record<SettingsGroupId, string[]> = {
   fuel: ['#X02'], start: ['#X02'], acceleration: ['#X05', '#X02'], rpm: ['#X02', '#X01'],
-  sensors: ['#X02', '#X05'], other: ['#X02'],
+  sensors: ['#X02', '#X05'], other: ['#X02', '#G02'],
   ...curveRecord(def => [def.line]),
 }
 
@@ -64,7 +64,7 @@ export function groupList(groups: SettingsGroupId[]): string[] {
 
 export const IDLE_POINTS = 8
 /** Sobe quando um grupo de ajustes novo precisa ser completado nos mapas salvos (`mapMigration.ts`). */
-export const SETTINGS_VERSION = 3
+export const SETTINGS_VERSION = 4
 const LINE_VALUES = 16
 
 export interface SettingsField {
@@ -107,6 +107,9 @@ function curveFields(id: CurveId): SettingsField[] {
 
 const idle = Array.from({ length: IDLE_POINTS }, (_, i) => i)
 
+export const GEARS = 6
+export const gearSpeedKey = (gear: number) => `gearSpeed${gear}`
+
 export const idleRpmKey = (i: number) => `idleRpm${i}`
 export const idleCltKey = (i: number) => `idleClt${i}`
 
@@ -125,6 +128,9 @@ export const FIELDS: SettingsField[] = [
   field('signalEdge',     'sensors', '#X05', 16, 'Borda do sinal', '', { options: SIGNS }),
   field('cylinderValue',  'sensors', '#X02', 12, 'Valor cilindro 1', '', { options: PHASES }),
   field('speedDivisor',   'other', '#X02', 13, 'Divisor de velocidade'),
+  // Velocidade a 3000 RPM em cada marcha; 0 é marcha que o câmbio não tem.
+  ...Array.from({ length: GEARS }, (_, i) =>
+    field(gearSpeedKey(i + 1), 'other', '#G02', i + 1, `${i + 1}ª marcha`, 'km/h')),
   field('dtpsTrigger', 'acceleration', '#X05', 10, 'dTPS Gatilho', '‰/s'),
   field('dtpsConst',   'acceleration', '#X05', 9,  'dTPS Const.', 'us x dTPS'),
   field('dtpsMax',     'acceleration', '#X05', 15, 'dTPS Adic. Max.', 'us', { mul: 20, step: 20 }),

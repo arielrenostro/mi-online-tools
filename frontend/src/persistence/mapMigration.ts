@@ -1,10 +1,11 @@
 /** O mapa salvo por versões anteriores (um `originalModel` só) vira referências e edição. */
-import type { MapModel, SettingsReference, TableId, TableOrigin } from '@/types/map'
+import type { MapModel, SettingsReference, SettingsValues, TableId, TableOrigin } from '@/types/map'
 import { TABLE_IDS, tableCells } from '@/utils/mapImport'
 import { isPartialBase } from '@/utils/mapExporter'
 import { axesOf } from '@/utils/mapReference'
 import {
-  CURVE_IDS, GROUP_IDS, SETTINGS_VERSION, groupsFromLines, linesFromCsv, mergeSettings, type EditSettings, type Lines,
+  CURVE_IDS, GROUP_IDS, SETTINGS_VERSION, gearSpeedKey, groupFields, groupsFromLines, linesFromCsv, mergeSettings,
+  type EditSettings, type Lines,
 } from '@/utils/mapSettings'
 import type { LegacyMapDBEntry, MapDBEntry } from './db'
 
@@ -31,6 +32,9 @@ function newGroups(saved: number | undefined) {
   return saved < 3 ? CURVE_IDS : []
 }
 
+/** Câmbio salvo antes das velocidades por marcha: só com o divisor. */
+const lacksSpeeds = (values: SettingsValues | undefined) => !!values && values[gearSpeedKey(1)] === undefined
+
 /** Os grupos novos que a referência não tem, tirados das linhas que ela guarda. */
 function completed(
   reference: SettingsReference | null, lines: Lines, origin: TableOrigin, saved: number | undefined,
@@ -41,23 +45,47 @@ function completed(
   return mergeSettings(reference, missing, origin)
 }
 
+/** Câmbio sem velocidades as ganha das linhas da referência, na mesma origem; sem a `#G02`, sai. */
+function withGearSpeeds(reference: SettingsReference | null, lines: Lines): SettingsReference | null {
+  if (!reference || !lacksSpeeds(reference.values.other)) return reference
+  const { other: _, ...values } = reference.values
+  const { other: origin, ...origins } = reference.origins
+  const without = { ...reference, values, origins }
+  const { other } = groupsFromLines(lines)
+  return other ? mergeSettings(without, { other }, origin!) : without
+}
+
+/** A edição de Câmbio mantém o divisor e pega as velocidades da primeira fonte com a `#G02`. */
+function editWithGearSpeeds(edit: EditSettings, sources: Lines[]): EditSettings {
+  if (!lacksSpeeds(edit.other)) return edit
+  const { other, ...rest } = edit
+  const block = sources.find(lines => lines['#G02'])?.['#G02']
+  if (!block) return rest
+  const speeds = groupFields('other').filter(f => f.line === '#G02').map(f => [f.key, block[f.pos - 1]])
+  return { ...rest, other: { ...other, ...Object.fromEntries(speeds) } }
+}
+
 /**
- * Mapa salvo antes de um grupo de ajustes existir: as referências o ganham das linhas que já guardam
- * (a de arquivo, do arquivo base; a da ECU, das linhas lidas). A edição, não.
+ * Mapa salvo antes de um grupo de ajustes (ou de um campo) existir: as referências o ganham das linhas
+ * que já guardam (a de arquivo, do arquivo base; a da ECU, das linhas lidas). A edição só ganha os
+ * campos novos de um grupo que já tinha.
  */
 function withSettings(entry: MapDBEntry): MapDBEntry {
   if (entry.settingsVersion === SETTINGS_VERSION) return entry
-  const { fileMap, fileSettings = null, ecuSettings = null } = entry
+  const { fileMap, fileSettings = null, ecuSettings = null, editSettings } = entry
   const next = { ...entry }
+  const fileLines = fileMap ? linesFromCsv(fileMap.rawLines) : {}
   if (fileMap) {
     const origin = Object.values(fileSettings?.origins ?? {})[0]
       ?? { kind: 'file' as const, fileName: fileMap.name, importedAt: entry.savedAt }
-    next.fileSettings = completed(fileSettings, linesFromCsv(fileMap.rawLines), origin, entry.settingsVersion)
+    next.fileSettings = completed(withGearSpeeds(fileSettings, fileLines), fileLines, origin, entry.settingsVersion)
   }
   if (ecuSettings) {
     const origin = Object.values(ecuSettings.origins)[0] ?? { kind: 'ecu' as const, readAt: entry.savedAt }
-    next.ecuSettings = completed(ecuSettings, ecuSettings.lines, origin, entry.settingsVersion)
+    next.ecuSettings = completed(
+      withGearSpeeds(ecuSettings, ecuSettings.lines), ecuSettings.lines, origin, entry.settingsVersion)
   }
+  if (editSettings) next.editSettings = editWithGearSpeeds(editSettings, [fileLines, ecuSettings?.lines ?? {}])
   return next
 }
 
