@@ -51,7 +51,7 @@ Testado em 2027-01-02. Cada curva é uma linha inteira: pos. 1–8 valores, pos.
 | `#A30` | Malha fechada e lambda × TPS | valores |
 | `#T01` | TPS e marcha lenta | valores |
 | `#T02` | Acelerador eletrônico | valores |
-| `#T03` | Resposta do pedal: 8 do modo 1 + 8 do modo 2 | valores |
+| `#T03` | Resposta do pedal: 8 do modo 1 + 8 do modo 2, abaixo | confirmado pela comunicação |
 | `#T04` | Lenta por ponto | valores |
 | `#T10` | não identificado | — |
 | `#X01` | Lenta × CLT: pos. 1–8 RPM (1:1), pos. 9–16 CLT (arquivo = °C + 273) | confirmado por edição |
@@ -71,6 +71,15 @@ Testado em 2027-01-02. Cada curva é uma linha inteira: pos. 1–8 valores, pos.
 | `#G02` | Pos. 1–6 velocidade a 3000 RPM e 9–14 overboost (%), ambas de N+1ª a 6ª | confirmado pela comunicação |
 | `#G03`–`#G08` | Pressão alvo, uma linha por marcha (N+1ª a 6ª), 16 rotações | confirmado pela comunicação |
 | `#V20` | Comando continuamente variável (PWM, ganhos) | valores |
+
+### Resposta do pedal (confirmado pela comunicação)
+
+Testado em 2027-01-02: software 2.0.37 ligado ao simulador, um valor de cada modo alterado na tela.
+
+- Pos. 1–8: borboleta (%) do Modo 1; pos. 9–16: do Modo 2. Escala 1:1 (10→11 mudou a pos. 4; 40→43, a pos. 12).
+- O eixo do pedal não está na linha: é fixo em 0, 14, 28, 42, 57, 71, 85 e 100 %.
+- Na sub-aba "Acelerador e Lenta", **Ler** pede `#T01`–`#T04` e **Gravar** envia as quatro linhas
+  inteiras direto, sem ler antes; ao final do Gravar abre o aviso "Dados enviados".
 
 ### `#X02`, por posição (confirmado por edição)
 

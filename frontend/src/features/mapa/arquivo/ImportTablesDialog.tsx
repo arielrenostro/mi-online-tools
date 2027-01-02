@@ -13,7 +13,7 @@ interface Props {
 }
 
 /** Das curvas só há as linhas das famílias. */
-const ITEM_ICONS: Record<string, IconName> = { axes: 'axes', ve: 'drop', ignition: 'spark', lambda: 'lambda', fuel: 'drop', start: 'play', acceleration: 'chart', rpm: 'gauge', sensors: 'alert', other: 'settings', fuelComp: 'drop', ignComp: 'spark' }
+const ITEM_ICONS: Record<string, IconName> = { axes: 'axes', ve: 'drop', ignition: 'spark', lambda: 'lambda', fuel: 'drop', start: 'play', acceleration: 'chart', rpm: 'gauge', sensors: 'alert', other: 'settings', fuelComp: 'drop', ignComp: 'spark', pedal: 'gauge' }
 
 function Notice({ tone, icon, children }: { tone: 'danger' | 'warning'; icon: IconName; children: string }) {
   return (

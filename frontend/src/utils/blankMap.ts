@@ -1,5 +1,5 @@
 /** Os valores de uma edição que não veio de referência (capability `map-reference`, "Editing without a reference"). */
-import { CURVES, GEARS, NO_LIMIT, RPM_CURVES, RPM_POINTS, CURVE_POINTS, IDLE_POINTS, curveValueKey, curveXKey, groupFields, idleCltKey, isCurve, overboostKey, rpmCurveKey } from './mapSettings'
+import { CURVES, GEARS, NO_LIMIT, RPM_CURVES, RPM_POINTS, CURVE_POINTS, IDLE_POINTS, curveValueKey, curveXKey, groupFields, idleCltKey, isCurve, overboostKey, rpmCurveKey, PEDAL_AXIS, PEDAL_MODES, pedalKey } from './mapSettings'
 import type { Axes, SettingsGroupId, SettingsValues, TableId } from '@/types/map'
 
 /** Os eixos de um mapa MasterInjection padrão; o app não edita eixos. MAP do maior para o menor. */
@@ -34,6 +34,9 @@ export function blankValues(group: SettingsGroupId): SettingsValues {
       values[curveXKey(group, i)] = axis[i]
       if (NEUTRAL_100.includes(group)) values[curveValueKey(group, i)] = 100
     }
+  } else if (group === 'pedal') {
+    // Linear: uma curva zerada, se gravada, nunca abriria a borboleta.
+    PEDAL_MODES.forEach((_, mode) => PEDAL_AXIS.forEach((pedal, i) => { values[pedalKey(mode, i)] = pedal }))
   } else if (group === 'rpm') {
     for (const i of points(IDLE_POINTS)) values[idleCltKey(i)] = TEMPERATURES[i]
   } else if (group === 'boostRpm' || group === 'boostOver') {

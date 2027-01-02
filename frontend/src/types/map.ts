@@ -40,7 +40,7 @@ export type CurveId = 'fuelClt' | 'fuelIat' | 'fuelStart' | 'deadTime' | 'ignClt
 /** Controle de boost: um grupo por item da aba Boost. */
 export type BoostGroupId = 'boostTarget' | 'boostRpm' | 'boostOver' | 'boostControl'
 export type SettingsGroupId =
-  'fuel' | 'start' | 'acceleration' | 'rpm' | 'sensors' | 'other' | CurveId | BoostGroupId
+  'fuel' | 'start' | 'acceleration' | 'rpm' | 'sensors' | 'other' | 'pedal' | CurveId | BoostGroupId
 /** Campos de um grupo de ajustes, nas unidades do arquivo. */
 export type SettingsValues = Record<string, number>
 

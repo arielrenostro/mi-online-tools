@@ -20,7 +20,7 @@ any axis, table or settings group. The engine phase read of `live-phase` is not 
 
 #### Scenario: Reading everything
 - **WHEN** the user taps "Ler tudo"
-- **THEN** the app reads the two axes, the three tables, the settings lines and the seven curve lines
+- **THEN** the app reads the two axes, the three tables, the settings lines, the seven curve lines and the pedal response line
   in a single pause of the streaming
 
 ### Requirement: Reading needs a connected ECU
@@ -133,3 +133,11 @@ The simulator SHALL answer these lines with the sample values.
 #### Scenario: One target line missing
 - **WHEN** `#G05` gets no answer
 - **THEN** "Por marcha" is reported as not read and keeps its previous content
+
+### Requirement: Reading the pedal response
+"Ler da ECU" on "Acelerador" SHALL read `#T03` only, with no axes, and SHALL change only the pedal
+response of the ECU reference. The simulator SHALL answer, keep and echo `#T03`.
+
+#### Scenario: Reading in the simulator
+- **WHEN** the simulator is active and the user reads on "Acelerador"
+- **THEN** only `#T03` is requested and the edit does not change

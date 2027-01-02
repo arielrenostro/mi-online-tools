@@ -13,5 +13,6 @@ export function undoTargetForPath(pathname: string): UndoTarget | null {
   if (own) return own
   const segment = pathname.replace(/\/+$/, '').split('/').pop()
   if (segment === 've' || segment === 'ignition' || segment === 'lambda') return segment
+  if (segment === 'acelerador') return 'pedal'
   return segment === 'motor' ? 'motor' : null
 }

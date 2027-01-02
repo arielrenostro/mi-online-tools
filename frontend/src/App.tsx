@@ -4,6 +4,7 @@ import { UpdateDialog } from '@/components/UpdateDialog'
 import HomePage from '@/pages/HomePage'
 import MapaPage from '@/pages/MapaPage'
 import { Restored } from '@/components/guards/Restored'
+import { AcceleratorPage } from '@/features/mapa/accelerator/AcceleratorPage'
 import { MotorPage } from '@/features/mapa/settings/MotorPage'
 import { LastTabRedirect } from '@/components/LastTabRedirect'
 import { CurveTab } from '@/features/mapa/settings/CurveTab'
@@ -73,6 +74,7 @@ const router = createHashRouter([
           subjectRoute('ignition', <IgnitionTab />),
           { path: 'lambda',    element: <Restored><LambdaTab /></Restored> },
           boostRoute,
+          { path: 'acelerador', element: <Restored><AcceleratorPage /></Restored> },
           { path: 'motor',     element: <Restored><MotorPage /></Restored> },
           // Endereços de quando os ajustes eram abas ou seções.
           { path: 'motor/*',    element: <Navigate to="/mapa/motor" replace /> },

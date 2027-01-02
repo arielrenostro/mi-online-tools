@@ -75,7 +75,7 @@ describe('ajustes no store', () => {
       fileMap, ecuMap, axes, editableCells: editableMap,
       editableIgnitionCells: null, editableLambdaCells: null, fileSettings, settingsVersion: 2, savedAt: 1,
     })
-    expect(Object.keys(entry.fileSettings!.values)).toEqual(['rpm', ...CURVE_IDS, ...BOOST_IDS])
+    expect(Object.keys(entry.fileSettings!.values)).toEqual(['rpm', ...CURVE_IDS, ...BOOST_IDS, 'pedal'])
     expect(entry.editSettings).toBeUndefined()
   })
 })

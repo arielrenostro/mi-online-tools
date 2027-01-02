@@ -1,7 +1,7 @@
 import type { DatalogTab, MapaTab } from '@/types/ui'
 
 export const DATALOG_TABS: readonly DatalogTab[] = ['logs', 'dashboard', 'charts', 'data', 'dyno', 'xy']
-export const MAPA_TABS: readonly MapaTab[] = ['arquivo', 've', 'ignition', 'lambda', 'boost', 'motor']
+export const MAPA_TABS: readonly MapaTab[] = ['arquivo', 've', 'ignition', 'lambda', 'boost', 'acelerador', 'motor']
 
 export const DEFAULT_DATALOG_TAB: DatalogTab = 'logs'
 export const DEFAULT_MAPA_TAB: MapaTab = 've'

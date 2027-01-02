@@ -26,7 +26,7 @@ describe('janela de seleção', () => {
       ['fuel', false, false], ['start', false, false],
       ['acceleration', false, false], ['rpm', false, false],
       ['sensors', false, false], ['other', false, false],
-      ['fuelComp', false, false], ['ignComp', false, false], ['boost', false, false],
+      ['fuelComp', false, false], ['ignComp', false, false], ['boost', false, false], ['pedal', false, false],
     ])
     expect(statuses(view).slice(1, 4)).toEqual(['Será importada', 'Incompleta no arquivo', 'Não está no arquivo'])
     expect(view.canConfirm).toBe(true)

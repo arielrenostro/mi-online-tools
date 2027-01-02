@@ -176,6 +176,7 @@ export function importDialogView(
       ...MOTOR_GROUP_IDS.map(g => groupOption(g, GROUP_NAMES[g], [g])),
       // Uma linha por família: marca as curvas dela que o arquivo tem.
       ...FAMILIES.map(f => groupOption(f.id, f.name, [...f.groups])),
+      groupOption('pedal', GROUP_NAMES.pedal, ['pedal']),
     ],
     blocked:    plan.blocked,
     warning:    plan.warning,

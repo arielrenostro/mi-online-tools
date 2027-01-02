@@ -55,6 +55,7 @@ export default function MapaPage() {
         <MapaTabLink to={itemRoute('ignition', ignitionItem)} tab="ignition" label="Ignição" />
         <MapaTabLink to="lambda" label="Lambda" />
         <MapaTabLink to={itemRoute('boost', boostItem)} tab="boost" label="Boost" />
+        <MapaTabLink to="acelerador" label="Acelerador" />
         <MapaTabLink to="motor" label="Ajustes do motor" />
       </nav>
 

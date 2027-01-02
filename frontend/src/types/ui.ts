@@ -5,7 +5,7 @@ export interface ScatterPoint {
 }
 
 export type MapaAnalysisMode = 've_lambda' | 'coverage' | 'confidence'
-export type MapaTab = 'arquivo' | 've' | 'ignition' | 'lambda' | 'boost' | 'motor'
+export type MapaTab = 'arquivo' | 've' | 'ignition' | 'lambda' | 'boost' | 'acelerador' | 'motor'
 export type DatalogTab = 'logs' | 'dashboard' | 'charts' | 'data' | 'dyno' | 'xy'
 
 export type TelemetryScreen = 'hub' | 'paineis' | 'gravacoes' | 'datalog' | 'alarmes'

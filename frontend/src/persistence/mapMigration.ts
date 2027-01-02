@@ -30,7 +30,8 @@ function only(model: MapModel, kind: TableOrigin['kind']): MapModel | null {
 function newGroups(saved: number | undefined) {
   if (saved === undefined) return GROUP_IDS
   const boost = saved < 5 ? BOOST_IDS : saved < 6 ? (['boostOver'] as const) : []
-  return [...(saved < 3 ? CURVE_IDS : []), ...boost]
+  const pedal = saved < 7 ? (['pedal'] as const) : []
+  return [...(saved < 3 ? CURVE_IDS : []), ...boost, ...pedal]
 }
 
 /** Câmbio salvo antes das velocidades por marcha: só com o divisor. */

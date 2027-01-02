@@ -158,8 +158,8 @@ describe('gravação e mapas salvos', () => {
       editableCells: null, editableIgnitionCells: null, editableLambdaCells: null,
       fileSettings: null, settingsVersion: 4, savedAt: 1,
     })
-    expect(entry.fileSettings && Object.keys(entry.fileSettings.values)).toEqual(BOOST_IDS)
-    expect(SETTINGS_VERSION).toBe(6)
+    expect(entry.fileSettings && Object.keys(entry.fileSettings.values)).toEqual([...BOOST_IDS, 'pedal'])
+    expect(SETTINGS_VERSION).toBe(7)
   })
 
   it('sem a #G03 o arquivo não oferece a pressão alvo, mas oferece o resto', () => {

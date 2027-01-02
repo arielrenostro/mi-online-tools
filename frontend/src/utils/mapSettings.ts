@@ -42,7 +42,7 @@ export type FamilyId = (typeof FAMILIES)[number]['id']
 
 /** Os campos soltos, na ordem das seções de "Ajustes do motor". */
 export const MOTOR_GROUP_IDS: SettingsGroupId[] = ['fuel', 'start', 'acceleration', 'rpm', 'sensors', 'other']
-export const GROUP_IDS: SettingsGroupId[] = [...MOTOR_GROUP_IDS, ...CURVE_IDS, ...BOOST_IDS]
+export const GROUP_IDS: SettingsGroupId[] = [...MOTOR_GROUP_IDS, ...CURVE_IDS, ...BOOST_IDS, 'pedal']
 
 const curveRecord = <T>(of: (def: CurveDef) => T) =>
   Object.fromEntries(CURVE_IDS.map(id => [id, of(CURVES[id])])) as Record<CurveId, T>
@@ -50,7 +50,7 @@ const curveRecord = <T>(of: (def: CurveDef) => T) =>
 export const GROUP_NAMES: Record<SettingsGroupId, string> = {
   fuel: 'Injeção', start: 'Partida', acceleration: 'Ac. Rápida', rpm: 'Rotação', sensors: 'Sensores', other: 'Câmbio',
   boostTarget: 'Pressão por marcha', boostRpm: 'Pressão por rotação', boostOver: 'Overboost',
-  boostControl: 'Controle da válvula',
+  boostControl: 'Controle da válvula', pedal: 'Resposta do pedal',
   ...curveRecord(def => def.name),
 }
 
@@ -62,6 +62,7 @@ const TARGET_LINES = Array.from({ length: GEARS }, (_, gear) => `#G0${gear + 3}`
 export const GROUP_LINES: Record<SettingsGroupId, string[]> = {
   fuel: ['#X02'], start: ['#X02'], acceleration: ['#X05', '#X02'], rpm: ['#X02', '#X01'],
   sensors: ['#X02', '#X05'], other: ['#X02', '#G02'],
+  pedal: ['#T03'],
   boostTarget: TARGET_LINES, boostRpm: ['#X09'], boostOver: ['#G02', '#X08'], boostControl: ['#X10'],
   ...curveRecord(def => [def.line]),
 }
@@ -77,7 +78,7 @@ export function groupList(groups: SettingsGroupId[]): string[] {
 
 export const IDLE_POINTS = 8
 /** Sobe quando um grupo de ajustes novo precisa ser completado nos mapas salvos (`mapMigration.ts`). */
-export const SETTINGS_VERSION = 6
+export const SETTINGS_VERSION = 7
 const LINE_VALUES = 16
 
 export interface SettingsField {
@@ -173,6 +174,14 @@ const BOOST_FIELDS: SettingsField[] = [
   field('maxIAction',  'boostControl', '#X10', 5, 'Máx. Ação de I', '‰'),
 ]
 
+/** A linha `#T03`: 8 aberturas de borboleta do Modo 1 e 8 do Modo 2, sobre um pedal fixo (não está na linha). */
+export const PEDAL_AXIS = [0, 14, 28, 42, 57, 71, 85, 100]
+export const PEDAL_MODES = ['Modo 1', 'Modo 2']
+export const pedalKey = (mode: number, i: number) => `pedal${mode}_${i}`
+
+const PEDAL_FIELDS: SettingsField[] = PEDAL_MODES.flatMap((name, mode) => PEDAL_AXIS.map((pedal, i) =>
+  field(pedalKey(mode, i), 'pedal', '#T03', mode * PEDAL_AXIS.length + i + 1, `${name}, pedal ${pedal}%`, '%')))
+
 export const FIELDS: SettingsField[] = [
   field('basePulse',      'fuel', '#X02', 1,  'Pulso base', 'us', { mul: 10, step: 10 }),
   field('injectionAngle', 'fuel', '#X02', 3,  'Ângulo de injeção', '° APMS'),
@@ -206,6 +215,7 @@ export const FIELDS: SettingsField[] = [
   ...idle.map(i => field(idleCltKey(i), 'rpm', '#X01', i + 9, `CLT ${i + 1}`, '°C', { offset: -273 })),
   ...CURVE_IDS.flatMap(curveFields),
   ...BOOST_FIELDS,
+  ...PEDAL_FIELDS,
 ]
 
 export const FIELD: Record<string, SettingsField> = Object.fromEntries(FIELDS.map(f => [f.key, f]))
@@ -340,6 +350,14 @@ export function validateGroup(group: SettingsGroupId, values: SettingsValues): R
         error(end, 'O fim precisa ser maior que o início')
       }
     }
+  } else if (group === 'pedal') {
+    PEDAL_MODES.forEach((_, mode) => PEDAL_AXIS.forEach((_, i) => {
+      const key = pedalKey(mode, i)
+      if (values[key] > 100) error(key, 'Máximo 100%')
+      else if (i > 0 && values[key] < values[pedalKey(mode, i - 1)]) {
+        issues[key] ??= { level: 'warning', message: 'Abaixo do ponto anterior' }
+      }
+    }))
   } else if (group === 'rpm') {
     for (let i = 1; i < IDLE_POINTS; i++) {
       if (values[idleCltKey(i)] <= values[idleCltKey(i - 1)]) error(idleCltKey(i), 'A temperatura precisa crescer')

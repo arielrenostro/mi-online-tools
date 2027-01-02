@@ -5,7 +5,7 @@ import { SettingsField } from './SettingsField'
 import { Block } from './SettingsTab'
 import type { Settings } from './useSettings'
 
-export type FieldsGroup = Exclude<SettingsGroupId, 'acceleration' | 'rpm' | CurveId | BoostGroupId>
+export type FieldsGroup = Exclude<SettingsGroupId, 'acceleration' | 'rpm' | 'pedal' | CurveId | BoostGroupId>
 
 interface BlockDef {
   /** Ausente quando o título da seção já diz. */

@@ -75,6 +75,7 @@ dependências e tipos TypeScript não são duplicados como spec — são derivá
 | `mapa-motor` | Aba Ajustes do motor: uma tela com seções tituladas, barra e desfazer únicos; Injeção, Partida, Sensores e Câmbio |
 | `mapa-compensacoes` | Menu de itens de Combustível e Ignição e as sete curvas de compensação |
 | `mapa-boost` | Aba Boost: pressão por marcha, por rotação, overboost e controle da válvula |
+| `mapa-acelerador` | Aba Acelerador: resposta do pedal (`#T03`), Modo 1 e Modo 2, sobre um eixo de pedal fixo |
 | `mapa-aceleracao` | Seção Ac. Rápida: rampas, enriquecimento e kick |
 | `mapa-rotacao` | Seção Rotação: shift light, RPM máximo e rotação na lenta × CLT |
 | `navigation-guards` | Rotas, guard `RequireLog` (o Mapa não tem pré-requisito) |

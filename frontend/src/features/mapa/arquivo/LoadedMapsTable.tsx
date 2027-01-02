@@ -31,6 +31,7 @@ export function LoadedMapsTable({ info }: { info: MapInfo }) {
     ...TABLE_IDS.map(id => ({ id, name: TABLE_NAMES[id], t: tables[id] })),
     ...MOTOR_GROUP_IDS.map(id => ({ id, name: GROUP_NAMES[id], t: groups[id] })),
     ...FAMILIES.map(f => ({ id: f.id, name: f.name, t: familyInfo(f.groups.map(g => groups[g])) })),
+    { id: 'pedal', name: GROUP_NAMES.pedal, t: groups.pedal },
   ]
   const file = sharedOrigin(tables, 'file')
   const ecu  = sharedOrigin(tables, 'ecu')
