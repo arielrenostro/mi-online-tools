@@ -1,4 +1,5 @@
 import type { MotorSection } from '@/utils/motorSections'
+import type { SubjectId } from '@/utils/subjects'
 import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
 import type { UIState, MapaAnalysisMode, DatalogTab, MapaTab, TelemetryScreen, ChartLayout, ChartPanel, ChartSplit } from '@/types/ui'
@@ -15,6 +16,8 @@ const initialState: UIState = {
   mapaAnalysisMode:     've_lambda',
   datalogTab:           'logs',
   mapaTab:              've',
+  veItem:               '',
+  ignitionItem:         '',
   motorSection:         'combustivel',
   telemetryScreen:      'hub',
   columnVisibility:     {},
@@ -30,6 +33,7 @@ interface UIActions {
   setDatalogTab(tab: DatalogTab): void
   setMapaTab(tab: MapaTab): void
   setMotorSection(section: MotorSection): void
+  setSubjectItem(subject: SubjectId, path: string): void
   setTelemetryScreen(screen: TelemetryScreen): void
   setColumnVisibility(signal: string, visible: boolean): void
   setChartLayout(layout: ChartLayout): void
@@ -55,6 +59,10 @@ export const useUIStore = create<UIState & UIActions>()(
     setMapaAnalysisMode(mode) { set({ mapaAnalysisMode: mode }); persist() },
     setDatalogTab(tab) { if (get().datalogTab !== tab) { set({ datalogTab: tab }); persist() } },
     setMapaTab(tab) { if (get().mapaTab !== tab) { set({ mapaTab: tab }); persist() } },
+    setSubjectItem(subject, path) {
+      const key = subject === 've' ? 'veItem' : 'ignitionItem'
+      if (get()[key] !== path) { set({ [key]: path }); persist() }
+    },
     setMotorSection(section) { if (get().motorSection !== section) { set({ motorSection: section }); persist() } },
 
     setTelemetryScreen(screen) { if (get().telemetryScreen !== screen) { set({ telemetryScreen: screen }); persist() } },
@@ -134,6 +142,8 @@ function persist() {
     mapaAnalysisMode:     s.mapaAnalysisMode,
     datalogTab:           s.datalogTab,
     mapaTab:              s.mapaTab,
+    veItem:               s.veItem,
+    ignitionItem:         s.ignitionItem,
     motorSection:         s.motorSection,
     telemetryScreen:      s.telemetryScreen,
     columnVisibility:     s.columnVisibility,

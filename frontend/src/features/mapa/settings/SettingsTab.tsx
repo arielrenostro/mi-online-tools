@@ -14,6 +14,16 @@ export function Block({ title, children }: { title: string; children: ReactNode 
   )
 }
 
+/** Curva com gráfico: sem cartão, como o "Mapa em edição" dos mapas 16×16. */
+export function CurveSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-400">{title}</h2>
+      {children}
+    </section>
+  )
+}
+
 export function SettingsTab({ group, settings, children }: { group: SettingsGroupId; settings: Settings; children: ReactNode }) {
   const canUndo = useMapStore(s => (s.settingsHistory[group]?.length ?? 0) > 0)
   const canRedo = useMapStore(s => (s.settingsFuture[group]?.length ?? 0) > 0)

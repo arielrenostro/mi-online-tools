@@ -24,7 +24,7 @@ para o conteúdo completo. Veja também o índice geral no `CLAUDE.md` da raiz.
 | `datalog-charts` | Aba Gráficos: painéis sincronizados, sidebar de sinais |
 | `datalog-table` | Aba Dados: tabela, colunas, exportação CSV |
 | `datalog-filter` | Filtro único do Datalog (modal no cabeçalho): critérios ligáveis em AND, mesma máscara para destaque e para gerar run |
-| `correction-runs` | Run de correção, histórico de 10, compatibilidade por breakpoints, "Gerar Correção" no cabeçalho do Datalog, toast/indicador, seletor na aba Eficiência Volumétrica |
+| `correction-runs` | Run de correção, histórico de 10, compatibilidade por breakpoints, "Gerar Correção" no cabeçalho do Datalog, toast/indicador, seletor no Mapa VE |
 | `app-settings` | Tela Configurações (destino "Ajustes", sem guard): Constantes do motor, a constante k de confiança do Ponderado e a faixa (mín/máx) dos sinais nos gráficos |
 | `datalog-constants` | Constantes (tela Configurações): cilindrada/AFR/BSFC, calibração de VE (k), sinais de runtime VE Lambda Corrigido, Potência, Torque e o hover de origem |
 | `datalog-dyno` | Aba Dinamômetro: curva potência/torque × RPM (Roda/Motor, Bruto/Suavizado, filtros próprios) |
@@ -40,7 +40,8 @@ para o conteúdo completo. Veja também o índice geral no `CLAUDE.md` da raiz.
 | `mapa-ignition` | Aba Ignição: edição manual e gráfico |
 | `mapa-lambda` | Aba Lambda: edição manual em λ e gráfico |
 | `map-settings` | Ajustes soltos do mapa (linhas `#X`): campos e posições, referências e edição, validação |
-| `mapa-motor` | Aba Ajustes do motor: lista de seções; Combustível, Partida, Sensores e Outros |
+| `mapa-motor` | Aba Ajustes do motor: lista de seções; Injeção, Partida, Sensores e Outros |
+| `mapa-compensacoes` | Menu de itens de Combustível e Ignição e as sete curvas de compensação |
 | `mapa-aceleracao` | Seção Ac. Rápida: rampas, enriquecimento e kick |
 | `mapa-rotacao` | Seção Rotação: shift light, RPM máximo e rotação na lenta × CLT |
 | `navigation-guards` | Rotas, guards (`RequireMap`/`RequireLog`) |
@@ -118,6 +119,8 @@ src/
 **Imports:** `correctionStore` importa `mapStore`/`logStore`/`timeStore`/`filterStore` na raiz; nenhum deles importa `correctionStore` (runs nunca são invalidados por mudanças ambientes). Se algum dia um store precisar de `correctionStore`, use `import()` dinâmico dentro de método async para não criar ciclo.
 
 **Seção Mapa:** rotas `/mapa/arquivo` (aba Geral, livre de guard — importa/copia/grava/exporta/remove), `/mapa/ve`, `/mapa/ignition`, `/mapa/lambda` (cada uma sob `RequireMap`, que sem mapa mostra um aviso com link para Geral). `#/tuning/*` (nome antigo) redireciona para `#/mapa`. `/mapa/motor/<seção>` são os ajustes soltos (`utils/motorSections.ts`, sob `RequireSettings`). Ctrl+Z/Y agem só na tabela ou seção em exibição (`undoTargetForPath`); a aba Geral não tem tabela. A navegação não mostra o nome do mapa.
+
+**Combustível e Ignição** (`SubjectPage`, `utils/subjects.ts`): o mapa em `/mapa/ve` e `/mapa/ignition` e as curvas abaixo deles (`/mapa/ve/{clt,iat,partida,tempo-morto}`, `/mapa/ignition/{clt,iat,dwell}`), cada item com o próprio guard. Cada curva é um grupo de ajustes de uma linha (`CURVES` em `utils/mapSettings.ts`), desenhada por `CurveView` (a mesma `HeatmapTable`, de uma coluna).
 
 **Gráficos montados e última aba:** o `AppShell` renderiza o `DatalogPage` (depois da 1ª visita ao Datalog; `visible` falso nas outras seções = escondido, sem cabeçalho/TimeRail/abas, só os gráficos vivos) e o `DatalogPage` resolve a aba pela rota (`tabFromPath`), sem `<Outlet/>` — as rotas `datalog/*` só guardam os caminhos e o índice (links de aba absolutos). Ele renderiza o `ChartsTab` (só com log ativo, `hidden` fora da aba Gráficos); `useDisplayRows(enabled)` não recalcula enquanto os gráficos estão fora de vista. `SyncedChart` recebe `active` e, escondido, usa uma cópia **congelada** das entradas (`frozenRef`) — nada reconstrói nem recebe zoom, e a volta aplica o que mudou uma vez. As rotas índice `/datalog` e `/mapa` renderizam `LastTabRedirect` (lê `uiStore.datalogTab`/`mapaTab`, gravados por `DatalogPage`/`MapaPage` a partir do caminho — `utils/lastTab.ts`); a navegação aponta para `/datalog` e `/mapa` e o índice resolve a aba.
 

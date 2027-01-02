@@ -31,10 +31,10 @@ visible across every route, except in immersive mode (see `app-shell`).
   default `#/mapa/ve`)
 
 ### Requirement: Map prerequisite guard
-The Eficiência Volumétrica, Ignição and Lambda routes under Mapa SHALL each require their own table
-in the edit or in a reference; without it they SHALL render a notice with a link to the Arquivo tab
-instead of their content. The Arquivo tab (`/mapa/arquivo`) SHALL NOT have this requirement, and the
-Mapa tab bar SHALL remain visible regardless of what is loaded.
+The map items of Combustível and Ignição and the Lambda tab SHALL each require their own table in the
+edit or in a reference; without it they SHALL render a notice with a link to the Arquivo tab instead of
+their content. The Arquivo tab (`/mapa/arquivo`) SHALL NOT have this requirement, and the Mapa tab bar
+and the item menu SHALL remain visible regardless of what is loaded.
 
 #### Scenario: Accessing Mapa without a map
 - **WHEN** the user navigates to `/mapa/ve`, `/mapa/ignition` or `/mapa/lambda` with nothing imported
@@ -168,3 +168,13 @@ the section navigation.
 #### Scenario: Bookmark
 - **WHEN** the user opens `#/mapa/rotacao`
 - **THEN** the app shows `#/mapa/motor/rotacao`
+
+### Requirement: Curve routes
+The curves SHALL be at `/mapa/ve/clt`, `/mapa/ve/iat`, `/mapa/ve/partida`, `/mapa/ve/tempo-morto`,
+`/mapa/ignition/clt`, `/mapa/ignition/iat` and `/mapa/ignition/dwell`. Each SHALL require only its own
+curve in the edit or in a reference; without it it SHALL show a notice with a link to the Arquivo tab
+and "Ler da ECU".
+
+#### Scenario: Curve without the table
+- **WHEN** only `#F30` is loaded and the user opens `/mapa/ve/clt`
+- **THEN** the curve is shown

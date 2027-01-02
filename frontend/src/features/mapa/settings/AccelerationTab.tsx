@@ -27,15 +27,22 @@ function Ramp({ settings, title, unit, start, end, max, step }: RampProps) {
   }
   return (
     <Block title={title}>
-      <DragChart
-        title={`Fator (${title})`} xUnit={unit} yUnit="%"
-        xDomain={[0, max]} yDomain={[0, 100]} shape={shape} axis="x" step={step}
-        refLine={settings.reference && ramp(shownOf(settings.reference))}
-        disabled={!settings.editing}
-        onCommit={(i, value) => settings.set(keys[i], toRaw(FIELD[keys[i]], value))}
-      />
-      <SettingsField settings={settings} name={start} label="100% até" />
-      <SettingsField settings={settings} name={end} label="0% a partir de" />
+      {/* Os campos vêm antes do gráfico: à esquerda quando há largura, em cima quando não. */}
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="flex w-full flex-col gap-3 sm:w-auto">
+          <SettingsField settings={settings} name={start} label="100% até" />
+          <SettingsField settings={settings} name={end} label="0% a partir de" />
+        </div>
+        <div className="min-w-0 flex-1 basis-64">
+          <DragChart
+            title={`Fator (${title})`} xName={unit} yName="Fator (%)"
+            xDomain={[0, max]} yDomain={[0, 100]} shape={shape} axis="x" step={step}
+            refLine={settings.reference && ramp(shownOf(settings.reference))}
+            disabled={!settings.editing}
+            onCommit={(i, value) => settings.set(keys[i], toRaw(FIELD[keys[i]], value))}
+          />
+        </div>
+      </div>
     </Block>
   )
 }

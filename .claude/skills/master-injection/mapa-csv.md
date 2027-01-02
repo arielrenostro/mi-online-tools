@@ -5,7 +5,7 @@ Cada linha é `#CÓDIGO;v1;v2;…;v16`.
 **Nível de certeza:** "valores" = os números do `206-map.csv` batem com o que a tela mostrou.
 "hipótese" = batem só em parte. "Confirmado por edição" = passou pelo método editar → salvar →
 comparar (ver [SKILL.md](SKILL.md)); por enquanto, os campos de Ajustes Básicos das tabelas `#X02`,
-`#X01` e da Aceleração rápida, e a Borda do Sinal. Ao confirmar outro campo, troque o nível.
+`#X01` e da Aceleração rápida, a Borda do Sinal e as sete curvas de Correções. Ao confirmar outro campo, troque o nível.
 
 Convenções: tabelas `01`–`16` vêm do **menor** MAP (20 kPa) para o maior; temperaturas em Kelvin
 (253 = -20 °C); lambda ×1000; tensão da bateria ×10; VE em ‰.
@@ -16,15 +16,31 @@ Convenções: tabelas `01`–`16` vêm do **menor** MAP (20 kPa) para o maior; t
 |---|---|---|
 | `#I01`–`#I16` | Ignição, mapa principal | valores |
 | `#I20`, `#I21` | Eixos RPM e MAP | valores |
-| `#I30`, `#I31` | Avanço × CLT e × IAT (8 valores + 8 temperaturas) | valores |
-| `#I40` | Dwell × bateria (8 µs + 8 tensões) | valores |
+| `#I30`, `#I31` | Avanço × CLT e × IAT (8 valores + 8 temperaturas) | confirmado por edição |
+| `#I40` | Dwell × bateria (8 µs + 8 tensões) | confirmado por edição |
 | `#F01`–`#F16` | Combustível, mapa principal (VE) | valores |
-| `#F30`, `#F31`, `#F32` | Correção × CLT, × IAT, partida × CLT | valores |
-| `#F40` | Tempo morto × bateria | valores |
+| `#F30`, `#F31`, `#F32` | Correção × CLT, × IAT, partida × CLT | confirmado por edição |
+| `#F40` | Tempo morto × bateria | confirmado por edição |
 | `#A01`–`#A16` | Lambda alvo | valores |
 | `#V01`–`#V16` | Mapa Comando | valores |
 
 "Correções Aut." não é gravada no CSV.
+
+### Correções (curvas de 8 pontos)
+
+Testado em 2027-01-02. Cada curva é uma linha inteira: pos. 1–8 valores, pos. 9–16 eixo.
+
+| Escala | Tela → arquivo | Teste |
+|---|---|---|
+| Percentual, tempo morto (µs), dwell (µs), graus | 1:1 | 135→138, 1422→1427, 6650→6673, 5→9 |
+| Temperatura | °C + 273 | 0→7 (280), 0→3 (276) |
+| Tensão | × 10 | 9→8 (80) |
+
+- Avanço negativo é salvo e enviado como está (`-3`). Negativo nas outras curvas não foi confirmado.
+- **Tensão com decimal** (ex.: 9,5) aparece na tela, mas o salvar falha ("Falha ao gravar arquivo!") e
+  deixa o arquivo incompleto. Use só valores inteiros.
+- **Gravar** na sub-aba envia as linhas inteiras direto, sem ler antes: ignição `#I30`, `#I31`,
+  `#I40`; combustível `#F30`, `#F31`, `#F32`, `#F40`.
 
 ## Ajustes
 

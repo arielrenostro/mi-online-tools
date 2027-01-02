@@ -2,8 +2,11 @@ export const MAP_CHART_RATIO_KEY = 'miot:map-chart-ratio'
 const RATIO_DEFAULT = 0.5
 export const RATIO_MIN = 0.15
 export const RATIO_MAX = 0.75
-/** Estimated width of the sticky "MAP↓/RPM→" header column. */
-export const STICKY_COL_PX = 80
+/** Sticky "MAP↓ / RPM→" column plus the table's outer borders, as measured (rounded up). */
+export const MAP_FIXED_PX = 96
+/** Narrowest cell that still holds four digits at the smallest font. */
+export const MIN_CELL_PX = 24
+export const CHART_MIN_PX = 280
 /** Width reserved for the drag handle between a map table and its paired chart. */
 export const DIVIDER_PX = 12
 
@@ -18,16 +21,26 @@ export function readMapChartRatio(): number {
 }
 
 /**
- * Per-cell width that gives a table of `nCols` columns the same total rendered
- * width the editable VE map's table uses inside `MapWithChart` (the `1 - ratio`
- * fraction of `containerWidth`, minus the chart divider and the sticky column).
- * Shared by `MapWithChart` and any other table that should visually match it
- * (e.g. the correction heatmaps) — one formula, so they can't drift apart.
+ * Width of the table column inside `MapWithChart`: the `1 - ratio` fraction, never narrower than the
+ * table can get (it would scroll) and leaving the chart its minimum when the table can spare it.
+ * Stacked, the table takes the whole width.
+ */
+export function mapTableColumnPx(containerWidth: number, nCols: number, ratio = readMapChartRatio()): number {
+  if (containerWidth < STACK_BELOW_PX) return containerWidth
+  const narrowest = MAP_FIXED_PX + nCols * (MIN_CELL_PX + 1)
+  const wanted = Math.min(containerWidth * (1 - ratio), containerWidth - CHART_MIN_PX) - DIVIDER_PX
+  return Math.min(containerWidth - DIVIDER_PX, Math.max(narrowest, wanted))
+}
+
+/**
+ * Per-cell width that makes a table of `nCols` columns fill that column (each column also has a 1px
+ * border). Shared by `MapWithChart` and any other table that should visually match it (e.g. the
+ * correction heatmaps) — one formula, so they can't drift apart.
  */
 export function computeTableCellWidth(containerWidth: number, nCols: number, ratio = readMapChartRatio()): number | undefined {
   if (nCols <= 0) return undefined
-  const tablePx = containerWidth < STACK_BELOW_PX ? containerWidth : containerWidth * (1 - ratio) - DIVIDER_PX
-  return tablePx > STICKY_COL_PX ? Math.max(24, (tablePx - STICKY_COL_PX) / nCols) : undefined
+  const tablePx = mapTableColumnPx(containerWidth, nCols, ratio)
+  return tablePx > MAP_FIXED_PX ? Math.max(MIN_CELL_PX, (tablePx - MAP_FIXED_PX - nCols) / nCols) : undefined
 }
 
 /**
@@ -50,5 +63,5 @@ export function computePairCellWidth(containerWidth: number, nCols: number, gapP
   const aligned = containerWidth * (1 - ratio) - DIVIDER_PX
   const fitsTwo = (containerWidth - gapPx - PAIR_SLACK_PX) / 2
   const tablePx = Math.min(aligned, fitsTwo)
-  return tablePx > PAIR_FIXED_PX ? Math.max(24, (tablePx - PAIR_FIXED_PX) / nCols) : undefined
+  return tablePx > PAIR_FIXED_PX ? Math.max(MIN_CELL_PX, (tablePx - PAIR_FIXED_PX - nCols) / nCols) : undefined
 }

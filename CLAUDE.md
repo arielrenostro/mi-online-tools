@@ -23,6 +23,14 @@ Toda aba de Mapa que edita valores segue a capability `mapa-layout`, nesta ordem
 "Comparar com a referência" acima da edição. Em tela estreita, uma coluna só e o gráfico abaixo da
 tabela. Não repita os botões da barra em outro lugar da aba.
 
+## IMPORTANT — Assunto com vários itens e valores com gráfico
+
+Padrão do projeto, escrito na spec `design-system`: um assunto com vários conteúdos é **uma aba com menu de miniaturas**
+(`ItemMenu`), sem segundo nível de abas; valores ficam à **esquerda** do gráfico e, sem largura, o
+gráfico vai **embaixo**, nunca em cima; ações da tabela e chaves do gráfico ficam numa
+linha, cada grupo sobre o seu objeto; uma curva é uma tabela vertical com os valores coloridos
+(`CurveView`).
+
 ## Índice de specs
 
 Mapa "assunto / área de código → arquivo(s) de spec". Use-o para achar a spec certa antes de codar.
@@ -48,7 +56,7 @@ dependências e tipos TypeScript não são duplicados como spec — são derivá
 | `datalog-charts` | Aba Gráficos: painéis sincronizados, sidebar de sinais |
 | `datalog-table` | Aba Dados: tabela, colunas, exportação CSV |
 | `datalog-filter` | Filtro único do Datalog (modal no cabeçalho): critérios ligáveis em AND, mesma máscara para destaque e para gerar run, padrão, rascunho/Aplicar, "Mostrar pontos filtrados", persistência |
-| `correction-runs` | Run de correção (compilado independente dos logs), histórico de 10, nome editável, compatibilidade por breakpoints, botão "Gerar Correção" no cabeçalho do Datalog, toast/indicador, seletor na aba Eficiência Volumétrica |
+| `correction-runs` | Run de correção (compilado independente dos logs), histórico de 10, nome editável, compatibilidade por breakpoints, botão "Gerar Correção" no cabeçalho do Datalog, toast/indicador, seletor na aba Combustível (Mapa VE) |
 | `app-settings` | Tela Configurações (destino "Ajustes", sem guard): Constantes do motor, a constante k de confiança do Ponderado e a faixa (mín/máx) dos sinais nos gráficos |
 | `datalog-constants` | Constantes (tela Configurações): cilindrada/AFR/BSFC, calibração de VE (k), sinais de runtime VE Lambda Corrigido, Potência, Torque e o hover que indica a origem deles |
 | `datalog-dyno` | Aba Dinamômetro: curva potência/torque × RPM (Roda/Motor, Bruto/Suavizado, filtros próprios) |
@@ -63,7 +71,8 @@ dependências e tipos TypeScript não são duplicados como spec — são derivá
 | `mapa-ignition` | Aba Ignição: edição manual e gráfico |
 | `mapa-lambda` | Aba Lambda: edição manual em λ e gráfico |
 | `map-settings` | Ajustes soltos do mapa (linhas `#X`): campos e posições, referências e edição, validação |
-| `mapa-motor` | Aba Ajustes do motor: lista de seções; Combustível, Partida, Sensores e Outros |
+| `mapa-motor` | Aba Ajustes do motor: lista de seções; Injeção, Partida, Sensores e Outros |
+| `mapa-compensacoes` | Menu de itens de Combustível e Ignição e as sete curvas de compensação |
 | `mapa-aceleracao` | Seção Ac. Rápida: rampas, enriquecimento e kick |
 | `mapa-rotacao` | Seção Rotação: shift light, RPM máximo e rotação na lenta × CLT |
 | `navigation-guards` | Rotas, guards (`RequireMap`/`RequireLog`) |

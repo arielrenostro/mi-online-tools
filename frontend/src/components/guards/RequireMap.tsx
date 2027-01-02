@@ -4,7 +4,7 @@ import { useSessionStore } from '@/store/sessionStore'
 import { SessionRestoringSpinner } from './SessionRestoringSpinner'
 import { mapNotice, tableCells } from '@/utils/mapImport'
 import { EcuReadButton } from '@/features/mapa/EcuRead'
-import { GROUP_NAMES } from '@/utils/mapSettings'
+import { GROUP_NAMES, isCurve } from '@/utils/mapSettings'
 import type { SettingsGroupId, TableId } from '@/types/map'
 
 interface Props {
@@ -51,8 +51,8 @@ export function RequireSettings({ group, children }: { group: SettingsGroupId; c
   if (has) return <>{children}</>
   return (
     <NoMapNotice
-      title={`Ajustes de ${GROUP_NAMES[group]} não carregados`}
-      message="Importe um arquivo CSV da MasterInjection na aba Geral, ou leia da ECU, para usar esta seção."
+      title={isCurve(group) ? `Curva "${GROUP_NAMES[group]}" não carregada` : `Ajustes de ${GROUP_NAMES[group]} não carregados`}
+      message={`Importe um arquivo CSV da MasterInjection na aba Geral, ou leia da ECU, para usar esta ${isCurve(group) ? 'curva' : 'seção'}.`}
     >
       <EcuReadButton tables={[]} groups={[group]} />
     </NoMapNotice>

@@ -8,7 +8,7 @@ import { editTables, useMapStore } from '@/store/mapStore'
 import { useUIStore } from '@/store/uiStore'
 import { TABLE_NAMES } from '@/utils/mapImport'
 import { copyMessage, planCopy, SOURCE_NAMES } from '@/utils/mapReference'
-import { GROUP_NAMES } from '@/utils/mapSettings'
+import { groupList } from '@/utils/mapSettings'
 import type { ReferenceSource, SettingsGroupId, TableId } from '@/types/map'
 
 export function SourceToggle({ selected, available }: {
@@ -83,7 +83,7 @@ export function EcuWriteButtons({ tables, groups = [], label = 'Gravar na ECU', 
   const editedGroups = groups.filter(g => state.editSettings[g])
   const busy = progress !== null || saving
   const names = edited.map(id => TABLE_NAMES[id]).join(', ')
-  const groupNames = editedGroups.map(g => GROUP_NAMES[g]).join(', ')
+  const groupNames = groupList(editedGroups).join(', ')
   const message = [
     edited.length > 0 ? `${names} e os eixos RPM/MAP em edição serão gravados na RAM da ECU. Os eixos valem para todas as tabelas da ECU.` : '',
     editedGroups.length > 0 ? `Os ajustes de ${groupNames} serão gravados na RAM da ECU. O app lê as linhas antes e mantém os outros parâmetros.` : '',

@@ -68,6 +68,10 @@ segundo valor e confirme reabrindo o arquivo.
 `request_full_control`, clique na célula, digite e clique em outra célula para confirmar. A linha
 cinza (CLT) também é editável.
 
+**Curvas das sub-abas Correções** (testado): com `request_full_control`, clique na célula, digite e
+clique em outra célula para confirmar. Não digite decimais: o salvar passa a falhar até recarregar um
+mapa.
+
 **Ainda não testado:** grades 16×16, outras tabelas (ex.: curva da sonda lambda) e listas suspensas.
 Registre aqui o que funcionar.
 

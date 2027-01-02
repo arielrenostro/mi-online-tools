@@ -5,10 +5,13 @@ import { undoTargetForPath } from '@/utils/undoTarget'
 import { MapaTabLink } from '@/components/MapaTabLink'
 import { useUIStore } from '@/store/uiStore'
 import { tabFromPath, MAPA_TABS } from '@/utils/lastTab'
+import { itemRoute } from '@/utils/subjects'
 
 export default function MapaPage() {
   const location = useLocation()
   const setMapaTab = useUIStore(s => s.setMapaTab)
+  const veItem       = useUIStore(s => s.veItem)
+  const ignitionItem = useUIStore(s => s.ignitionItem)
 
   // Lembra a aba para o destino "Mapas" reabrir nela.
   useEffect(() => {
@@ -47,8 +50,8 @@ export default function MapaPage() {
     <div className="flex flex-col h-full">
       <nav className="flex items-center gap-1 px-4 pt-2 border-b border-gray-800 flex-shrink-0 overflow-x-auto">
         <MapaTabLink to="arquivo" label="Geral" />
-        <MapaTabLink to="ve" label="Eficiência Volumétrica" />
-        <MapaTabLink to="ignition" label="Ignição" />
+        <MapaTabLink to={itemRoute('ve', veItem)} tab="ve" label="Combustível" />
+        <MapaTabLink to={itemRoute('ignition', ignitionItem)} tab="ignition" label="Ignição" />
         <MapaTabLink to="lambda" label="Lambda" />
         <MapaTabLink to="motor" label="Ajustes do motor" />
       </nav>

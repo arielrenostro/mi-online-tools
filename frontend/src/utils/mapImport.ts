@@ -1,6 +1,6 @@
 /** Regras da importação por tabela: o que o arquivo pode substituir no mapa carregado. */
 import type { MapModel, ParsedMapFile, SettingsGroupId, TableId } from '@/types/map'
-import { GROUP_IDS, GROUP_NAMES } from './mapSettings'
+import { FAMILIES, GROUP_NAMES, GROUP_IDS, MOTOR_GROUP_IDS, type FamilyId } from './mapSettings'
 import { breakpointsEqual } from '@/types/correction'
 
 export const TABLE_IDS: TableId[] = ['ve', 'ignition', 'lambda']
@@ -134,6 +134,19 @@ export function importDialogView(
     return 'Substitui a atual'
   }
 
+  function groupOption(id: SettingsGroupId | FamilyId, label: string, members: SettingsGroupId[]) {
+    const items: ImportItem[] = members.filter(g => file.settings?.[g])
+    const selected = items.length > 0 && items.every(g => selection.includes(g))
+    return {
+      id, label, items,
+      available: items.length > 0,
+      locked:    false,
+      selected,
+      required:  false,
+      status:    items.length === 0 ? 'Não está no arquivo' : selected ? 'Será importada' : 'Não será importada',
+    }
+  }
+
   return {
     /** O que "Selecionar todos" marca. */
     available,
@@ -141,7 +154,8 @@ export function importDialogView(
     noneSelected: selection.every(id => id === 'axes' && current === null),
     options: [
       {
-        id:        'axes' as ImportItem,
+        id:        'axes' as const,
+        items:     ['axes'] as ImportItem[],
         label:     'Eixos RPM e MAP',
         available: true,
         locked:    current === null,
@@ -150,7 +164,8 @@ export function importDialogView(
         status:    axesStatus,
       },
       ...TABLE_IDS.map(id => ({
-        id:        id as ImportItem,
+        id,
+        items:     [id] as ImportItem[],
         label:     TABLE_NAMES[id],
         available: file.tables[id] !== undefined,
         locked:    false,
@@ -158,15 +173,9 @@ export function importDialogView(
         required:  plan.required.includes(id),
         status:    tableStatus(id),
       })),
-      ...GROUP_IDS.map(g => ({
-        id:        g as ImportItem,
-        label:     GROUP_NAMES[g],
-        available: !!file.settings?.[g],
-        locked:    false,
-        selected:  selection.includes(g),
-        required:  false,
-        status:    !file.settings?.[g] ? 'Não está no arquivo' : selection.includes(g) ? 'Será importada' : 'Não será importada',
-      })),
+      ...MOTOR_GROUP_IDS.map(g => groupOption(g, GROUP_NAMES[g], [g])),
+      // Uma linha por família: marca as curvas dela que o arquivo tem.
+      ...FAMILIES.map(f => groupOption(f.id, f.name, [...f.groups])),
     ],
     blocked:    plan.blocked,
     warning:    plan.warning,

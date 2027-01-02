@@ -1,8 +1,8 @@
 /** O que está carregado: cada tabela no arquivo, em edição e na ECU. */
 import type { ReactNode } from 'react'
-import { sharedOrigin, type MapInfo } from '@/utils/mapInfo'
+import { familyInfo, sharedOrigin, type MapInfo } from '@/utils/mapInfo'
 import { TABLE_IDS, TABLE_NAMES } from '@/utils/mapImport'
-import { GROUP_IDS, GROUP_NAMES } from '@/utils/mapSettings'
+import { FAMILIES, GROUP_NAMES, MOTOR_GROUP_IDS } from '@/utils/mapSettings'
 
 const when = (at: number) => new Date(at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 
@@ -29,7 +29,8 @@ export function LoadedMapsTable({ info }: { info: MapInfo }) {
   const { grid, tables, groups } = info
   const rows = [
     ...TABLE_IDS.map(id => ({ id, name: TABLE_NAMES[id], t: tables[id] })),
-    ...GROUP_IDS.map(id => ({ id, name: GROUP_NAMES[id], t: groups[id] })),
+    ...MOTOR_GROUP_IDS.map(id => ({ id, name: GROUP_NAMES[id], t: groups[id] })),
+    ...FAMILIES.map(f => ({ id: f.id, name: f.name, t: familyInfo(f.groups.map(g => groups[g])) })),
   ]
   const file = sharedOrigin(tables, 'file')
   const ecu  = sharedOrigin(tables, 'ecu')

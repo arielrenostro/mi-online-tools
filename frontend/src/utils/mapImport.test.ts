@@ -26,6 +26,7 @@ describe('janela de seleção', () => {
       ['fuel', false, false], ['start', false, false],
       ['acceleration', false, false], ['rpm', false, false],
       ['sensors', false, false], ['other', false, false],
+      ['fuelComp', false, false], ['ignComp', false, false],
     ])
     expect(statuses(view).slice(1, 4)).toEqual(['Será importada', 'Incompleta no arquivo', 'Não está no arquivo'])
     expect(view.canConfirm).toBe(true)
@@ -122,5 +123,17 @@ describe('importar ajustes', () => {
     const other = { ...file(['ve'], [9, 9, 9]), settings: { rpm } }
     expect(planImport(map, other, ['rpm']).allowed).toBe(true)
     expect(planImport(map, other, ['acceleration']).allowed).toBe(false)
+  })
+})
+
+describe('compensações na janela', () => {
+  const values = { fuelClt: {}, deadTime: {} }
+  const partial = { ...file(), settings: values }
+  const option = (selection: Parameters<typeof importDialogView>[2]) =>
+    importDialogView(loaded(), partial, selection).options.find(o => o.id === 'fuelComp')!
+
+  it('uma linha marca só as curvas que o arquivo tem', () => {
+    expect(option([])).toMatchObject({ available: true, selected: false, items: ['fuelClt', 'deadTime'] })
+    expect(option(['fuelClt', 'deadTime']).selected).toBe(true)
   })
 })

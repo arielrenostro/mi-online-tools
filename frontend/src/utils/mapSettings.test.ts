@@ -1,3 +1,4 @@
+import { GROUP_IDS } from '@/utils/mapSettings'
 import { describe, expect, it } from 'vitest'
 import demoMap from '@/live/simulator/demoMap.csv?raw'
 import { parseMapText } from '@/parsers/mapParser'
@@ -92,7 +93,7 @@ describe('ajustes no CSV', () => {
   const parsed = parseMapText(text, 'demo.csv')
 
   it('o parser entrega os grupos', () => {
-    expect(Object.keys(parsed.settings!)).toEqual(['fuel', 'start', 'acceleration', 'rpm', 'sensors', 'other'])
+    expect(Object.keys(parsed.settings!)).toEqual(GROUP_IDS)
   })
 
   it('exporta mudando só o campo editado', () => {

@@ -2,7 +2,7 @@ import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
 import HeatmapTable, { type ColorScale } from '@/components/HeatmapTable'
 import MapChart from '@/components/MapChart'
 import type { Selection } from '@/utils/mapEditOps'
-import { readMapChartRatio, computeTableCellWidth, STACK_BELOW_PX, MAP_CHART_RATIO_KEY, RATIO_MIN, RATIO_MAX } from '@/utils/mapTableWidth'
+import { readMapChartRatio, computeTableCellWidth, mapTableColumnPx, STACK_BELOW_PX, MAP_CHART_RATIO_KEY, RATIO_MIN, RATIO_MAX } from '@/utils/mapTableWidth'
 
 interface MapWithChartProps {
   cells:          (number | boolean | null)[][]
@@ -116,8 +116,7 @@ export default function MapWithChart({
   }
 
   const stacked = containerWidth > 0 && containerWidth < STACK_BELOW_PX
-  const tablePercent = (1 - chartRatio) * 100
-  const chartPercent = chartRatio * 100
+  const tableWidth = containerWidth > 0 ? mapTableColumnPx(containerWidth, colHeaders.length, chartRatio) : undefined
 
   const derivedCellWidth = containerWidth > 0
     ? computeTableCellWidth(containerWidth, colHeaders.length, chartRatio)
@@ -126,7 +125,7 @@ export default function MapWithChart({
   return (
     <div ref={containerRef} data-map-grid-item className={`flex select-none ${stacked ? 'flex-col gap-3' : 'items-start'}`}>
       <div
-        style={stacked ? undefined : { flexBasis: `${tablePercent}%`, minWidth: 0 }}
+        style={stacked ? undefined : { width: tableWidth ?? '50%' }}
         className={`overflow-hidden flex-shrink-0 ${stacked ? 'w-full' : ''}`}
       >
         <HeatmapTable
@@ -157,8 +156,7 @@ export default function MapWithChart({
       </div>}
 
       <div
-        style={stacked ? undefined : { flexBasis: `${chartPercent}%`, minWidth: '280px' }}
-        className={`flex-shrink-0 ${stacked ? 'w-full' : ''}`}
+        className={stacked ? 'w-full' : 'min-w-0 flex-1'}
       >
         <MapChart
           data={cells as number[][]}

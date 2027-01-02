@@ -3,7 +3,7 @@
 ## Purpose
 Defines the correction run: a compiled set of samples (MAP, RPM and VE Lambda of the qualifying points),
 independent of the logs and, apart from its breakpoints, of any map, generated from the loaded datalogs,
-kept in a short history the user picks from on the Eficiência Volumétrica tab, and generated
+kept in a short history the user picks from on the "Mapa VE" item, and generated
 from a single button reachable on every Datalog tab. It is the one contract between the Datalog
 screen (which produces runs) and the Mapa screen (which consumes them).
 
@@ -191,8 +191,8 @@ in full. Reordering or deactivating logs afterwards SHALL NOT change what a reco
 
 ### Requirement: Feedback after generating, without navigation
 After a run is generated the app SHALL show a confirmation toast, always in the top-right corner of the
-screen (below the title bar) whatever the route, with a "Ver em Eficiência Volumétrica" action, and SHALL mark the "Mapas"
-destination with an indicator until the user opens the Eficiência Volumétrica tab. It SHALL NOT navigate on its own.
+screen (below the title bar) whatever the route, with a "Ver no Mapa VE" action, and SHALL mark the "Mapas"
+destination with an indicator until the user opens the "Mapa VE" item. It SHALL NOT navigate on its own.
 
 #### Scenario: Generating from the Gráficos tab
 - **WHEN** the user generates a run while on the Gráficos tab
@@ -204,11 +204,11 @@ destination with an indicator until the user opens the Eficiência Volumétrica 
 - **THEN** it appears in the top-right corner, below the title bar, and never at the bottom
 
 #### Scenario: Following the toast action
-- **WHEN** the user activates "Ver em Eficiência Volumétrica" in the toast
-- **THEN** the app navigates to the Eficiência Volumétrica tab with the new run selected
+- **WHEN** the user activates "Ver no Mapa VE" in the toast
+- **THEN** the app navigates to the "Mapa VE" item with the new run selected
 
-#### Scenario: Opening the Eficiência Volumétrica tab clears the indicator
-- **WHEN** the user opens the Eficiência Volumétrica tab by any means
+#### Scenario: Opening the "Mapa VE" item clears the indicator
+- **WHEN** the user opens the "Mapa VE" item by any means
 - **THEN** the Mapas indicator disappears
 
 ### Requirement: History of up to 10 runs
@@ -240,7 +240,7 @@ any run; a name left empty SHALL revert to the default date-and-time name.
 - **THEN** the run goes back to its default date-and-time name
 
 ### Requirement: Run selector in the VE correction section
-The correction section of the Eficiência Volumétrica tab SHALL show, below its title, a selector listing the history (name, creation time,
+The correction section of the "Mapa VE" item SHALL show, below its title, a selector listing the history (name, creation time,
 number of logs, and whether it is compatible with the loaded map) and show the selected run's recipe:
 log filenames, time range per log, and the filter settings used, as chips. Below the selector and the
 recipe chips the section SHALL show a "Valores" label and, under it, the Média / Mediana / Moda

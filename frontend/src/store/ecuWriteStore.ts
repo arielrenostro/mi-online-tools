@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { fitsEcu, WRITE_SIZE } from '@/live/master/writeMap'
 import { settingsSteps, type SettingsWriteResult } from '@/live/master/writeSettings'
-import { GROUP_IDS, GROUP_LINES, GROUP_NAMES, invalidGroups, valuesFromLines, type EditSettings } from '@/utils/mapSettings'
+import { GROUP_IDS, GROUP_LINES, GROUP_NAMES, groupList, invalidGroups, valuesFromLines, type EditSettings } from '@/utils/mapSettings'
 import { TABLE_NAMES } from '@/utils/mapImport'
 import type { SettingsGroupId, TableId } from '@/types/map'
 import { useLiveStore } from './liveStore'
@@ -59,7 +59,7 @@ export const useEcuWriteStore = create<EcuWriteState>()((set, get) => ({
     set({ progress: { done: 0, total: (hasTables ? 2 + Object.keys(tables).length * WRITE_SIZE : 0) + settingsSteps(settings) } })
     const names = [
       ...(hasTables ? (Object.keys(tables) as TableId[]).map(id => TABLE_NAMES[id]) : []),
-      ...groups.filter(g => settings[g]).map(g => GROUP_NAMES[g]),
+      ...groupList(groups.filter(g => settings[g])),
     ].join(', ')
     try {
       const live = useLiveStore.getState()

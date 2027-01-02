@@ -17,10 +17,10 @@ inline/bulk-edit, clipboard, and undo/redo behavior, starting as a copy of the f
 ### Requirement: Support chart alongside the tables
 Each map section (reference and editable) SHALL be paired with a chart that mirrors the table's data
 and stays selection-synchronized in both directions with the selection shared by every table of the
-Eficiência Volumétrica tab (see `heatmap-editing`).
+"Mapa VE" item (see `heatmap-editing`).
 
 #### Scenario: Table selection reflected in chart
-- **WHEN** the user selects one or more cells in any table of the Eficiência Volumétrica tab (reference, editable, or a
+- **WHEN** the user selects one or more cells in any table of the "Mapa VE" item (reference, editable, or a
   correction table)
 - **THEN** the corresponding points are highlighted in every map chart that is visible
 
@@ -58,17 +58,17 @@ the actual datalog points as a scatter, and cells the correction snapshot (see
 - **THEN** the editable map flags that cell as having no correction data available
 
 ### Requirement: Tab label
-The tab SHALL be labeled "Eficiência Volumétrica" in the Mapa tab bar and in every message that
-refers to it by name; its route remains `/mapa/ve`.
+The tab SHALL be labeled "Combustível" in the Mapa tab bar, and the VE table SHALL be its item "Mapa
+VE", at the route `/mapa/ve`. Messages SHALL use "Combustível" for the tab and "Mapa VE" for the table.
 
 #### Scenario: Tab bar label
 - **WHEN** the user opens any Mapa route
-- **THEN** the tab bar shows the tab as "Eficiência Volumétrica", not "VE"
+- **THEN** the tab bar shows "Combustível", not "Eficiência Volumétrica"
 
 ### Requirement: Tab sections
-The Eficiência Volumétrica tab SHALL present the reference, the edited map and the correction section,
-in that order. The correction section SHALL always be present; before any run exists it SHALL explain
-how to generate one, with a link to the Datalog screen (see `correction-runs`).
+The "Mapa VE" item SHALL present the reference, the edited map and the correction section, in that
+order. The correction section SHALL always be present; before any run exists it SHALL explain how to
+generate one, with a link to the Datalog screen (see `correction-runs`).
 
 #### Scenario: No correction run yet
 - **WHEN** no correction run exists

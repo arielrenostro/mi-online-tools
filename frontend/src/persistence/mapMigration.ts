@@ -4,7 +4,7 @@ import { TABLE_IDS, tableCells } from '@/utils/mapImport'
 import { isPartialBase } from '@/utils/mapExporter'
 import { axesOf } from '@/utils/mapReference'
 import {
-  GROUP_IDS, SETTINGS_VERSION, groupsFromLines, linesFromCsv, mergeSettings, type EditSettings, type Lines,
+  CURVE_IDS, GROUP_IDS, SETTINGS_VERSION, groupsFromLines, linesFromCsv, mergeSettings, type EditSettings, type Lines,
 } from '@/utils/mapSettings'
 import type { LegacyMapDBEntry, MapDBEntry } from './db'
 
@@ -22,11 +22,22 @@ function only(model: MapModel, kind: TableOrigin['kind']): MapModel | null {
   return keep.length > 0 ? next : null
 }
 
-/** Os grupos que a referência não tem, tirados das linhas que ela guarda. */
-function completed(reference: SettingsReference | null, lines: Lines, origin: TableOrigin): SettingsReference | null {
+/**
+ * Os grupos que ainda não existiam para um mapa salvo na versão `saved`; sem versão, todos. Um grupo
+ * deixado de fora numa importação continua fora.
+ */
+function newGroups(saved: number | undefined) {
+  if (saved === undefined) return GROUP_IDS
+  return saved < 3 ? CURVE_IDS : []
+}
+
+/** Os grupos novos que a referência não tem, tirados das linhas que ela guarda. */
+function completed(
+  reference: SettingsReference | null, lines: Lines, origin: TableOrigin, saved: number | undefined,
+): SettingsReference | null {
   const found = groupsFromLines(lines)
   const missing: EditSettings = Object.fromEntries(
-    GROUP_IDS.filter(g => found[g] && !reference?.values[g]).map(g => [g, found[g]!]))
+    newGroups(saved).filter(g => found[g] && !reference?.values[g]).map(g => [g, found[g]!]))
   return mergeSettings(reference, missing, origin)
 }
 
@@ -41,11 +52,11 @@ function withSettings(entry: MapDBEntry): MapDBEntry {
   if (fileMap) {
     const origin = Object.values(fileSettings?.origins ?? {})[0]
       ?? { kind: 'file' as const, fileName: fileMap.name, importedAt: entry.savedAt }
-    next.fileSettings = completed(fileSettings, linesFromCsv(fileMap.rawLines), origin)
+    next.fileSettings = completed(fileSettings, linesFromCsv(fileMap.rawLines), origin, entry.settingsVersion)
   }
   if (ecuSettings) {
     const origin = Object.values(ecuSettings.origins)[0] ?? { kind: 'ecu' as const, readAt: entry.savedAt }
-    next.ecuSettings = completed(ecuSettings, ecuSettings.lines, origin)
+    next.ecuSettings = completed(ecuSettings, ecuSettings.lines, origin, entry.settingsVersion)
   }
   return next
 }

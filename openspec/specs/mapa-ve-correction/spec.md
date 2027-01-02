@@ -187,7 +187,7 @@ the Datalog header and is defined by `correction-runs`.
 - **WHEN** the user activates the generate action with at least one qualifying point and a map loaded
 - **THEN** the app computes the snapshot (see "Bilinear cell attribution" and "Per-cell sample count
   and central values" below), stores it as a new run, and that run becomes the correction section's
-  displayed result on the Eficiência Volumétrica tab
+  displayed result on the "Mapa VE" item
 
 ### Requirement: Bilinear cell attribution
 Each qualifying datalog point SHALL be attributed to the map's MAP×RPM cells by bilinear
@@ -243,7 +243,7 @@ count.
 For each cell, the correction SHALL provide an effective sample count (the sum of the bilinear
 weights of every point touching it) and a mean, a median, and a mode of the per-point ratios (see
 "Per-point ratio against the loaded map") of the points touching it, so that switching between mean,
-median, and mode on the Eficiência Volumétrica tab requires no regeneration. The mode is the
+median, and mode on the "Mapa VE" item requires no regeneration. The mode is the
 approximate most frequent value: the center of the densest cluster of values, found with a fixed
 tolerance of ±0.5 percentage points of factor (±0.005 in ratio).
 
@@ -270,7 +270,7 @@ tolerance of ±0.5 percentage points of factor (±0.005 in ratio).
 - **THEN** that cell has no mean, median, mode, or count, and is marked as having no data
 
 ### Requirement: Correction heatmap shows Direct, Weighted, and Amostras simultaneously
-The Eficiência Volumétrica tab's correction section SHALL show three read-only heatmaps at once — Direct correction,
+The "Mapa VE" item's correction section SHALL show three read-only heatmaps at once — Direct correction,
 Weighted correction, and effective sample count — with no toggle needed to switch between them; a
 separate Mean/Median/Mode toggle controls which statistic feeds both correction heatmaps'
 calculation without regenerating the run. The two correction heatmaps SHALL display each cell as a
@@ -292,7 +292,7 @@ percentage variation relative to the current map value — the factor 1.05 shown
   (100 by default); this is the heatmap "Apply corrections to map" reads from
 
 #### Scenario: Weighted heatmap follows the confidence constant
-- **WHEN** the user changes k on the Configurações screen and returns to the Eficiência Volumétrica tab
+- **WHEN** the user changes k on the Configurações screen and returns to the "Mapa VE" item
 - **THEN** the "Ponderado" heatmap and its "Apply corrections to map" action use the new k, with no
   regeneration of the run, and the "Direta" heatmap is unaffected
 

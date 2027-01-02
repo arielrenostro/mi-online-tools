@@ -8,14 +8,17 @@ The Rotação section of "Ajustes do motor", where shift light, RPM limit and id
 
 ### Requirement: Rotação section
 "Ajustes do motor" SHALL have a "Rotação" section at `/mapa/motor/rotacao`, with Shift Light, RPM
-Máximo and Hister. Max. RPM (RPM) and the table "Rotação na Lenta × CLT" with 8 editable temperatures
-in °C and 8 editable RPM. On a wide screen the table SHALL have a "CLT" and an "RPM" row with one
-column per point; on a narrow one it SHALL be transposed into two columns, "CLT" and "RPM", with one
-row per point.
+Máximo and Hister. Max. RPM (RPM) and the curve "Rotação na Lenta × CLT" with 8 editable temperatures
+in °C and 8 editable RPM. The curve SHALL follow `design-system`: a vertical table with the columns
+"CLT" and "RPM" at every width, with the graph at its right, or below it when there is no room.
+
+#### Scenario: Wide screen
+- **WHEN** the screen is wide
+- **THEN** the table has 8 rows and the graph is at its right
 
 #### Scenario: Phone
 - **WHEN** the screen is narrow
-- **THEN** the table has the columns "CLT (°C)" and "RPM" and 8 rows
+- **THEN** the table comes first and the graph is below it
 
 #### Scenario: Sample map
 - **WHEN** the sample map is being edited
@@ -36,3 +39,11 @@ the Ac. Rápida section.
 #### Scenario: Idle value differs
 - **WHEN** the idle RPM at 20 °C differs from the reference
 - **THEN** the cell shows the reference value and tapping it copies only that value
+
+### Requirement: Idle curve tools
+The idle curve SHALL offer the adjustment and the interpolation on its temperature and RPM columns,
+with the selection and keyboard of `heatmap-editing`.
+
+#### Scenario: Interpolating
+- **WHEN** the user selects the 8 RPM values and taps "Interpolar"
+- **THEN** the six inner values are interpolated and one undo restores them

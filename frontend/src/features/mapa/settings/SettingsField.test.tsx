@@ -6,7 +6,7 @@ import type { Settings } from './useSettings'
 const settings = (patch: Partial<Settings>): Settings => ({
   values: { dtpsConst: 150, tpsEnd: 1200 }, reference: { dtpsConst: 140, tpsEnd: 1200 },
   source: 'file', available: { file: true, ecu: false }, origin: undefined, editing: true, issues: {},
-  set: () => {}, ...patch,
+  set: () => {}, setMany: () => {}, ...patch,
 })
 
 const render = (name: string, s: Settings) => renderToStaticMarkup(<SettingsField settings={s} name={name} />)

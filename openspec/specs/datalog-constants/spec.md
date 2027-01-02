@@ -48,7 +48,7 @@ entry SHALL be flagged as invalid and SHALL NOT replace the last valid value in 
 
 ### Requirement: VE calibration is expressed as the current VE where VE should be 100%
 The VE calibration field SHALL be labeled "Qual o valor de VE atual onde a VE deveria ser 100%?" and
-SHALL be expressed in the same scale as the map's Eficiência Volumétrica table, where 100% is shown as 1000. The section
+SHALL be expressed in the same scale as the map's VE table, where 100% is shown as 1000. The section
 SHALL display the resulting calibration factor `k = 1000 / informed value`. No MAP or RPM field is
 part of the calibration.
 

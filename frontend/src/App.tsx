@@ -8,9 +8,11 @@ import { AccelerationTab } from '@/features/mapa/settings/AccelerationTab'
 import { RpmTab } from '@/features/mapa/settings/RpmTab'
 import { FieldsTab } from '@/features/mapa/settings/FieldsTab'
 import { MotorIndex, MotorPage } from '@/features/mapa/settings/MotorPage'
-import { MOTOR_SECTION_IDS, MOTOR_SECTIONS } from '@/utils/motorSections'
-import type { SettingsGroupId } from '@/types/map'
+import { MOTOR_SECTION_IDS, MOTOR_SECTIONS, type MotorSection } from '@/utils/motorSections'
 import { LastTabRedirect } from '@/components/LastTabRedirect'
+import { CurveTab } from '@/features/mapa/settings/CurveTab'
+import { SubjectPage } from '@/features/mapa/SubjectPage'
+import { subjectItems, type SubjectId } from '@/utils/subjects'
 import { VETab } from '@/features/mapa/ve/VETab'
 import { IgnitionTab } from '@/features/mapa/ignition/IgnitionTab'
 import { LambdaTab } from '@/features/mapa/lambda/LambdaTab'
@@ -30,12 +32,26 @@ import EcuPage from '@/pages/EcuPage'
 function Nothing() { return null }
 
 /** A `key` impede que o estado de uma seção passe para a outra. */
-function motorSection(group: SettingsGroupId) {
+function motorSection(group: (typeof MOTOR_SECTIONS)[MotorSection]) {
   return (
     <RequireSettings key={group} group={group}>
       {group === 'acceleration' ? <AccelerationTab /> : group === 'rpm' ? <RpmTab /> : <FieldsTab group={group} />}
     </RequireSettings>
   )
+}
+
+/** O mapa em `/mapa/<assunto>` e cada curva abaixo dele; cada item exige só o próprio conteúdo. */
+function subjectRoute(subject: SubjectId, map: React.ReactNode) {
+  return {
+    path: subject,
+    element: <SubjectPage subject={subject} />,
+    children: [
+      { index: true, element: <RequireMap table={subject}>{map}</RequireMap> },
+      ...subjectItems(subject).flatMap(({ path, curve }) => curve
+        ? [{ path, element: <RequireSettings key={curve} group={curve}><CurveTab curve={curve} /></RequireSettings> }]
+        : []),
+    ],
+  }
 }
 
 const router = createHashRouter([
@@ -51,8 +67,8 @@ const router = createHashRouter([
         children: [
           { index: true, element: <LastTabRedirect section="mapa" /> },
           { path: 'arquivo',   element: <ArquivoTab /> },
-          { path: 've',        element: <RequireMap table="ve"><VETab /></RequireMap> },
-          { path: 'ignition',  element: <RequireMap table="ignition"><IgnitionTab /></RequireMap> },
+          subjectRoute('ve', <VETab />),
+          subjectRoute('ignition', <IgnitionTab />),
           { path: 'lambda',    element: <RequireMap table="lambda"><LambdaTab /></RequireMap> },
           {
             path: 'motor',

@@ -99,3 +99,31 @@ describe('gravar tudo', () => {
     expect(result.settings?.failed).toEqual([])
   })
 })
+
+describe('curvas de compensação na ECU', () => {
+  const F40 = '#F40;1422;1157;993;862;753;595;567;530;90;100;110;120;130;140;150;160'
+  const groups = groupsFromLines(linesFromCsv([F40]))
+
+  function curveEcu() {
+    const fake = ecu((command, line) => line ?? (command === '#F40' ? F40 : null))
+    fake.ram.set('#F40', F40)
+    return fake
+  }
+
+  it('ler uma curva pede só a linha dela, sem eixos', async () => {
+    const fake = curveEcu()
+    const reading = await readMap(fake.ask, [], () => {}, ['deadTime'])
+    expect(fake.sent).toEqual(['#F40'])
+    expect(reading.settings).toEqual(groups)
+    expect(reading.rpmBreakpoints).toEqual([])
+  })
+
+  it('gravar uma curva muda só a linha dela', async () => {
+    const fake = curveEcu()
+    const result = await writeSettings(fake.ask, { deadTime: { ...groups.deadTime!, deadTimeV0: 1427 } }, () => {})
+    expect(fake.writes()).toEqual([F40.replace(';1422;', ';1427;')])
+    expect(new Set(fake.sent.map(code))).toEqual(new Set(['#F40']))
+    expect(result.failed).toEqual([])
+    expect(fake.sent).not.toContain('#D04')
+  })
+})

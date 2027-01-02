@@ -24,7 +24,7 @@ export function WeightingPanel() {
       </div>
 
       <p className="text-xs text-gray-500 mb-3">
-        A tabela <strong className="text-gray-300">Ponderado</strong> da aba Eficiência Volumétrica amortece a correção direta de cada célula pela
+        A tabela <strong className="text-gray-300">Ponderado</strong> do Mapa VE amortece a correção direta de cada célula pela
         quantidade de amostras <span className="font-mono">n</span>: <span className="font-mono text-gray-300">peso = n / (n + k)</span>,
         e o fator ponderado é <span className="font-mono text-gray-300">1 + (direto − 1) × peso</span>. Quanto maior o k, mais
         amostras são necessárias para confiar na correção (uma célula com n = k aplica metade dela). Com k = 0 o ponderado

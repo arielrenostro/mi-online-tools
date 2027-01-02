@@ -32,7 +32,7 @@ export function NavBar() {
                 <span className="absolute -right-2 -top-1"><StatusMark state={connection.state} /></span>
               )}
               {d.id === 'mapas' && hasUnseenRun && (
-                <span title="Há um run de correção novo na aba Eficiência Volumétrica" className="absolute -right-1.5 -top-0.5 h-2 w-2 rounded-full bg-accent" />
+                <span title="Há um run de correção novo no Mapa VE" className="absolute -right-1.5 -top-0.5 h-2 w-2 rounded-full bg-accent" />
               )}
             </span>
             <span className="text-[11px] leading-tight">{d.label}</span>

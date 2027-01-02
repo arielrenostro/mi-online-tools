@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, type ReactNode } from 'react'
 import BulkEditModal from '@/features/mapa/BulkEditModal'
 import {
   selectionRect, isSingleCell, interpolateHorizontal, interpolateVertical, bulkAdjustChanges,
@@ -44,6 +44,18 @@ interface HeatmapTableProps {
   keyHandlerRef?:      { current: ((e: React.KeyboardEvent) => void) | null }
   /** Native tooltip text for a cell, shown regardless of the active color scale. */
   cellTitle?:          (row: number, col: number) => string | undefined
+  /** Texto dos cabeçalhos de coluna; padrão: os próprios pontos. */
+  colTitles?:          string[]
+  /** Sem a coluna de cabeçalho das linhas (curvas: o eixo é uma coluna de células). */
+  hideRowHeader?:      boolean
+  /** Altura da tabela, repartida entre as linhas; padrão: a do conteúdo. */
+  height?:             number
+  /** Quantas colunas iniciais são de eixo: sem cor pelo valor e fora da escala de cores. */
+  axisColumns?:        number
+  /** Desenhado ao lado do valor, sem aumentar a linha. */
+  cellExtra?:          (row: number, col: number) => ReactNode
+  /** Por que a célula é inválida; ela fica marcada, com o motivo à vista. */
+  cellIssue?:          (row: number, col: number) => string | undefined
 }
 
 // ── Color helpers ─────────────────────────────────────────────────────────────
@@ -121,6 +133,9 @@ function cellBg(
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
+/** A cor de um valor nas tabelas de mapa, para quem desenha fora delas (miniaturas). */
+export const heatColor = (value: number, min: number, max: number) => cellBg(value, 'warm', min, max).bg
+
 export default function HeatmapTable({
   cells,
   rowHeaders,
@@ -141,6 +156,12 @@ export default function HeatmapTable({
   onKeyDelegate,
   keyHandlerRef,
   cellTitle,
+  colTitles,
+  hideRowHeader,
+  axisColumns = 0,
+  height,
+  cellExtra,
+  cellIssue,
 }: HeatmapTableProps) {
   const cw      = cellWidth ?? 52
   const cellFs  = cw >= 48 ? 12 : cw >= 38 ? 11 : cw >= 30 ? 10 : 9
@@ -159,7 +180,7 @@ export default function HeatmapTable({
   const inputRef      = useRef<HTMLInputElement>(null)
   const returnFocusRef = useRef<HTMLElement | null>(null)
 
-  const allNums = cells.flat().filter((v): v is number => typeof v === 'number')
+  const allNums = cells.flatMap(row => row.slice(axisColumns)).filter((v): v is number => typeof v === 'number')
   const cMin    = min ?? (allNums.length ? Math.min(...allNums) : 0)
   const cMax    = max ?? (allNums.length ? Math.max(...allNums) : 1)
 
@@ -212,7 +233,7 @@ export default function HeatmapTable({
   }
 
   function commitEdit(r: number, c: number) {
-    const num = parseFloat(editVal)
+    const num = parseFloat(editVal.replace(',', '.'))
     if (!isNaN(num)) onCellChange?.(r, c, num)
     setEditing(null)
   }
@@ -452,7 +473,7 @@ export default function HeatmapTable({
   return (
     <div ref={containerRef} data-map-grid-item>
       {!readOnly && (
-        <div className="flex items-center gap-1.5 mb-1.5">
+        <div className="mb-1.5 flex h-8 items-center gap-1.5">
           <button
             type="button"
             onClick={openBulkEdit}
@@ -493,20 +514,20 @@ export default function HeatmapTable({
       >
         <table
           className="border-collapse font-mono"
-          style={{ minWidth: 'max-content', fontSize: cellFs }}
+          style={{ minWidth: 'max-content', width: cellWidth != null ? '100%' : undefined, fontSize: cellFs, height }}
         >
           <thead>
             <tr>
-              <th className="sticky top-0 left-0 z-20 bg-gray-800 border border-gray-700 p-1 text-gray-400 text-center whitespace-nowrap">
+              {!hideRowHeader && <th className="sticky top-0 left-0 z-20 bg-gray-800 border border-gray-700 p-1 text-gray-400 text-center whitespace-nowrap">
                 MAP↓ / RPM→
-              </th>
-              {colHeaders.map(rpm => (
+              </th>}
+              {colHeaders.map((rpm, ci) => (
                 <th
                   key={rpm}
                   className="sticky top-0 z-10 bg-gray-800 border border-gray-700 text-gray-300 text-center"
                   style={{ minWidth: cw, padding: cellPad }}
                 >
-                  {rpm}
+                  {colTitles?.[ci] ?? rpm}
                 </th>
               ))}
             </tr>
@@ -514,15 +535,16 @@ export default function HeatmapTable({
           <tbody>
             {cells.map((_, ri) => (
               <tr key={ri}>
-                <td className="sticky left-0 z-10 bg-gray-800 border border-gray-700 p-1 text-gray-300 font-bold text-center whitespace-nowrap">
+                {!hideRowHeader && <td className="sticky left-0 z-10 bg-gray-800 border border-gray-700 p-1 text-gray-300 font-bold text-center whitespace-nowrap">
                   {rowHeaders[ri]}
-                </td>
+                </td>}
                 {cells[ri].map((val, ci) => {
-                  const { bg, fg } = cellBg(val, colorScale, cMin, cMax, opacityValues?.[ri]?.[ci] ?? undefined)
+                  const { bg, fg } = cellBg(ci < axisColumns ? null : val, colorScale, cMin, cMax, opacityValues?.[ri]?.[ci] ?? undefined)
                   const sel           = inSel(ri, ci)
                   const anch          = isAnchor(ri, ci)
                   const isEdit        = editing?.r === ri && editing?.c === ci
                   const isMod = modifiedCells?.has(`${ri}:${ci}`) ?? false
+                  const issue = cellIssue?.(ri, ci)
 
                   return (
                     <td
@@ -533,18 +555,20 @@ export default function HeatmapTable({
                         boxShadow: anch && !isEdit ? 'inset 0 0 0 2px #60a5fa' : undefined,
                       }}
                       className={[
-                        'border p-0 text-center cursor-default select-none',
-                        isMod ? 'border-2 border-orange-400' : 'border-gray-700',
+                        'relative border p-0 text-center cursor-default select-none',
+                        issue ? 'border-2 border-danger' : isMod ? 'border-2 border-orange-400' : 'border-gray-700',
                       ].join(' ')}
                       onMouseDown={e => handleCellDown(ri, ci, e)}
                       onMouseEnter={() => handleCellEnter(ri, ci)}
                       onDoubleClick={() => startEdit(ri, ci)}
-                      title={cellTitle?.(ri, ci)}
+                      title={issue ?? cellTitle?.(ri, ci)}
+                      aria-invalid={issue ? true : undefined}
                     >
                       {isEdit ? (
                         <input
                           ref={inputRef}
-                          type="number"
+                          type="text"
+                          inputMode="decimal"
                           value={editVal}
                           onChange={e => setEditVal(e.target.value)}
                           onBlur={() => commitEdit(ri, ci)}
@@ -555,6 +579,8 @@ export default function HeatmapTable({
                       ) : (
                         <span style={{ display: 'block', minWidth: cw, padding: cellPad }}>{fmt(val)}</span>
                       )}
+                      {cellExtra?.(ri, ci)}
+                      {issue && <span className="block bg-gray-900 px-1 text-[10px] text-danger">{issue}</span>}
                     </td>
                   )
                 })}

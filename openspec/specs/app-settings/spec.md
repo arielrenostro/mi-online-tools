@@ -34,7 +34,7 @@ immediately, with no separate apply step.
 - **THEN** the weighting section shows k = 100
 
 #### Scenario: Changing k updates the Ponderado heatmap
-- **WHEN** the user sets k to 50 and opens the Eficiência Volumétrica tab with a run selected
+- **WHEN** the user sets k to 50 and opens the "Mapa VE" item with a run selected
 - **THEN** the "Ponderado" heatmap shows the corrections computed with `n ÷ (n + 50)`, and a cell
   whose effective sample count is 50 shows half of its direct correction
 

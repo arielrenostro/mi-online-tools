@@ -48,6 +48,9 @@ export interface UIState {
   datalogTab:           DatalogTab
   /** Última aba aberta em Mapa (o destino "Mapas" reabre nela). */
   mapaTab:              MapaTab
+  /** Último item aberto em Combustível e em Ignição (`''` = o mapa). */
+  veItem:               string
+  ignitionItem:         string
   /** Última seção aberta em "Ajustes do motor". */
   motorSection:         MotorSection
   /** Última tela aberta dentro de Telemetria. */

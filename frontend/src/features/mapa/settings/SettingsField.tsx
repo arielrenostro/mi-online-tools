@@ -92,8 +92,9 @@ export function SettingsField({ settings, name, label, compact = false }: Props)
         <button type="button" className={STEP_CLASS} aria-label={`Aumentar ${title}`} disabled={!settings.editing} onClick={() => nudge(1)}>+</button>
       )}
       {!compact && f.unit && <span className="whitespace-nowrap text-sm text-gray-500">{f.unit}</span>}
-      {!compact && <span className="w-14 shrink-0">{refButton}</span>}
       </div>
+      {/* Fora da linha dos botões: desce quando não há largura, sem alargar o bloco. */}
+      {!compact && <span className="w-14 shrink-0">{refButton}</span>}
       {/* O lugar do "ref" fica reservado: nada se mexe quando o valor passa a diferir. */}
       {compact && settings.reference && <span className="block h-5 text-center leading-5">{refButton}</span>}
       {issue && (

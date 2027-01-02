@@ -1,18 +1,70 @@
-/** Ajustes soltos do mapa (linhas `#X`): campos, posições, escalas e validação. Fonte única. */
-import type { SettingsGroupId, SettingsReference, SettingsValues, TableOrigin } from '@/types/map'
+/** Ajustes do mapa (linhas `#X` e curvas de compensação): campos, posições, escalas e validação. Fonte única. */
+import type { CurveId, SettingsGroupId, SettingsReference, SettingsValues, TableOrigin } from '@/types/map'
 
-/** Na ordem das seções de "Ajustes do motor". */
-export const GROUP_IDS: SettingsGroupId[] = ['fuel', 'start', 'acceleration', 'rpm', 'sensors', 'other']
+export const CURVE_POINTS = 8
+
+export interface CurveDef {
+  name:   string
+  line:   string
+  /** Unidade do valor. */
+  unit:   string
+  /** O eixo: temperatura do motor ou do ar, ou tensão da bateria. */
+  x:      'CLT' | 'IAT' | 'Bateria'
+  /** Só o avanço da ignição pode ser negativo. */
+  signed?: boolean
+}
+
+export const CURVES: Record<CurveId, CurveDef> = {
+  fuelClt:   { name: 'Combustível × temp. motor', line: '#F30', unit: '%',  x: 'CLT' },
+  fuelIat:   { name: 'Combustível × temp. ar',    line: '#F31', unit: '%',  x: 'IAT' },
+  fuelStart: { name: 'Partida × motor',           line: '#F32', unit: '%',  x: 'CLT' },
+  deadTime:  { name: 'Tempo morto',               line: '#F40', unit: 'us', x: 'Bateria' },
+  ignClt:    { name: 'Avanço × temp. motor',      line: '#I30', unit: '°',  x: 'CLT', signed: true },
+  ignIat:    { name: 'Avanço × temp. ar',         line: '#I31', unit: '°',  x: 'IAT', signed: true },
+  dwell:     { name: 'Dwell × bateria',           line: '#I40', unit: 'us', x: 'Bateria' },
+}
+export const CURVE_IDS = Object.keys(CURVES) as CurveId[]
+export const isCurve = (group: SettingsGroupId): group is CurveId => group in CURVES
+export const curveValueKey = (id: CurveId, i: number) => `${id}V${i}`
+export const curveXKey = (id: CurveId, i: number) => `${id}X${i}`
+export const curveXUnit = (id: CurveId) => (CURVES[id].x === 'Bateria' ? 'V' : '°C')
+
+/** Os grupos que a tela mostra juntos, numa linha só. */
+export const FAMILIES = [
+  { id: 'fuelComp', name: 'Compensações de combustível', groups: ['fuelClt', 'fuelIat', 'fuelStart', 'deadTime'] },
+  { id: 'ignComp',  name: 'Compensações de ignição',     groups: ['ignClt', 'ignIat', 'dwell'] },
+] as const satisfies readonly { id: string; name: string; groups: readonly CurveId[] }[]
+export type FamilyId = (typeof FAMILIES)[number]['id']
+
+/** Os campos soltos, na ordem das seções de "Ajustes do motor". */
+export const MOTOR_GROUP_IDS: SettingsGroupId[] = ['fuel', 'start', 'acceleration', 'rpm', 'sensors', 'other']
+export const GROUP_IDS: SettingsGroupId[] = [...MOTOR_GROUP_IDS, ...CURVE_IDS]
+
+const curveRecord = <T>(of: (def: CurveDef) => T) =>
+  Object.fromEntries(CURVE_IDS.map(id => [id, of(CURVES[id])])) as Record<CurveId, T>
+
 export const GROUP_NAMES: Record<SettingsGroupId, string> = {
-  fuel: 'Combustível', start: 'Partida', acceleration: 'Ac. Rápida', rpm: 'Rotação', sensors: 'Sensores', other: 'Outros',
+  fuel: 'Injeção', start: 'Partida', acceleration: 'Ac. Rápida', rpm: 'Rotação', sensors: 'Sensores', other: 'Outros',
+  ...curveRecord(def => def.name),
 }
 export const GROUP_LINES: Record<SettingsGroupId, string[]> = {
   fuel: ['#X02'], start: ['#X02'], acceleration: ['#X05', '#X02'], rpm: ['#X02', '#X01'],
   sensors: ['#X02', '#X05'], other: ['#X02'],
+  ...curveRecord(def => [def.line]),
 }
+
+/** Nomes para uma mensagem; uma família completa vira um nome só. */
+export function groupList(groups: SettingsGroupId[]): string[] {
+  const full = FAMILIES.filter(f => f.groups.every(g => groups.includes(g)))
+  return [
+    ...groups.filter(g => !full.some(f => (f.groups as readonly SettingsGroupId[]).includes(g))).map(g => GROUP_NAMES[g]),
+    ...full.map(f => f.name),
+  ]
+}
+
 export const IDLE_POINTS = 8
 /** Sobe quando um grupo de ajustes novo precisa ser completado nos mapas salvos (`mapMigration.ts`). */
-export const SETTINGS_VERSION = 2
+export const SETTINGS_VERSION = 3
 const LINE_VALUES = 16
 
 export interface SettingsField {
@@ -31,14 +83,26 @@ export interface SettingsField {
   options?: string[]
   /** Passo dos botões −/+, na unidade da tela. */
   step:   number
+  signed?: boolean
 }
 
 function field(
   key: string, group: SettingsGroupId, line: string, pos: number, label: string, unit = '',
-  { mul = 1, div = 1, offset = 0, options, step = unit === 'RPM' ? 50 : 1 }:
-    { mul?: number; div?: number; offset?: number; options?: string[]; step?: number } = {},
+  { mul = 1, div = 1, offset = 0, options, step = unit === 'RPM' ? 50 : 1, signed }:
+    { mul?: number; div?: number; offset?: number; options?: string[]; step?: number; signed?: boolean } = {},
 ): SettingsField {
-  return { key, group, line, pos, label, unit, mul, div, offset, options, step }
+  return { key, group, line, pos, label, unit, mul, div, offset, options, step, signed }
+}
+
+/** Posições 1 a 8 os valores, 9 a 16 o eixo: temperatura em Kelvin inteiro, tensão em décimos. */
+function curveFields(id: CurveId): SettingsField[] {
+  const def = CURVES[id]
+  const volts = def.x === 'Bateria'
+  return Array.from({ length: CURVE_POINTS }, (_, i) => [
+    field(curveValueKey(id, i), id, def.line, i + 1, `${def.name} ${i + 1}`, def.unit, { signed: def.signed }),
+    field(curveXKey(id, i), id, def.line, i + 1 + CURVE_POINTS, `${def.x} ${i + 1}`, curveXUnit(id),
+      volts ? { div: 10 } : { offset: -273 }),
+  ]).flat()
 }
 
 const idle = Array.from({ length: IDLE_POINTS }, (_, i) => i)
@@ -77,6 +141,7 @@ export const FIELDS: SettingsField[] = [
   ...idle.map(i => field(idleRpmKey(i), 'rpm', '#X01', i + 1, `Rotação na Lenta ${i + 1}`, 'RPM')),
   // O arquivo guarda a temperatura em Kelvin inteiro (°C + 273).
   ...idle.map(i => field(idleCltKey(i), 'rpm', '#X01', i + 9, `CLT ${i + 1}`, '°C', { offset: -273 })),
+  ...CURVE_IDS.flatMap(curveFields),
 ]
 
 export const FIELD: Record<string, SettingsField> = Object.fromEntries(FIELDS.map(f => [f.key, f]))
@@ -152,13 +217,22 @@ export function validateGroup(group: SettingsGroupId, values: SettingsValues): R
 
   for (const f of groupFields(group)) {
     const raw = values[f.key]
-    if (!Number.isSafeInteger(raw) || raw < 0) {
+    if (!Number.isSafeInteger(raw) || (raw < 0 && !f.signed)) {
       error(f.key, f.offset ? `Mínimo ${f.offset} ${f.unit}` : 'Não pode ser negativo')
     } else if (f.options && raw >= f.options.length) {
       error(f.key, `Valor não reconhecido: ${raw}`)
     }
   }
-  if (group === 'acceleration') {
+  if (isCurve(group)) {
+    const volts = CURVES[group].x === 'Bateria'
+    for (let i = 0; i < CURVE_POINTS; i++) {
+      const key = curveXKey(group, i)
+      if (volts && values[key] % 10 !== 0) error(key, 'Use volts inteiros')
+      if (i > 0 && values[key] <= values[curveXKey(group, i - 1)]) {
+        error(key, volts ? 'A tensão precisa crescer' : 'A temperatura precisa crescer')
+      }
+    }
+  } else if (group === 'acceleration') {
     for (const key of ['tpsStart', 'tpsEnd', 'dtpsKick']) {
       if (toShown(FIELD[key], values[key]) > 100) error(key, 'Máximo 100%')
     }

@@ -35,7 +35,9 @@ export interface MapModel {
 
 export type Axes = Pick<MapModel, 'rpmBreakpoints' | 'mapBreakpoints'>
 
-export type SettingsGroupId = 'fuel' | 'start' | 'acceleration' | 'rpm' | 'sensors' | 'other'
+/** Curvas de compensação de combustível e de ignição: cada uma é um grupo de ajustes de uma linha. */
+export type CurveId = 'fuelClt' | 'fuelIat' | 'fuelStart' | 'deadTime' | 'ignClt' | 'ignIat' | 'dwell'
+export type SettingsGroupId = 'fuel' | 'start' | 'acceleration' | 'rpm' | 'sensors' | 'other' | CurveId
 /** Campos de um grupo de ajustes, nas unidades do arquivo. */
 export type SettingsValues = Record<string, number>
 

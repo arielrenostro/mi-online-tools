@@ -17,6 +17,15 @@ export interface MapInfo {
   groups: Record<SettingsGroupId, TableInfo>
 }
 
+/** Várias curvas numa linha só: há o que alguma delas tem; a origem é a da primeira. */
+export function familyInfo(members: TableInfo[]): TableInfo {
+  return {
+    file:    members.find(m => m.file)?.file ?? null,
+    ecu:     members.find(m => m.ecu)?.ecu ?? null,
+    editing: members.some(m => m.editing),
+  }
+}
+
 /** Resumo da aba Geral; faixas via min/max, sem depender da ordem dos breakpoints. */
 export function summarizeMap(
   fileMap: MapModel | null, ecuMap: MapModel | null, axes: Axes | null, edit: EditTables,

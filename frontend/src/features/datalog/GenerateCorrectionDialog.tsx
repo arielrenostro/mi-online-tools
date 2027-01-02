@@ -59,7 +59,7 @@ function GenerateCorrectionDialogBody({ onClose }: { onClose: () => void }) {
       if (!run) return
       useToastStore.getState().show({
         message:     `Run “${run.name}” gerado`,
-        actionLabel: 'Ver em Eficiência Volumétrica →',
+        actionLabel: 'Ver no Mapa VE →',
         onAction:    () => { select(run.id); navigate('/mapa/ve') },
       })
     })
@@ -78,7 +78,7 @@ function GenerateCorrectionDialogBody({ onClose }: { onClose: () => void }) {
           <p className="text-sm text-gray-300 leading-relaxed">
             Cria um <strong className="text-gray-100">run de correção</strong> com os pontos dos logs ativos que passam no filtro
             atual. O run guarda, por célula do mapa, a quantidade de amostras e a média, mediana e moda do VE Lambda; os
-            fatores são sempre calculados na aba Eficiência Volumétrica contra o mapa carregado. Runs anteriores não são alterados.
+            fatores são sempre calculados no Mapa VE da aba Combustível, contra o mapa carregado. Runs anteriores não são alterados.
           </p>
 
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">

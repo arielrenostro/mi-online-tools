@@ -2,7 +2,7 @@
 import { useMapStore } from '@/store/mapStore'
 import { useUIStore } from '@/store/uiStore'
 import { FIELD, validateGroup, type FieldIssue } from '@/utils/mapSettings'
-import type { ReferenceSource, SettingsGroupId } from '@/types/map'
+import type { ReferenceSource, SettingsGroupId, SettingsValues } from '@/types/map'
 
 export function useSettings(group: SettingsGroupId) {
   const edit      = useMapStore(s => s.editSettings[group])
@@ -30,6 +30,8 @@ export function useSettings(group: SettingsGroupId) {
     issues,
     /** `raw` nas unidades do arquivo. */
     set: (key: string, raw: number) => update(FIELD[key].group, { [key]: raw }),
+    /** Vários campos do grupo num passo de desfazer só. */
+    setMany: (patch: SettingsValues) => update(group, patch),
   }
 }
 

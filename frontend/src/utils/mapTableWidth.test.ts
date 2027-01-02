@@ -1,13 +1,13 @@
 import { STACK_BELOW_PX } from './mapTableWidth'
 import { describe, it, expect } from 'vitest'
-import { computeTableCellWidth, computePairCellWidth, STICKY_COL_PX, DIVIDER_PX, PAIR_FIXED_PX, PAIR_SLACK_PX } from './mapTableWidth'
+import { computeTableCellWidth, computePairCellWidth, MAP_FIXED_PX, CHART_MIN_PX, mapTableColumnPx, DIVIDER_PX, PAIR_FIXED_PX, PAIR_SLACK_PX } from './mapTableWidth'
 
 describe('computeTableCellWidth', () => {
   it('splits the (1 - ratio) fraction of the container, minus divider and sticky column, across the columns', () => {
     const containerWidth = 1200
     const ratio = 0.5
     const nCols = 16
-    const expected = ((containerWidth * (1 - ratio) - DIVIDER_PX) - STICKY_COL_PX) / nCols
+    const expected = ((containerWidth * (1 - ratio) - DIVIDER_PX) - MAP_FIXED_PX - nCols) / nCols
     expect(computeTableCellWidth(containerWidth, nCols, ratio)).toBeCloseTo(expected, 6)
   })
 
@@ -38,7 +38,7 @@ describe('computePairCellWidth', () => {
       for (const ratio of [0.15, 0.3, 0.5, 0.75]) {
         const cw = computePairCellWidth(width, 6, GAP, ratio)
         if (cw === undefined) continue
-        const total = 2 * (PAIR_FIXED_PX + cw * 6) + GAP
+        const total = 2 * (PAIR_FIXED_PX + cw * 6 + 6) + GAP
         // below the 24px/cell floor the pair is allowed to scroll; otherwise it must fit
         if (cw > 24) expect(total).toBeLessThanOrEqual(width + 1e-6)
       }
@@ -48,19 +48,19 @@ describe('computePairCellWidth', () => {
   it('keeps the width of the map table above when two of them fit with room to spare', () => {
     const width = 1460
     const cw = computePairCellWidth(width, 6, GAP, 0.6)! // map table takes 40%: two fit easily
-    expect(PAIR_FIXED_PX + cw * 6).toBeCloseTo(width * 0.4 - DIVIDER_PX, 6)
+    expect(PAIR_FIXED_PX + cw * 6 + 6).toBeCloseTo(width * 0.4 - DIVIDER_PX, 6)
   })
 
   it('at the default 50/50 split stays within a couple of pixels of the map table above', () => {
     const width = 1460
     const cw = computePairCellWidth(width, 6, GAP, 0.5)!
-    expect(Math.abs(PAIR_FIXED_PX + cw * 6 - (width * 0.5 - DIVIDER_PX))).toBeLessThanOrEqual(PAIR_SLACK_PX / 2)
+    expect(Math.abs(PAIR_FIXED_PX + cw * 6 + 6 - (width * 0.5 - DIVIDER_PX))).toBeLessThanOrEqual(PAIR_SLACK_PX / 2)
   })
 
   it('shrinks to half the space left after the gap when the map table is wider than that', () => {
     const width = 1460
     const cw = computePairCellWidth(width, 6, GAP, 0.2)! // map table would take 80% of the width
-    expect(PAIR_FIXED_PX + cw * 6).toBeCloseTo((width - GAP - PAIR_SLACK_PX) / 2, 6)
+    expect(PAIR_FIXED_PX + cw * 6 + 6).toBeCloseTo((width - GAP - PAIR_SLACK_PX) / 2, 6)
   })
 
   it('clamps to 24px per cell and returns undefined without room or columns', () => {
@@ -73,9 +73,25 @@ describe('computePairCellWidth', () => {
 describe('computeTableCellWidth em tela estreita', () => {
   it('usa a largura toda quando o gráfico vai para baixo da tabela', () => {
     const width = STACK_BELOW_PX - 1
-    expect(computeTableCellWidth(width, 16, 0.5)).toBe((width - STICKY_COL_PX) / 16)
+    expect(computeTableCellWidth(width, 16, 0.5)).toBe((width - MAP_FIXED_PX - 16) / 16)
   })
   it('divide com o gráfico a partir do limite', () => {
-    expect(computeTableCellWidth(STACK_BELOW_PX, 8, 0.5)).toBe((STACK_BELOW_PX * 0.5 - DIVIDER_PX - STICKY_COL_PX) / 8)
+    expect(computeTableCellWidth(STACK_BELOW_PX, 8, 0.5)).toBe((STACK_BELOW_PX * 0.5 - DIVIDER_PX - MAP_FIXED_PX - 8) / 8)
+  })
+})
+
+describe('mapTableColumnPx', () => {
+  it('nunca é mais estreita que as 16 colunas nem passa do espaço, em qualquer divisor', () => {
+    for (const width of [STACK_BELOW_PX, 900, 1200, 1900]) {
+      for (const ratio of [0.15, 0.5, 0.75]) {
+        const column = mapTableColumnPx(width, 16, ratio)
+        expect(column).toBeGreaterThanOrEqual(MAP_FIXED_PX + 16 * 25)
+        expect(column).toBeLessThanOrEqual(width - DIVIDER_PX)
+      }
+    }
+  })
+
+  it('deixa o mínimo do gráfico quando o divisor pede a tabela quase inteira', () => {
+    expect(mapTableColumnPx(1200, 16, 0.15)).toBe(1200 - CHART_MIN_PX - DIVIDER_PX)
   })
 })

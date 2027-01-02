@@ -12,7 +12,8 @@ interface Props {
   onConfirm: (selection: ImportItem[]) => void
 }
 
-const ITEM_ICONS: Record<ImportItem, IconName> = { axes: 'axes', ve: 'drop', ignition: 'spark', lambda: 'lambda', fuel: 'drop', start: 'play', acceleration: 'chart', rpm: 'gauge', sensors: 'alert', other: 'settings' }
+/** Das curvas só há as linhas das famílias. */
+const ITEM_ICONS: Record<string, IconName> = { axes: 'axes', ve: 'drop', ignition: 'spark', lambda: 'lambda', fuel: 'drop', start: 'play', acceleration: 'chart', rpm: 'gauge', sensors: 'alert', other: 'settings', fuelComp: 'drop', ignComp: 'spark' }
 
 function Notice({ tone, icon, children }: { tone: 'danger' | 'warning'; icon: IconName; children: string }) {
   return (
@@ -39,8 +40,11 @@ export function ImportTablesDialog({ file, current, onClose, onConfirm }: Props)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  function toggle(id: ImportItem) {
-    setSelection(s => (s.includes(id) ? s.filter(x => x !== id) : [...s, id]))
+  function toggle(items: ImportItem[], selected: boolean) {
+    setSelection(s => {
+      const rest = s.filter(x => !items.includes(x))
+      return selected ? rest : [...rest, ...items]
+    })
   }
 
   return (
@@ -70,7 +74,7 @@ export function ImportTablesDialog({ file, current, onClose, onConfirm }: Props)
               type="button"
               aria-pressed={option.selected}
               disabled={!option.available || option.locked}
-              onClick={() => toggle(option.id)}
+              onClick={() => toggle(option.items, option.selected)}
               className={`flex min-h-touch-glance flex-shrink-0 items-center gap-4 rounded-control border-2 px-4 py-2 text-left transition-colors disabled:cursor-not-allowed ${
                 option.selected  ? 'border-accent bg-accent/10'
                 : option.required  ? 'border-danger'

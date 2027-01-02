@@ -150,3 +150,28 @@ describe('ajustes no simulador', () => {
     expect(send('#X02').split(';')[12]).toBe('1')
   })
 })
+
+describe('compensações no simulador', () => {
+  beforeEach(() => { vi.useFakeTimers() })
+  afterEach(() => { vi.useRealTimers() })
+
+  it('responde as sete linhas, guarda e ecoa o que é escrito', () => {
+    const client = createBridgeClient(simulatorTransport(logToCycles(row('1')), { connected: true }))
+    let received = ''
+    client.onData(d => { received += new TextDecoder().decode(d) })
+    client.start()
+    vi.advanceTimersByTime(100)
+    const send = (line: string) => {
+      received = ''
+      client.send(new TextEncoder().encode(`${line}\n`))
+      vi.advanceTimersByTime(10)
+      return received.trim()
+    }
+    for (const code of ['#F30', '#F31', '#F32', '#F40', '#I30', '#I31', '#I40']) {
+      expect(send(code).split(';')).toHaveLength(17)
+    }
+    const changed = send('#F30').replace(';135;', ';138;')
+    expect(send(changed)).toBe(changed)
+    expect(send('#F30')).toBe(changed)
+  })
+})

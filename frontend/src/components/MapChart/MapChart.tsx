@@ -198,7 +198,7 @@ export default function MapChart({
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-2">
+      <div className="mb-1.5 flex h-8 items-center justify-between">
         <div className="flex text-xs rounded overflow-hidden border border-gray-700">
           {(['map_x_rpm', 'rpm_x_map'] as const).map(opt => (
             <button

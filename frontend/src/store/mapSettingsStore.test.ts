@@ -1,3 +1,5 @@
+import { CURVE_IDS } from '@/utils/mapSettings'
+import { GROUP_IDS } from '@/utils/mapSettings'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import demoMap from '@/live/simulator/demoMap.csv?raw'
 import { parseMapText } from '@/parsers/mapParser'
@@ -62,7 +64,18 @@ describe('ajustes no store', () => {
       fileMap, ecuMap, axes, editableCells: editableMap,
       editableIgnitionCells: null, editableLambdaCells: null, savedAt: 1,
     })
-    expect(Object.keys(entry.fileSettings!.values)).toEqual(['fuel', 'start', 'acceleration', 'rpm', 'sensors', 'other'])
+    expect(Object.keys(entry.fileSettings!.values)).toEqual(GROUP_IDS)
+    expect(entry.editSettings).toBeUndefined()
+  })
+
+  it('um mapa salvo antes das curvas as ganha sem trazer de volta o que ficou de fora', async () => {
+    await useMapStore.getState().importTables(file(), ['axes', 've', 'rpm'])
+    const { fileMap, ecuMap, axes, editableMap, fileSettings } = useMapStore.getState()
+    const entry = migrateMapEntry({
+      fileMap, ecuMap, axes, editableCells: editableMap,
+      editableIgnitionCells: null, editableLambdaCells: null, fileSettings, settingsVersion: 2, savedAt: 1,
+    })
+    expect(Object.keys(entry.fileSettings!.values)).toEqual(['rpm', ...CURVE_IDS])
     expect(entry.editSettings).toBeUndefined()
   })
 })

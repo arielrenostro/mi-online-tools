@@ -45,6 +45,6 @@ describe('exportMapCsv', () => {
 describe('base parcial', () => {
   it('é a que só tem eixos e tabelas', () => {
     expect(isPartialBase(['#I20;1', '#I21;2', '#F01;3', ''])).toBe(true)
-    expect(isPartialBase(['#I20;1', '#I30;500'])).toBe(false)
+    expect(isPartialBase(['#I20;1', '#F50;500'])).toBe(false)
   })
 })

@@ -37,7 +37,7 @@ those lines as not its own.
 | Rotação na Lenta | `#X01`, 1 to 8 | RPM | file |
 | CLT of the idle table | `#X01`, 9 to 16 | °C | file − 273 |
 
-The groups are: Combustível (positions 1, 3, 4, 10, 11 of `#X02`), Partida (2, 6 of `#X02`), Sensores
+The groups are: Injeção (positions 1, 3, 4, 10, 11 of `#X02`), Partida (2, 6 of `#X02`), Sensores
 (5, 12 of `#X02` and 16 of `#X05`), Outros (13 of `#X02`), acceleration (`#X05` 9 to 15 and the three
 kick fields) and RPM control (the other rows).
 
@@ -105,3 +105,38 @@ not 0, 1 or 2. The field SHALL NOT show an invalid value as one of the options.
 #### Scenario: Semi sequential
 - **WHEN** the file has 2 in position 12 of `#X02`
 - **THEN** Valor cilindro 1 shows "Semi Sequencial" and is not marked
+
+### Requirement: Compensation curves
+Each curve SHALL be a settings group made of one whole line, with the values in positions 1 to 8 and
+the breakpoints in positions 9 to 16:
+
+| Group | Line | Value | Breakpoint |
+|---|---|---|---|
+| Fuel motor temperature | `#F30` | file | file − 273 |
+| Fuel air temperature | `#F31` | file | file − 273 |
+| Fuel start | `#F32` | file | file − 273 |
+| Dead time | `#F40` | file | file ÷ 10 |
+| Ignition motor temperature | `#I30` | file | file − 273 |
+| Ignition air temperature | `#I31` | file | file − 273 |
+| Dwell | `#I40` | file | file ÷ 10 |
+
+#### Scenario: One curve only
+- **WHEN** the file has `#F30` and no `#F31`
+- **THEN** the fuel motor temperature is offered and the air temperature is not
+
+### Requirement: Curve validation
+Breakpoints SHALL be strictly increasing, battery voltages SHALL be whole volts, and no value SHALL be
+negative except the advance of the ignition curves. Invalid cells SHALL be marked
+on the cell, with the reason, and SHALL block writing and exporting.
+
+#### Scenario: Negative advance
+- **WHEN** the user types -3 in an ignition temperature curve
+- **THEN** the value is accepted
+
+#### Scenario: Fractional voltage
+- **WHEN** a battery point is 9.5 V
+- **THEN** the cell is marked
+
+#### Scenario: Temperatures out of order
+- **WHEN** the third temperature is not above the second
+- **THEN** the cell is marked and "Gravar na ECU" sends nothing, with a toast

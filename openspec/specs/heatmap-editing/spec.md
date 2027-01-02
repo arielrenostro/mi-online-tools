@@ -2,7 +2,7 @@
 
 ## Purpose
 Defines the shared interaction contract for editing an N×M ECU map table (selection, keyboard
-navigation, inline and bulk editing, clipboard, undo/redo) that the Eficiência Volumétrica, Ignição, and Lambda tabs of
+navigation, inline and bulk editing, clipboard, undo/redo) that the "Mapa VE", Ignição, and Lambda tabs of
 Mapa all build on, so that editing feels identical across all three.
 
 ## Requirements
@@ -199,7 +199,7 @@ keyboard shortcuts SHALL act only on the editable table of the tab currently bei
 - **THEN** undo/redo on each table only affects that table's own history
 
 #### Scenario: Shortcuts follow the active tab
-- **WHEN** the user presses Ctrl/Cmd+Z (or Ctrl/Cmd+Y, Ctrl/Cmd+Shift+Z) on the Eficiência Volumétrica, Ignição or
+- **WHEN** the user presses Ctrl/Cmd+Z (or Ctrl/Cmd+Y, Ctrl/Cmd+Shift+Z) on the "Mapa VE", Ignição or
   Lambda tab
 - **THEN** only that tab's editable table is undone (or redone); the tables of the other tabs are
   not changed
@@ -304,12 +304,13 @@ the selection (not by axis breakpoint value). The two edge rows are left unchang
   or cells changed
 
 ### Requirement: Icon toolbar for map editing actions
-An editable map table SHALL show an icon toolbar above the table with five actions: open the
-adjustment dialog, interpolate horizontal, interpolate vertical, undo, and redo.
+An editable map table SHALL show, on its tools line (see `design-system`), three actions: open the
+adjustment dialog, interpolate horizontal and interpolate vertical. Undo and redo are in the map
+toolbar (see `mapa-layout`). A curve SHALL show the same three actions, on its breakpoint and value columns.
 
 #### Scenario: Toolbar visible only when editable
 - **WHEN** the table is read-only
-- **THEN** the toolbar is not shown
+- **THEN** the table actions are not shown
 
 #### Scenario: Opening the adjustment dialog
 - **WHEN** the user clicks the adjustment icon
@@ -327,7 +328,7 @@ adjustment dialog, interpolate horizontal, interpolate vertical, undo, and redo.
 
 #### Scenario: Undo/redo icons reflect history availability
 - **WHEN** no undo (or redo) history is available for the table being viewed
-- **THEN** the respective icon is shown disabled; when available, clicking it undoes or redoes
+- **THEN** the map toolbar's icon is shown disabled; when available, clicking it undoes or redoes
   exactly as the keyboard shortcut would
 
 ### Requirement: Shared selection across tables of the same grid
@@ -423,3 +424,15 @@ the cell changed, there is no base for a percentage and the difference SHALL be 
 #### Scenario: Read-only tables
 - **WHEN** the user hovers a cell of the original (read-only) map
 - **THEN** no original/current/difference tooltip is shown, since the table only holds the original
+
+### Requirement: No horizontal scroll with room for the columns
+Beside its graph or above it, a 16x16 table SHALL NOT scroll horizontally while the screen has room
+for its columns at the smallest font. The divider between table and graph SHALL stop at that width.
+
+#### Scenario: Dragging the divider
+- **WHEN** the user drags the divider to widen the graph as far as it goes
+- **THEN** the table keeps all its columns visible, without a scroll bar
+
+#### Scenario: Phone
+- **WHEN** the screen is too narrow for 16 columns
+- **THEN** the table scrolls horizontally
