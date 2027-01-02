@@ -7,6 +7,8 @@ import { useTelemetryStore } from '@/store/telemetryStore'
 export function useConnectionStatus() {
   const link   = useLiveStore(s => s.link)
   const bridge = useLiveStore(s => s.bridge)
+  const mode   = useLiveStore(s => s.mode)
+  const remembered = useLiveStore(s => s.remembered)
   const phase  = useTelemetryStore(s => s.phase)
   const noData = useTelemetryStore(s => s.noData)
   const ecu    = useTelemetryStore(s => s.ecu)
@@ -15,8 +17,8 @@ export function useConnectionStatus() {
   const connected = link === 'open' && bridge?.state === 'connected'
   return {
     state:     connectionState(label),
-    text:      label?.text ?? 'Sem ponte',
-    rows:      linkRows({ link, bridge }, { phase, noData, ecu }),
+    text:      label?.text ?? (mode === 'serial' ? 'Sem Master' : 'Sem ponte'),
+    rows:      linkRows({ link, bridge, remembered }, { phase, noData, ecu }, mode),
     connected,
     device:    connected ? bridge.device?.name || bridge.device?.address : undefined,
   }

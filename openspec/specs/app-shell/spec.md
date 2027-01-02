@@ -83,7 +83,7 @@ one text SHALL say how far the connection got.
 #### Scenario: Never connected
 - **WHEN** the connection was not started or was cancelled
 - **THEN** the ECU destination shows no connection mark, and the screens that name the state say
-  "Sem ponte"
+  "Sem ponte", or "Sem Master" in Serial mode
 
 #### Scenario: Bridge without a Master
 - **WHEN** the bridge has answered and no Master is connected or being connected

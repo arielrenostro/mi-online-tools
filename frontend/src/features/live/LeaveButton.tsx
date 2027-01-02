@@ -17,9 +17,15 @@ const ACTIONS = {
   },
 }
 
+const SERIAL_MESSAGES = {
+  disconnect: 'A leitura para, os valores são limpos e o app não reconecta sozinho.',
+  forget:     'A leitura para, os valores são limpos e o app esquece esta Master. O pareamento do sistema continua.',
+}
+
 /** "Desconectar" e "Esquecer", sempre com confirmação: um toque sem querer no carro não derruba a leitura. */
 export function LeaveButton({ action, variant }: { action: EcuLeave; variant: ButtonVariant }) {
   const run = useLiveStore(s => s[action])
+  const serial = useLiveStore(s => s.mode === 'serial')
   const [confirming, setConfirming] = useState(false)
   const { label, title, message } = ACTIONS[action]
 
@@ -31,7 +37,7 @@ export function LeaveButton({ action, variant }: { action: EcuLeave; variant: Bu
         onClose={() => setConfirming(false)}
         onConfirm={() => { setConfirming(false); run() }}
         title={title}
-        message={message}
+        message={serial ? SERIAL_MESSAGES[action] : message}
         confirmLabel={label}
       />
     </>

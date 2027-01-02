@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { SIMULATOR_KEY, useLiveStore } from './liveStore'
+import { BRIDGE_USED_KEY, SIMULATOR_KEY, useLiveStore } from './liveStore'
 import { PING_INTERVAL_MS } from '@/live/bridgeClient'
 import { useTelemetryStore } from './telemetryStore'
 import { useRecordingStore } from './recordingStore'
@@ -37,7 +37,17 @@ afterEach(() => {
 const s = () => useLiveStore.getState()
 
 describe('liveStore', () => {
+  it('quem nunca conectou na ponte não é conectado sozinho', () => {
+    s().enter()
+    expect(sockets).toHaveLength(0)
+    expect(s().link).toBe('off')
+    s().start()
+    expect(sockets).toHaveLength(1)
+  })
+
   it('não abre conexão antes de entrar na seção, e entrar de novo não abre outra', () => {
+    storage.set(BRIDGE_USED_KEY, 'true')
+    useLiveStore.setState({ cancelled: false }) // o teste anterior terminou cancelando
     expect(sockets).toHaveLength(0)
     expect(s().link).toBe('off')
     s().enter()
@@ -127,6 +137,8 @@ describe('liveStore', () => {
     s().stopSimulator()
     expect(s()).toMatchObject({ simulating: false, link: 'off' })
     expect(sockets).toHaveLength(0)
+    expect(storage.has(BRIDGE_USED_KEY)).toBe(false) // o simulador não conta como uso da ponte
+    storage.set(BRIDGE_USED_KEY, 'true')
     s().enter()
     expect(sockets).toHaveLength(1)
   })

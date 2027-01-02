@@ -44,3 +44,26 @@ describe('ecuView', () => {
     }
   })
 })
+
+describe('ecuView no modo Serial', () => {
+  const bt: EcuInput = { ...base, mode: 'serial', serialSupported: true }
+
+  it('parado, oferece escolher a Master', () => {
+    expect(ecuView(bt)).toMatchObject({ exit: 'choose', chooser: true, pairingHelp: true, help: false })
+  })
+
+  it('com uma porta autorizada, oferece conectar ou escolher outra', () => {
+    expect(ecuView({ ...bt, remembered: true })).toMatchObject({ exit: 'connect', chooseOther: true })
+  })
+
+  it('com a Master em jogo não há escolha de modo; conectado, sem ajuda', () => {
+    expect(ecuView({ ...open('connected'), mode: 'serial', serialSupported: true }))
+      .toMatchObject({ chooser: false, pairingHelp: false })
+    expect(ecuView({ ...open('connecting'), mode: 'serial', serialSupported: true }).chooser).toBe(false)
+  })
+
+  it('sem suporte ou no simulador não há escolha', () => {
+    expect(ecuView(base).chooser).toBe(false)
+    expect(ecuView({ ...base, serialSupported: true, simulating: true }).chooser).toBe(false)
+  })
+})

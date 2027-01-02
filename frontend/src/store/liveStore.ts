@@ -12,13 +12,20 @@ import { writeSettings, type SettingsWriteResult } from '@/live/master/writeSett
 import type { EditSettings } from '@/utils/mapSettings'
 import { BRIDGE_URL, type PairRequestEvent } from '@/live/protocol'
 import { webSocketTransport, type TransportFactory } from '@/live/transport'
+import { createSerialClient, type SerialClient } from '@/live/serialClient'
+import { webSerial, type ConnectionMode } from '@/live/webSerial'
 import { createScreenWakeLock } from '@/live/wakeLock'
 import { lsClear, lsGet, lsSet } from '@/persistence/localStorage'
 import { useRecordingStore } from '@/store/recordingStore'
 import { useTelemetryStore } from '@/store/telemetryStore'
+import { toastError } from '@/store/toastStore'
 
 interface LiveState extends BridgeSnapshot {
   simulating: boolean
+  /** Como o cliente atual alcança a Master; o simulador sempre imita a ponte. */
+  mode: ConnectionMode
+  /** No Bluetooth, oferece e lembra qualquer porta COM. */
+  allPorts: boolean
   /** O usuário cancelou as tentativas: entrar de novo numa tela não as recomeça. */
   cancelled: boolean
   wakeLockSupported: boolean
@@ -31,6 +38,11 @@ interface LiveActions {
   enter(): void
   start(): void
   cancel(): void
+  /** Escolha salva entre a ponte e a porta serial. */
+  setMode(mode: ConnectionMode): void
+  setAllPorts(allPorts: boolean): void
+  /** Abre o seletor de dispositivos do navegador (modo Serial). */
+  chooseMaster(): void
   /** `connected` pula busca e pareamento. */
   startSimulator(options?: { connected?: boolean }): Promise<void>
   /** Na carga do app: religa, já conectado, o simulador que ficou habilitado. */
@@ -52,6 +64,13 @@ interface LiveActions {
 }
 
 export const SIMULATOR_KEY = 'miot:simulator'
+export const CONNECTION_KEY = 'miot:connection'
+/** A ponte já respondeu alguma vez neste aparelho: só então o app a procura sozinho. */
+export const BRIDGE_USED_KEY = 'miot:bridge-used'
+export const ALL_PORTS_KEY = 'miot:all-ports'
+const savedAllPorts = () => lsGet<unknown>(ALL_PORTS_KEY) === true
+const savedMode = (): ConnectionMode =>
+  lsGet<unknown>(CONNECTION_KEY) === 'serial' && webSerial() ? 'serial' : 'bridge'
 const simulatorEnabled = () => lsGet<{ enabled?: unknown }>(SIMULATOR_KEY)?.enabled === true
 
 const wakeLock = createScreenWakeLock(
@@ -84,6 +103,8 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
   let connected = false
   /** A recusa foi do usuário: o `pairing_rejected` que volta não é um erro a mostrar. */
   let refused = false
+  /** O cliente atual, quando é o do modo Serial. */
+  let serialClient: SerialClient | null = null
   /** Descarta um simulador que ainda carregava quando veio outro pedido. */
   let simulatorRequest = 0
 
@@ -116,6 +137,9 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
   }
 
   function onSnapshot(snapshot: BridgeSnapshot) {
+    if (snapshot.link === 'open' && get().link !== 'open' && get().mode === 'bridge' && !get().simulating) {
+      lsSet(BRIDGE_USED_KEY, true)
+    }
     if (snapshot.link === 'connecting' || snapshot.link === 'open') void wakeLock.enable()
     else void wakeLock.disable()
     // O pedido é reenviado a cada `get_state`: só um pedido diferente (ou outro estado) pede resposta de novo.
@@ -128,32 +152,46 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
     followMaster(snapshot)
   }
 
-  function use(factory: TransportFactory, simulating: boolean) {
+  function use(next: BridgeClient, simulating: boolean, mode: ConnectionMode = 'bridge') {
     useRecordingStore.getState().onVoluntaryEnd()
     unsubscribe()
     client?.cancel()
-    client = createBridgeClient(factory)
+    client = next
+    serialClient = null
     const offSnapshot = client.subscribe(onSnapshot)
     const offData = client.onData(master.feed)
     unsubscribe = () => { offSnapshot(); offData() }
     clearValues()
     refused = false
+    set({ simulating, mode })
     onSnapshot(client.getSnapshot())
-    set({ simulating })
   }
 
-  const switchToBridge = () => use(webSocketTransport(BRIDGE_URL), false)
-  switchToBridge()
+  function switchToSaved() {
+    const serial = webSerial()
+    if (serial && savedMode() === 'serial') {
+      const next = createSerialClient(serial, toastError, savedAllPorts)
+      use(next, false, 'serial')
+      serialClient = next
+    } else {
+      use(createBridgeClient(webSocketTransport(BRIDGE_URL)), false)
+    }
+  }
+  switchToSaved()
 
   return {
     ...INITIAL_SNAPSHOT,
     simulating: false,
+    mode: savedMode(),
+    allPorts: savedAllPorts(),
     cancelled: false,
     pairReply: null,
     lambdaSending: false,
     wakeLockSupported: wakeLock.supported,
 
     enter() {
+      // Quem nunca usou a ponte pede a primeira conexão em "Conectar".
+      if (get().mode === 'bridge' && lsGet<unknown>(BRIDGE_USED_KEY) !== true) return
       if (get().link === 'off' && !get().cancelled && !awaitingSimulator()) client.start()
     },
     start() {
@@ -180,19 +218,38 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
         return
       }
       if (request !== simulatorRequest) return
-      use(simulator.simulatorTransport(undefined, { connected }), true)
+      use(createBridgeClient(simulator.simulatorTransport(undefined, { connected })), true)
       set({ cancelled: false })
       client.start()
     },
     async restoreSimulator() {
       if (!get().simulating && simulatorEnabled()) await get().startSimulator({ connected: true })
     },
+    setMode(mode) {
+      if (get().simulating || mode === get().mode) return
+      lsSet(CONNECTION_KEY, mode)
+      // No Serial, só a abertura do app conecta sozinha: depois de trocar, é em "Conectar".
+      set({ cancelled: mode === 'serial' })
+      switchToSaved()
+      get().enter()
+    },
+    setAllPorts(allPorts) {
+      lsSet(ALL_PORTS_KEY, allPorts)
+      set({ allPorts })
+      serialClient?.refresh()
+    },
+    chooseMaster() {
+      if (!serialClient) return
+      useRecordingStore.getState().allowAuto()
+      set({ cancelled: false })
+      void serialClient.choose()
+    },
     // Sem tentar a ponte real: quem sai do simulador fica desconectado até pedir (ou entrar de novo numa tela).
     stopSimulator() {
       simulatorRequest++
       lsClear(SIMULATOR_KEY)
-      switchToBridge()
-      set({ cancelled: false })
+      switchToSaved()
+      set({ cancelled: get().mode === 'serial' })
     },
     scan:         () => { refused = false; client.scan() },
     connect:      (address) => {
@@ -200,8 +257,15 @@ export const useLiveStore = create<LiveState & LiveActions>()((set, get) => {
       useRecordingStore.getState().allowAuto()
       client.connect(address)
     },
-    disconnect:   () => leaveMaster(() => client.disconnect()),
-    forget:       () => leaveMaster(() => client.forget()),
+    // No Bluetooth quem reconecta é o app: sair à vontade vale como cancelar.
+    disconnect() {
+      if (get().mode === 'serial') set({ cancelled: true })
+      leaveMaster(() => client.disconnect())
+    },
+    forget() {
+      if (get().mode === 'serial') set({ cancelled: true })
+      leaveMaster(() => client.forget())
+    },
     replyPairing(accept, pin) {
       refused = !accept
       client.replyPairing(accept, pin)

@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { SerialHelp } from '@/features/live/SerialHelp'
 import { ConnectionHelp } from '@/features/live/ConnectionHelp'
 import { DeviceSearch } from '@/features/live/DeviceSearch'
 import { EnginePhaseRow } from '@/features/live/EnginePhaseRow'
@@ -7,6 +8,7 @@ import { PairingPanel } from '@/features/live/PairingPanel'
 import { SimulatorCard } from '@/features/live/SimulatorCard'
 import { StateCard } from '@/features/live/StateCard'
 import { ecuView } from '@/live/ecuView'
+import { webSerial } from '@/live/webSerial'
 import { useLiveStore } from '@/store/liveStore'
 
 export default function EcuPage() {
@@ -16,16 +18,20 @@ export default function EcuPage() {
   const pairReply         = useLiveStore(s => s.pairReply)
   const simulating        = useLiveStore(s => s.simulating)
   const wakeLockSupported = useLiveStore(s => s.wakeLockSupported)
+  const mode              = useLiveStore(s => s.mode)
+  const remembered        = useLiveStore(s => s.remembered)
   const enter             = useLiveStore(s => s.enter)
 
   useEffect(() => { enter() }, [enter])
 
-  const view = ecuView({ link, bridge, pairing, pairReply, simulating })
+  const view = ecuView({
+    link, bridge, pairing, pairReply, simulating, mode, remembered, serialSupported: !!webSerial(),
+  })
   const request = view.pairing?.request
 
   return (
     <div className="mx-auto flex max-w-md flex-col gap-4 p-4">
-      <StateCard step={view.step} exit={view.exit} leave={view.leave} />
+      <StateCard step={view.step} exit={view.exit} leave={view.leave} chooser={view.chooser} chooseOther={view.chooseOther} />
       {view.devices && <DeviceSearch scanning={view.step === 'scanning'} />}
       {view.pairing && request && (
         <PairingPanel key={`${request.kind}-${request.address}-${request.code ?? ''}`}
@@ -39,6 +45,7 @@ export default function EcuPage() {
         </section>
       )}
       {view.help && <ConnectionHelp />}
+      {view.pairingHelp && <SerialHelp allPortsOption={view.step === 'off'} />}
 
       {/* No fim da tela: não disputa espaço com a conexão real. */}
       {view.simulator && <SimulatorCard mode={view.simulator} />}

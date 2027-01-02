@@ -85,3 +85,17 @@ describe('linkRows', () => {
     expect(rows(named('connected'), master)).toEqual([up, [text, mark]])
   })
 })
+
+describe('linkRows no modo Serial', () => {
+  it('diz quando há uma porta autorizada', () => {
+    expect(linkRows({ link: 'off', bridge: null, remembered: true }, IDLE_STATUS, 'serial'))
+      .toEqual([{ name: 'Master', text: 'Pronta para conectar', mark: 'bridge' }])
+  })
+
+  it('mostra só a linha da Master', () => {
+    expect(linkRows({ link: 'off', bridge: null }, IDLE_STATUS, 'serial'))
+      .toEqual([{ name: 'Master', text: 'Nenhuma conectada', mark: 'off' }])
+    expect(linkRows(open('connected'), streaming, 'serial'))
+      .toEqual([{ name: 'Master', text: 'Conectado · ME7.4.4', mark: 'connected' }])
+  })
+})

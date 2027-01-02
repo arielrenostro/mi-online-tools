@@ -23,11 +23,13 @@ export interface BridgeSnapshot {
   pairing:  PairRequestEvent | null
   errorCode: string | null
   bytesReceived: number
+  /** Modo Serial: há uma porta já autorizada. */
+  remembered: boolean
 }
 
 export const INITIAL_SNAPSHOT: BridgeSnapshot = {
   link: 'off', failed: false, bridge: null, devices: [], searched: false,
-  pairing: null, errorCode: null, bytesReceived: 0,
+  pairing: null, errorCode: null, bytesReceived: 0, remembered: false,
 }
 
 /** Um item por endereço, atualizando nome e sinal, do sinal mais forte para o mais fraco. */

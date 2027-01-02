@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Turns the bytes of the Master ECU, received through the bridge, into live signal values and shows
+Turns the bytes of the Master ECU, received through the bridge or by Bluetooth, into live signal values and shows
 them, together with the state of the live connection.
 
 ## Requirements
 
 ### Requirement: ECU handshake starts streaming
-When the bridge reports `connected`, the app SHALL send `#D50` and, as soon as a reply containing
+When the Master becomes connected, through the bridge or by Bluetooth, the app SHALL send `#D50` and, as soon as a reply containing
 `#D50` arrives, send `#D01`. Without a reply in 5 seconds it SHALL try again after 2 seconds.
 
 #### Scenario: Master identifies itself
@@ -20,7 +20,7 @@ When the bridge reports `connected`, the app SHALL send `#D50` and, as soon as a
 - **THEN** the app sends `#D50` again 2 seconds later, without disconnecting
 
 #### Scenario: Connection restored
-- **WHEN** the bridge reports `connected` again after a drop
+- **WHEN** the Master becomes connected again after a drop
 - **THEN** the handshake is repeated
 
 ### Requirement: Streaming resumes after silence
@@ -94,12 +94,16 @@ off.
 
 ### Requirement: Stop command on disconnect
 When the user disconnects or forgets the Master while connected, the app SHALL send `#D00` before
-sending the command to the bridge.
+sending `disconnect` or `forget` to the bridge, or before closing the Bluetooth port.
 
 #### Scenario: Disconnecting
 - **WHEN** the user taps "Desconectar" while streaming
 - **THEN** the Master receives `#D00`, then the bridge receives `disconnect`, and no further `#D01`
   is sent
+
+#### Scenario: Disconnecting in Serial mode
+- **WHEN** the user taps "Desconectar" while streaming by Bluetooth
+- **THEN** the Master receives `#D00` before the port is closed
 
 ### Requirement: Disconnect and forget ask for confirmation
 The app SHALL ask for confirmation before disconnecting or forgetting the Master, wherever those

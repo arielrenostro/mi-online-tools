@@ -22,6 +22,8 @@ Acompanha a Master em tempo real, no celular ou no notebook dentro do veículo. 
 Master  <-- Bluetooth SPP -->  ESP32  <-- WiFi / wss -->  app (PWA)
 ```
 
+No Chrome do computador (117+) ou do Android (138+) dá para dispensar o ESP32: escolha "Serial" na tela ECU, pareie a Master no sistema e o app fala com ela direto.
+
 - **ECU** — busca e pareamento da Master, reconexão automática, indicador de estado na navegação e tela do aparelho ligada
 - **Painéis** — instrumentos (valor, gauge, barra, gráfico e indicador) em três painéis, trocados deslizando o dedo, com mínimo e máximo e tela cheia
 - **Sinais** — todos os sinais, com as mesmas conversões e cálculos do Datalog

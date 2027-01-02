@@ -1,4 +1,5 @@
 import type { BridgeSnapshot } from './bridgeClient'
+import type { ConnectionMode } from './webSerial'
 import type { MasterStatus } from './master/session'
 
 /** Uma troca de comandos (`busy`) não muda o que o estado mostra. */
@@ -86,7 +87,15 @@ function masterRow(snapshot: Pick<BridgeSnapshot, 'link' | 'bridge'>, master: Ma
   return row('Master', label?.text ?? '', connectionState(label))
 }
 
-/** As duas linhas do cartão de estado da tela ECU. */
-export function linkRows(snapshot: Pick<BridgeSnapshot, 'link' | 'bridge'>, master: Master): [LinkRow, LinkRow] {
-  return [bridgeRow(snapshot), masterRow(snapshot, master)]
+/** As linhas do cartão de estado da tela ECU: no modo Serial não há ponte. */
+export function linkRows(
+  snapshot: Pick<BridgeSnapshot, 'link' | 'bridge'> & Partial<Pick<BridgeSnapshot, 'remembered'>>,
+  master: Master,
+  mode: ConnectionMode = 'bridge',
+): LinkRow[] {
+  if (mode === 'bridge') return [bridgeRow(snapshot), masterRow(snapshot, master)]
+  if (snapshot.link === 'open') return [masterRow(snapshot, master)]
+  return [snapshot.remembered
+    ? row('Master', 'Pronta para conectar', 'bridge')
+    : row('Master', 'Nenhuma conectada', 'off')]
 }
